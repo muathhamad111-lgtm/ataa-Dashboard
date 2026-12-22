@@ -6,7 +6,7 @@
 
 الاستخدام:
     python3 tools/sync_dev.py                                   # بيئة التطوير: .env ← site/data/
-    python3 tools/sync_dev.py --env .env.subsc013 --id subsc013  # عميل آخر ← site/data/tenants/subsc013/
+    python3 tools/sync_dev.py --env .env.moath --id moath  # عميل آخر ← site/data/tenants/moath/
     --out <مجلد>  يكتب البيانات في مجلد آخر بدل site/data (يُستخدم على الخادم)
 كل مزامنة تحدّث فهرس العملاء site/data/tenants.json.
 """
