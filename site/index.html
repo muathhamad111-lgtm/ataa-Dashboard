@@ -1636,9 +1636,9 @@ function indicatorsHTML(A){
 function periodRows(){const base=APPS.filter(a=>match(a,F,'p'));return PERIODS.map(p=>{const A=base.filter(a=>a.p===p.id);return{p,A,s:sums(A),all:APPS.filter(a=>a.p===p.id).length}})}
 /* ---------- «الطلبات»: the full report of the request cycle, from submission to decision ----------
    buckets are exclusive and add up to the total: approved › rejected or apologised › closed or cancelled › in study (awaiting the entity's edit is a part of it) */
-const rqStudy=a=>inStudy(a)&&a.st!=='waiting_apology';
-const rqRej=a=>!a.ok&&a.st!=='closed'&&(a.rej||a.st==='waiting_apology');
-const rqClosed=a=>!a.ok&&!rqRej(a)&&(a.can||a.st==='closed');
+const rqStudy=a=>inStudy(a);
+const rqRej=a=>!a.ok&&a.st==='waiting_apology';
+const rqClosed=a=>!a.ok&&a.st==='closed';
 const rqOver=a=>{if(!rqStudy(a)||!a.cur||SLA[a.cur]==null)return false;const w=curWait(a);return w!=null&&w>SLA[a.cur]};
 const rqSort=(a,b)=>(curWait(b)??-1)-(curWait(a)??-1)||String(b.d||'').localeCompare(String(a.d||''))||b.req-a.req;
 const rqItem=a=>{const w=curWait(a),m=rqStudy(a)&&a.cur?`${ENUM.stg[a.cur]||''}${w!=null?' · '+daysS(w):''}`:(ENUM.st[a.st]||''),v=a.ok?a.appr:a.req,t=`${a.title} — ${a.id} · ${entName(a)}`;
@@ -1666,13 +1666,13 @@ const rqTabOf=k=>k==='r_all'?'all':k.startsWith('r_s_')?'study':k.startsWith('r_
 function rqKpis(A){
  const G=k=>A.filter(PGRP[k][1]),N=A.length,sh=n=>N?n/N:0,sp=(n,d)=>d?n/d:0,s=sums(A);
  const nS=G('r_study').length,nE=G('r_edit').length,nO=G('r_ok').length,nR=G('r_rej').length,nC=G('r_closed').length;
- const sS=RQ_STG.map(t=>G('r_s_'+t).length),rS=G('r_rej_stage').length,rA=G('r_rej_apol').length,cA=G('r_cl_apol').length,cM=G('r_cl_admin').length;
+ const sS=RQ_STG.map(t=>G('r_s_'+t).length);
  const go=k=>`data-act="rqgo" data-v="${k}"`;
  const tiles=kpiTile({key:'r_study',label:'قيد الدراسة',n:fmt(nS),share:sh(nS),act:go('r_study'),split:true,rows:['الاستقبال','الدراسة','الاعتماد','أخرى'].map((l,i)=>({l,n:sS[i],s:sp(sS[i],nS),c:RQ_STC[i]}))})
   +kpiTile({key:'r_edit',label:'بانتظار المستفيد',n:fmt(nE),share:sh(nE),act:go('r_edit'),note:'من إجمالي الطلبات'})
   +kpiTile({key:'r_ok',label:'معتمدة',n:fmt(nO),share:sh(nO),act:go('r_ok'),note:`بقيمة ${esc(sar(s.appr))}`})
-  +kpiTile({key:'r_rej',label:'مرفوضة',n:fmt(nR),share:sh(nR),act:go('r_rej'),split:true,rows:[{l:'رُفضت في مرحلة',n:rS,s:sp(rS,nR),c:KCOL.r_rej},{l:'قيد الاعتذار',n:rA,s:sp(rA,nR),c:'var(--tt-yellow-100)'}]})
-  +kpiTile({key:'r_closed',label:'مغلقة',n:fmt(nC),share:sh(nC),act:go('r_closed'),split:true,rows:[{l:'بعد رفض أو اعتذار',n:cA,s:sp(cA,nC),c:KCOL.r_rej},{l:'إغلاق إداري',n:cM,s:sp(cM,nC),c:'var(--tt-neutral-400)'}]});
+  +kpiTile({key:'r_rej',label:'مرفوضة',n:fmt(nR),share:sh(nR),act:go('r_rej'),note:'بانتظار الاعتذار النهائي'})
+  +kpiTile({key:'r_closed',label:'مغلقة',n:fmt(nC),share:sh(nC),act:go('r_closed'),note:'اعتُذر عنها نهائياً'});
  const parts=[['r_study','قيد الدراسة',nS],['r_edit','بانتظار المستفيد',nE],['r_ok','معتمدة',nO],['r_rej','مرفوضة',nR],['r_closed','مغلقة',nC]],lab=parts.map(([,l,n])=>`${l} ${fmt(n)}`).join('، ');
  return card('المؤشرات الرئيسية','الطلبات ضمن الفلاتر في خمس حالات لا تتداخل، ومجموعها الإجمالي. مرّر على أي مؤشر لعرض أول خمسة طلبات فيه، واضغطه لفتح جدول الطلبات على تصنيفه.',
   `<div class="kpis-w"><div class="kpis kpis--req"><div class="kpi kpi--total" data-pg="r_all" tabindex="0"><div class="kpi__h"><span class="kpi__l">إجمالي الطلبات</span>${dBtn('إجمالي الطلبات')}</div><span class="kpi__n num">${fmt(N)}</span>
@@ -2242,11 +2242,9 @@ PGRP.tout=['خرجت من المحفظة',p=>PGRP.tcmp[1](p)||PGRP.tcls[1](p)||P
 PGRP.tnet=['حركة المحفظة في المدى',p=>PGRP.tin[1](p)||PGRP.tout[1](p),undefined,'nonum'];
 const PSUB={preparing:['contract','plan'],tout:['tcmp','tcls','tstb'],tact:['t_prep','t_und'],tlate:['tl_1','tl_2','tl_3'],tnet:['tin','tout'],done:['complete','closed'],fin:FIN_ACT.map(([id])=>'fin_'+id),all:['projects','contract']};
 Object.assign(PGRP,{r_all:['إجمالي الطلبات',()=>true,'r'],r_study:['قيد الدراسة',a=>rqStudy(a)&&a.st!=='waiting_beneficiary_edit','r'],r_edit:['بانتظار تعديل المستفيد',a=>rqStudy(a)&&a.st==='waiting_beneficiary_edit','r'],
- r_ok:['معتمدة',a=>a.ok,'r'],r_rej:['مرفوضة ومعتذر عنها',rqRej,'r'],r_closed:['مغلقة أو ملغاة',rqClosed,'r'],r_over:['تجاوزت زمن الخدمة',rqOver,'r'],
- r_s_receiving:['الاستقبال',a=>PGRP.r_study[1](a)&&a.cur==='receiving','r'],r_s_reviewing:['الدراسة',a=>PGRP.r_study[1](a)&&a.cur==='reviewing','r'],r_s_approving:['الاعتماد',a=>PGRP.r_study[1](a)&&a.cur==='approving','r'],r_s_other:['أخرى',a=>PGRP.r_study[1](a)&&!['receiving','reviewing','approving'].includes(a.cur),'r'],
- r_rej_stage:['رُفضت في مرحلة',a=>rqRej(a)&&a.st!=='waiting_apology','r'],r_rej_apol:['قيد الاعتذار',a=>rqRej(a)&&a.st==='waiting_apology','r'],
- r_cl_apol:['بعد رفض أو اعتذار',a=>rqClosed(a)&&(a.rej||a.can),'r'],r_cl_admin:['إغلاق إداري',a=>rqClosed(a)&&!a.rej&&!a.can,'r']});
-Object.assign(PSUB,{r_study:['r_s_receiving','r_s_reviewing','r_s_approving','r_s_other'],r_rej:['r_rej_stage','r_rej_apol'],r_closed:['r_cl_apol','r_cl_admin']});
+ r_ok:['معتمدة',a=>a.ok,'r'],r_rej:['مرفوضة بانتظار الاعتذار',rqRej,'r'],r_closed:['مغلقة بعد الاعتذار',rqClosed,'r'],r_over:['تجاوزت زمن الخدمة',rqOver,'r'],
+ r_s_receiving:['الاستقبال',a=>PGRP.r_study[1](a)&&a.cur==='receiving','r'],r_s_reviewing:['الدراسة',a=>PGRP.r_study[1](a)&&a.cur==='reviewing','r'],r_s_approving:['الاعتماد',a=>PGRP.r_study[1](a)&&a.cur==='approving','r'],r_s_other:['أخرى',a=>PGRP.r_study[1](a)&&!['receiving','reviewing','approving'].includes(a.cur),'r']});
+Object.assign(PSUB,{r_study:['r_s_receiving','r_s_reviewing','r_s_approving','r_s_other']});
 const pgParent=k=>Object.keys(PSUB).find(p=>PSUB[p].includes(k))||null;
 /* المرحلة الفعلية للمنحة المعتمدة: تُقرأ من حالتها الحالية لا من تاريخها، فتقع كل منحة في مرحلة واحدة فقط.
    إذا أُعيدت المنحة لمرحلة سابقة (مشروع أُعيد للترحيل، أو ترحيل أُلغي) تنتقل تلقائياً للمرحلة الأسبق عند المزامنة.
@@ -2843,7 +2841,7 @@ const TIP={'tlr:12':'حركة آخر 12 شهراً فقط','tlr:all':'كل ال�
 const tipA=k=>TIP[k]?` data-bs-toggle="tooltip" data-bs-title="${esc(TIP[k])}"`:'';
 const xSeg=(act,cur,opts,label)=>`<div class="btn-group xseg" role="group" aria-label="${label}">${opts.map(([k,l,dis])=>`<button type="button" class="btn btn-sm ${cur===k?'btn-light-primary':'btn-white'}" ${dis?`aria-disabled="true" data-bs-toggle="tooltip" data-bs-title="${esc(dis)}"`:`data-act="${act}" data-v="${k}"${tipA(act+':'+k)}`} aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
 const isDone=p=>p.pst==='complete'||(p.pst==='closed'&&p.cr>=100);
-const inStudy=a=>!a.ok&&!a.rej&&!a.can&&a.st!=='closed';
+const inStudy=a=>!a.ok&&(a.st==='pending'||a.st==='waiting_beneficiary_edit'||a.st==='waiting_admin_approval');
 const decidedAt=a=>a.ok?a.apprAt:a.rej?a.rejAt:null;
 const curWait=a=>{const x=a.cur&&a.S[a.cur];return x&&x.curS?days(x.curS,NOW_ISO()):null};
 const faLab=id=>id==='none'?'غير محدد':`مجال الدعم رقم ${id}`;
@@ -4278,11 +4276,11 @@ Object.assign(DEFS,{
 });
 Object.assign(DEFS,{
  'إجمالي الطلبات':['كل طلبات المنح ضمن الفلاتر بكل حالاتها.','عدد سجلات الطلبات في الفترات والفلاتر المختارة، ويساوي مجموع الحالات الخمس: قيد الدراسة، وبانتظار المستفيد، ومعتمدة، ومرفوضة (ومنها الاعتذار)، ومغلقة (ومنها الملغاة). نسبة القبول = المعتمدة ÷ (المعتمدة + المرفوضة في إحدى المراحل).'],
- 'قيد الدراسة':['طلبات لم يصدر فيها قرار بعد، موزعة على مرحلتها الجارية.','طلب غير معتمد وغير مرفوض وغير مغلق أو ملغى، وليس بانتظار الاعتذار أو تعديل المستفيد. «أخرى» طلبات بلا مرحلة جارية في الاستقبال أو الدراسة أو الاعتماد.'],
- 'بانتظار المستفيد':['طلبات أُعيدت للجهة لاستكمال متطلبات.','حالة الطلب «بانتظار تعديل المستفيد» ولم يُحسم بعد. مدة الانتظار منذ الإعادة غير متوفرة (طلب التغيير 8).'],
+ 'قيد الدراسة':['طلبات ما زالت قيد الإجراء في المنصة، موزعة على مرحلتها الجارية.','طلب غير معتمد، حالته في المنصة «قيد الإجراء» أو «بانتظار اعتماد الإدارة». يشمل الطلب الذي رُفض ثم أُعيد إلى مرحلة ليُدرس من جديد، ويُحتسب في مرحلته الحالية فقط. «أخرى» طلبات بلا مرحلة جارية في الاستقبال أو الدراسة أو الاعتماد.'],
+ 'بانتظار المستفيد':['طلبات أُعيدت للجهة لاستكمال متطلبات.','طلب غير معتمد، حالته في المنصة «بانتظار تعديل المستفيد». مدة الانتظار منذ الإعادة غير متوفرة (طلب التغيير 8).'],
  'معتمدة':['الطلبات التي صدر قرار اعتمادها، ولو أُغلقت لاحقاً.','حالة الدعم ليست «قيد الانتظار»، أو حالة الطلب «معتمد». القيمة مجموع المبالغ المعتمدة.'],
- 'مرفوضة':['طلبات رُفضت ولم تُغلق بعد: رُفضت في إحدى المراحل، أو بدأ الاعتذار عنها للجهة.','طلب غير معتمد وحالته ليست «مغلق»، ورُفضت إحدى مراحله أو حالته «بانتظار الاعتذار». كل طلب في حالة واحدة حسب وضعه الحالي: «قيد الاعتذار» حالته «بانتظار الاعتذار» (ولو رُفضت مرحلته)، و«رُفضت في مرحلة» ما عداها. عند الاعتذار النهائي يُغلق الطلب فينتقل إلى «مغلقة». أسباب الرفض غير متوفرة (طلب التغيير 13).'],
- 'مغلقة':['طلبات انتهت دون اعتماد: بالاعتذار النهائي للجهة، أو بإغلاق إداري.','طلب غير معتمد حالته «مغلق»، أو أُلغيت إحدى مراحله ولم يُرفض. «بعد رفض أو اعتذار»: مغلق ورُفضت إحدى مراحله أو أُلغيت (هكذا يصل الاعتذار النهائي). «إغلاق إداري»: مغلق دون رفض أو إلغاء في أي مرحلة، وغالباً بسبب مسجّل مثل «عدم استيفاء الشروط الأساسية»؛ والأسباب في تقرير «أسباب إغلاق الطلبات».'],
+ 'مرفوضة':['طلبات رُفضت وبقي عليها إجراء الاعتذار النهائي.','طلب غير معتمد، حالته في المنصة «بانتظار الاعتذار»، وتصل إليها بعد رفض إحدى المراحل. عند الاعتذار النهائي تصبح حالته «مغلق» فينتقل إلى «مغلقة». أسباب الرفض غير متوفرة (طلب التغيير 13).'],
+ 'مغلقة':['طلبات رُفضت واعتُذر عنها نهائياً.','طلب غير معتمد، حالته في المنصة «مغلق». الإغلاق في المنصة هو الاعتذار النهائي بعد الرفض، وسببه في حقل سبب الإغلاق إن سُجّل (تقرير «أسباب إغلاق الطلبات»).'],
  'مركز انتباه الطلبات':['الحالات التي تحتاج تدخلاً في دورة الطلبات، مرتبة حسب الأولوية ثم القيمة.','قواعد محسوبة من الطلبات ضمن الفلاتر: انتهاء الترخيص، وتجاوز زمن الخدمة (مستهدفات افتراضية)، والاعتماد دون ترحيل، وتعدد الطلبات للجهة في الفترة، والمبالغ الشاذة، وغيرها. ما لا يتوفر في الربط يظهر مقفلاً برقم طلب التغيير.'],
  'جدول الطلبات':['كل طلب ومرحلته الجارية ومدة انتظاره فيها.','الطلبات ضمن الفلاتر، مصنفة بالحالات نفسها في المؤشرات الرئيسية. «تجاوزت زمن الخدمة» = مدة المرحلة الجارية أطول من المستهدف الافتراضي للمرحلة.']});
 Object.assign(DEFS,{
