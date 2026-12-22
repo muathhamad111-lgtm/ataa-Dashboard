@@ -1,0 +1,34 @@
+# لوحة تقارير عطاء
+
+لوحة التقارير المتقدمة لمنصة عطاء (TTS). هي صفحة ثابتة تقرأ بيانات واجهة البيانات المفتوحة (Open Data API).
+
+- **الموقع:** https://ataa.dashboard.ttshub.live
+- **الصفحة:** `site/index.html`، ونظام التصميم في `site/ds/`.
+- **البيانات المحفوظة:** في `site/data/` لبيئة التطوير، وفي `site/data/tenants/<العميل>/` لكل عميل. فهرس العملاء في `site/data/tenants.json`، ولا يحوي أي مفاتيح.
+- **«الربط بمفاتيح»** (`#link`): يُدخل الزائر رابط منصة جهته ومفتاحيها، فتُسحب البيانات مباشرة في زيارته فقط. لا يُحفظ شيء في المتصفح ولا يُرسل إلى هذا الخادم.
+
+## المزامنة (على جهاز يملك المفاتيح)
+
+```bash
+python3 tools/sync_dev.py                                    # بيئة التطوير: .env ← site/data/
+python3 tools/sync_dev.py --env .env.subsc013 --id subsc013  # عميل ← site/data/tenants/subsc013/
+python3 tools/server.py                                      # تشغيل محلي مع زر «تحديث الآن»
+```
+
+لكل جهة ملف مفاتيح مستقل `.env.<العميل>` فيه المتغيرات التالية:
+- `ATAA_API_BASE`
+- `ATAA_TENANT`: لمنصات الإنتاج فقط، وقيمته نطاق المنصة.
+- `ATAA_API_KEY`
+- `ATAA_API_SECRET`
+- `ATAA_ENTITY_NAME`
+
+ملفات المفاتيح مستثناة في `.gitignore` ولا تُرفع أبداً.
+
+## النشر
+
+يسحب الخادم فرع `main` كل دقيقة، وينشر مجلد `site/` في `/var/www/ataa-dashboard/public`. ملفات الإعداد في `deploy/`:
+- `ataa-dashboard-deploy`: سكربت النشر.
+- `ataa-dashboard-deploy.service` و`ataa-dashboard-deploy.timer`: خدمة systemd ومؤقّتها.
+- `ataa.dashboard.ttshub.live.conf`: إعداد nginx.
+
+أي دفع إلى `main` يظهر على الموقع خلال دقيقة تقريباً.

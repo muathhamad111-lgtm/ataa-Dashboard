@@ -1,0 +1,12 @@
+# مفاتيح الربط لا تُرفع أبداً
+.env
+.env*
+*.pem
+*.key
+# ملفات محلية ومخرجات بناء
+.claude/
+.DS_Store
+__pycache__/
+*.tmp
+export/
+docs/

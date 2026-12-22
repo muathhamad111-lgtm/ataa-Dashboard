@@ -1,0 +1,3402 @@
+{
+ "version": 1,
+ "personas": [
+  {
+   "id": "board",
+   "name": "مجلس الأمناء",
+   "desc": "يعتمد الاستراتيجية والميزانية السنوية ويحاسب الإدارة على الأثر والحوكمة. يطّلع ربعياً وقبل كل اجتماع للمجلس.",
+   "questions": [
+    "كم اعتمدنا هذا العام مقارنة بالأعوام السابقة؟",
+    "أين يذهب الدعم جغرافياً وقطاعياً؟ وهل هو متوازن؟",
+    "كم مستفيداً نهائياً وصلنا إليه وبأي تكلفة؟",
+    "هل الدعم متركّز في جهات قليلة؟",
+    "ما حجم المبالغ المعتمدة في مشاريع متعثرة؟"
+   ]
+  },
+  {
+   "id": "ceo",
+   "name": "المدير التنفيذي",
+   "desc": "يقود التشغيل ويوازن بين سرعة المعالجة وجودة القرار والالتزام المالي. يطّلع شهرياً، وأسبوعياً على التنبيهات.",
+   "questions": [
+    "هل نعالج الطلبات بسرعة كافية؟ وأين الاختناق؟",
+    "ما معدل الرفض ولماذا يتغير بين الفترات؟",
+    "كم مشروعاً قيد التنفيذ وكم منها متعثر أو متأخر؟",
+    "ما نسبة الصرف من المعتمد؟",
+    "كيف أداء الفترة الحالية مقارنة بالسابقة؟"
+   ]
+  },
+  {
+   "id": "cfo",
+   "name": "المدير المالي",
+   "desc": "مسؤول عن السيولة والصرف والالتزامات القائمة وسلامة الدفعات. يطّلع أسبوعياً، وشهرياً لإقفال الحسابات.",
+   "questions": [
+    "كم صرفنا وكم بقي من المعتمد؟",
+    "ما المستحقات غير المصروفة وكم عمرها؟",
+    "ما الالتزامات المتوقعة في الأشهر القادمة؟",
+    "هل صُرف لأي مشروع أكثر من إنجازه أو من المعتمد له؟",
+    "ما متوسط حجم المنحة ونسبة التخفيض من المطلوب؟"
+   ]
+  },
+  {
+   "id": "grants",
+   "name": "مدير إدارة المنح",
+   "desc": "يدير فترات المنح وسير إجراءات الطلبات وجودة قرارات الاعتماد. يطّلع أسبوعياً، ويومياً أثناء الفترات المفتوحة.",
+   "questions": [
+    "كم طلباً في كل مرحلة الآن؟ وأين تتكدس؟",
+    "كم يستغرق كل طلب في كل مرحلة؟",
+    "ما نسبة الرفض في كل مرحلة وفي كل فترة؟",
+    "هل تجاوزت أي فترة سعتها؟",
+    "ما أنواع الجهات والمناطق الأقل قبولاً؟"
+   ]
+  },
+  {
+   "id": "pmo",
+   "name": "مدير المشاريع (المحفظة)",
+   "desc": "يتابع المحفظة كاملة: الإنجاز والتأخر والتعثر وتوازن الصرف مع الإنجاز. يطّلع أسبوعياً.",
+   "questions": [
+    "كم مشروعاً في كل حالة؟",
+    "ما المراحل المتأخرة وأي مشاريع تخصها؟",
+    "ما المراحل المستحقة خلال الشهر القادم؟",
+    "أي المشاريع صُرف لها أكثر من نسبة إنجازها؟",
+    "هل يختلف الإنجاز بين المجالات والمناطق؟"
+   ]
+  },
+  {
+   "id": "pm",
+   "name": "مدير المشروع (مشروع واحد)",
+   "desc": "يتابع مشروعاً أو عدداً قليلاً من المشاريع المسندة إليه: المراحل والمواعيد والدفعات. يطّلع يومياً أو أسبوعياً.",
+   "questions": [
+    "ما مراحل مشروعي ومواعيدها وأوزانها؟",
+    "هل لدي مرحلة متأخرة أو مستحقة قريباً؟",
+    "ما حالة دفعات مشروعي؟",
+    "هل الصرف متوازن مع الإنجاز؟"
+   ]
+  },
+  {
+   "id": "reviewer",
+   "name": "أخصائي/مراجع المنح",
+   "desc": "يدرس الطلبات ويقيّمها ويرفع التوصيات. يطّلع يومياً على طابور العمل.",
+   "questions": [
+    "ما الطلبات الأقدم في طابوري؟",
+    "كم طلباً ينتظر تعديل المستفيد؟",
+    "ما شرائح المبالغ المطلوبة؟",
+    "ما الأصناف الأكثر طلباً وما نسبة اعتمادها؟"
+   ]
+  },
+  {
+   "id": "compliance",
+   "name": "مسؤول الجودة والامتثال",
+   "desc": "يتحقق من سلامة الإجراءات وأهلية الجهات واتساق الأرقام. يطّلع شهرياً وقبل كل مراجعة داخلية.",
+   "questions": [
+    "هل اعتُمد أي طلب لجهة ترخيصها منتهٍ أو حالتها غير نشطة؟",
+    "هل تجاوز المعتمد المطلوب أو تجاوز المصروف المعتمد؟",
+    "هل تُتجاوز مراحل في سير الإجراءات؟",
+    "ما نسبة السجلات الناقصة؟",
+    "هل توجد دفعات مصروفة بلا تاريخ صرف أو سند قبض؟"
+   ]
+  },
+  {
+   "id": "relations",
+   "name": "مسؤول العلاقات مع الجهات المستفيدة",
+   "desc": "يدير التواصل مع الجهات: الاستكمالات والتراخيص والاحتفاظ بالجهات الجيدة. يطّلع أسبوعياً.",
+   "questions": [
+    "أي الجهات تنتظر منها استكمالاً؟",
+    "أي الجهات تنتهي تراخيصها قريباً؟",
+    "كم جهة جديدة وكم جهة عائدة في كل فترة؟",
+    "ما المناطق والمدن الأقل تمثيلاً؟",
+    "ما معدل الرفض حسب نوع الجهة؟"
+   ]
+  },
+  {
+   "id": "impact",
+   "name": "مسؤول التخطيط وقياس الأثر",
+   "desc": "دور مضاف: يربط المنح بالأهداف الاستراتيجية ويقيس الوصول والتكلفة لكل مستفيد. مبرره أن أسئلة الأثر تختلف عن أسئلة التشغيل والمال، وتغذي تقارير المجلس. يطّلع ربعياً.",
+   "questions": [
+    "كم مستفيداً نهائياً حسب المجال والمنطقة؟",
+    "ما تكلفة المستفيد في كل مجال؟",
+    "ما المؤشرات الأكثر ارتباطاً بالطلبات؟",
+    "ما نسبة مشاريع المنفعة العامة؟"
+   ]
+  },
+  {
+   "id": "disburse",
+   "name": "محاسب الصرف",
+   "desc": "دور مضاف: ينفّذ الصرف يومياً. مبرره أن المدير المالي يحتاج المجاميع والاتجاهات، بينما يحتاج المحاسب قائمة عمل بالدفعات المستحقة وأعمارها. يطّلع يومياً.",
+   "questions": [
+    "ما الدفعات المستحقة الآن ولأي مشروع؟",
+    "ما الدفعات العالقة بانتظار خطاب الدعم أو سند القبض؟",
+    "ما الدفعات المصروفة الناقصة التوثيق؟"
+   ]
+  },
+  {
+   "id": "data",
+   "name": "مسؤول البيانات والمنصة",
+   "desc": "دور مضاف: مسؤول عن اكتمال السجلات في منصة عطاء لدى الجهة. مبرره أن أخطاء الربط والقيم الشاذة تُفسد كل التقارير الأخرى، وتصحيحها عمل إداري مستقل عن الامتثال. يطّلع شهرياً.",
+   "questions": [
+    "كم سجلاً ناقصاً في كل حقل؟",
+    "ما الطلبات والمشاريع غير المربوطة بجهة؟",
+    "ما القيم الشاذة المستبعدة من المجاميع؟"
+   ]
+  }
+ ],
+ "metrics": [
+  {
+   "id": "apps_count",
+   "ds": "apps",
+   "name": "عدد الطلبات",
+   "formula": "count(A)",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "apps_req",
+   "ds": "apps",
+   "name": "المبالغ المطلوبة",
+   "formula": "Σ a.req",
+   "additive": true,
+   "format": "money",
+   "date": "d"
+  },
+  {
+   "id": "apps_appr",
+   "ds": "apps",
+   "name": "المبالغ المعتمدة",
+   "formula": "Σ a.appr  (a.appr = a.apprRaw إذا a.ok وإلا 0)",
+   "additive": true,
+   "format": "money",
+   "date": "d"
+  },
+  {
+   "id": "apps_ok",
+   "ds": "apps",
+   "name": "الطلبات المعتمدة",
+   "formula": "count(a.ok)",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "appr_rate",
+   "ds": "apps",
+   "name": "معدل القبول",
+   "formula": "count(a.ok) ÷ (count(a.ok) + count(a.rej))  — من الطلبات المحسومة",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "rej_rate",
+   "ds": "apps",
+   "name": "معدل الرفض",
+   "formula": "count(a.rej) ÷ (count(a.ok) + count(a.rej))",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "proc_avg",
+   "ds": "apps",
+   "name": "متوسط زمن المعالجة",
+   "formula": "avg(a.proc) حيث a.proc ≠ null  (من بدء الاستلام إلى اكتمال الاعتماد بالأيام)",
+   "additive": false,
+   "format": "days",
+   "date": "d"
+  },
+  {
+   "id": "orgs",
+   "ds": "apps",
+   "name": "الجهات المتقدمة",
+   "formula": "count(distinct a.b) حيث a.b ≠ null",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "benc",
+   "ds": "apps",
+   "name": "المستفيدون النهائيون",
+   "formula": "Σ a.benc حيث a.ok",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "proj_count",
+   "ds": "projects",
+   "name": "عدد المشاريع",
+   "formula": "count(P)",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "proj_appr",
+   "ds": "projects",
+   "name": "المعتمد للمشاريع",
+   "formula": "Σ p.appr",
+   "additive": true,
+   "format": "money",
+   "date": "d"
+  },
+  {
+   "id": "proj_cr",
+   "ds": "projects",
+   "name": "متوسط نسبة الإنجاز",
+   "formula": "avg(p.cr) ÷ 100",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "pay_count",
+   "ds": "pays",
+   "name": "عدد الدفعات",
+   "formula": "count(Pay)",
+   "additive": true,
+   "format": "count",
+   "date": "pd"
+  },
+  {
+   "id": "pay_amt",
+   "ds": "pays",
+   "name": "مبالغ الدفعات",
+   "formula": "Σ x.amount",
+   "additive": true,
+   "format": "money",
+   "date": "pd"
+  },
+  {
+   "id": "paid_amt",
+   "ds": "pays",
+   "name": "المصروف",
+   "formula": "Σ x.amount حيث x.st = 'paid'",
+   "additive": true,
+   "format": "money",
+   "date": "pd"
+  },
+  {
+   "id": "fin_rate",
+   "ds": "apps",
+   "name": "نسبة الاعتماد المالي",
+   "formula": "Σ a.appr ÷ Σ a.req  (على كل الطلبات)",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "cut_rate",
+   "ds": "apps",
+   "name": "نسبة التخفيض من المطلوب",
+   "formula": "1 − Σ a.appr ÷ Σ a.req  على الطلبات المعتمدة فقط (a.ok)",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "appr_avg",
+   "ds": "apps",
+   "name": "متوسط حجم المنحة",
+   "formula": "Σ a.appr ÷ count(a.ok)",
+   "additive": false,
+   "format": "money",
+   "date": "d"
+  },
+  {
+   "id": "appr_by_date",
+   "ds": "apps",
+   "name": "المعتمد حسب تاريخ الاعتماد",
+   "formula": "Σ a.appr حيث a.apprAt ≠ null، والمحور الزمني = a.apprAt",
+   "additive": true,
+   "format": "money",
+   "date": "apprAt"
+  },
+  {
+   "id": "cost_per_ben",
+   "ds": "apps",
+   "name": "تكلفة المستفيد النهائي",
+   "formula": "Σ a.appr ÷ Σ a.benc  على الطلبات المعتمدة ذات a.benc > 0",
+   "additive": false,
+   "format": "money",
+   "date": "d"
+  },
+  {
+   "id": "cap_use",
+   "ds": "apps",
+   "name": "نسبة استيعاب الفترة",
+   "formula": "count(A في فترات لها سعة) ÷ Σ PER[p].cap  لكل فترة ظاهرة في المجموعة؛ قد تتجاوز 100%",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "per_over_cap",
+   "ds": "apps",
+   "name": "فترات تجاوزت سعتها",
+   "formula": "count(distinct a.p) حيث عدد كل طلبات الفترة (دون فلاتر) > PER[a.p].cap > 0",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "stage_reach",
+   "ds": "apps",
+   "name": "طلبات بلغت المرحلة",
+   "formula": "count(a) حيث a.S[t].reach، و t من التقسيم stt",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "stage_rej",
+   "ds": "apps",
+   "name": "نسبة الرفض في المرحلة",
+   "formula": "count(a.S[t].rej) ÷ count(a.S[t].reach)",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "stage_dur",
+   "ds": "apps",
+   "name": "متوسط مدة المرحلة",
+   "formula": "avg(days(a.S[t].s, a.S[t].e)) للمراحل المكتملة (a.S[t].done)",
+   "additive": false,
+   "format": "days",
+   "date": "d"
+  },
+  {
+   "id": "stage_skip",
+   "ds": "apps",
+   "name": "خطوات متجاوزة أو مستبعدة",
+   "formula": "count(خطوات a.S[t].steps حالتها skiped أو ignored)",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "cur_days",
+   "ds": "apps",
+   "name": "متوسط البقاء في المرحلة الحالية",
+   "formula": "avg(days(a.S[a.cur].curS, اليوم)) للطلبات التي لها مرحلة جارية",
+   "additive": false,
+   "format": "days",
+   "date": "d"
+  },
+  {
+   "id": "apps_wait_ben",
+   "ds": "apps",
+   "name": "بانتظار تعديل المستفيد",
+   "formula": "count(a.st = 'waiting_beneficiary_edit')",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "apps_on_dec",
+   "ds": "apps",
+   "name": "بانتظار القرار",
+   "formula": "count(a) حيث توجد مرحلة حالتها on_decision (a.S[t].dec)",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "orgs_new",
+   "ds": "apps",
+   "name": "جهات تتقدم لأول مرة",
+   "formula": "count(distinct a.b) حيث أول فترة تقدّمت فيها الجهة (بترتيب PER.i) = فترة الطلب",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "orgs_return",
+   "ds": "apps",
+   "name": "نسبة الجهات العائدة",
+   "formula": "count(جهات المجموعة التي لها طلب في فترة سابقة) ÷ orgs",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "orgs_repeat",
+   "ds": "apps",
+   "name": "جهات متكررة الدعم",
+   "formula": "count(distinct a.b) التي لها طلبان معتمدان أو أكثر ضمن المجموعة",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "top10_share",
+   "ds": "apps",
+   "name": "حصة أعلى 10 جهات من المعتمد",
+   "formula": "Σ a.appr لأعلى 10 جهات ÷ Σ a.appr",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "apps_per_org",
+   "ds": "apps",
+   "name": "متوسط الطلبات لكل جهة",
+   "formula": "count(a حيث a.b ≠ null) ÷ orgs",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "lic_exp",
+   "ds": "apps",
+   "name": "جهات بترخيص منتهٍ",
+   "formula": "count(distinct a.b) حيث BEN.t ≠ individual و BEN.licExp < اليوم",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "lic_soon",
+   "ds": "apps",
+   "name": "جهات ينتهي ترخيصها خلال 90 يوماً",
+   "formula": "count(distinct a.b) حيث اليوم ≤ BEN.licExp ≤ اليوم + 90",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "appr_after_lic",
+   "ds": "apps",
+   "name": "اعتماد بعد انتهاء الترخيص",
+   "formula": "count(a.ok) حيث a.apprAt > BEN[a.b].licExp",
+   "additive": true,
+   "format": "count",
+   "date": "apprAt"
+  },
+  {
+   "id": "orgs_inactive_ok",
+   "ds": "apps",
+   "name": "جهات غير نشطة لديها طلب معتمد",
+   "formula": "count(distinct a.b) حيث a.ok و BEN.st ∈ {pending, rejected, banned}",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "dq_rate",
+   "ds": "apps",
+   "name": "نسبة السجلات الناقصة",
+   "formula": "لحقل f من التقسيم dqf: count(جهات متقدمة ينقصها f) ÷ count(الجهات المتقدمة المعنية)؛ الترخيص والرقم الموحد لغير الأفراد فقط",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "apps_orphan",
+   "ds": "apps",
+   "name": "طلبات بلا جهة مرتبطة",
+   "formula": "count(a.b = null)",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "apps_outlier",
+   "ds": "apps",
+   "name": "طلبات بمبالغ شاذة",
+   "formula": "count(a.req > P99) — يُحسب مع تضمين الشواذ",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "apps_over_req",
+   "ds": "apps",
+   "name": "معتمد يتجاوز المطلوب",
+   "formula": "count(a.ok و a.req > 0 و a.apprRaw > a.req)",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "items_q",
+   "ds": "apps",
+   "name": "الكمية المطلوبة من الصنف",
+   "formula": "Σ i.q لأصناف a.items التي اسمها = الصنف",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "items_rate",
+   "ds": "apps",
+   "name": "نسبة اعتماد مبلغ الصنف",
+   "formula": "Σ i.aa ÷ Σ i.amt للصنف",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "ind_apps",
+   "ds": "apps",
+   "name": "طلبات مرتبطة بالمؤشر",
+   "formula": "count(a) حيث a.inds يحوي المؤشر",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "ind_target",
+   "ds": "apps",
+   "name": "القيمة المستهدفة المعتمدة للمؤشر",
+   "formula": "Σ i.av (approved_value) للمؤشر — يتطلب إضافة الحقل للتطبيع",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "disb_rate",
+   "ds": "apps",
+   "name": "نسبة الصرف",
+   "formula": "Σ (دفعات a.pays حالتها paid) ÷ Σ a.appr  على a.ok",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "rem_amt",
+   "ds": "apps",
+   "name": "المتبقي من المعتمد",
+   "formula": "Σ max(0, a.appr − المصروف من a.pays) على a.ok",
+   "additive": true,
+   "format": "money",
+   "date": "d"
+  },
+  {
+   "id": "apps_overpaid",
+   "ds": "apps",
+   "name": "طلبات دفعاتها تتجاوز المعتمد",
+   "formula": "count(a.ok) حيث Σ x.amount للدفعات غير الملغاة وغير المرفوضة > a.appr",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "score_avg",
+   "ds": "apps",
+   "name": "متوسط درجة التقييم",
+   "formula": "avg(a.score) ÷ 100 حيث a.score > 0 — يتطلب إضافة average_criteria_score للتطبيع",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "pub_share",
+   "ds": "apps",
+   "name": "نسبة مشاريع المنفعة العامة",
+   "formula": "count(a.ok و a.pub) ÷ count(a.ok) — يتطلب إضافة is_project_public_benefit للتطبيع",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "fb_share",
+   "ds": "apps",
+   "name": "نسبة الطلبات المفعّل فيها رأي المستفيدين",
+   "formula": "count(a.ok و a.fb) ÷ count(a.ok) — يتطلب إضافة beneficiary_feedback_enabled للتطبيع",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "acct_unmatched",
+   "ds": "apps",
+   "name": "معتمدة بحساب بنكي غير مطابق",
+   "formula": "count(a.ok و !a.acct) — a.acct = is_account_holder_matched؛ يتطلب إضافته للتطبيع",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "orgs_board_exp",
+   "ds": "apps",
+   "name": "جهات انتهت مدة مجلس إدارتها",
+   "formula": "count(distinct a.b) حيث BEN.boardEnd < اليوم — يتطلب إضافة board_end_at للتطبيع",
+   "additive": false,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "proj_active",
+   "ds": "projects",
+   "name": "المشاريع قيد التنفيذ",
+   "formula": "count(p.pst ∈ {underway, stumbled})",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "proj_stb_amt",
+   "ds": "projects",
+   "name": "المعتمد في المشاريع المتعثرة",
+   "formula": "Σ p.appr حيث p.pst = 'stumbled'",
+   "additive": true,
+   "format": "money",
+   "date": "d"
+  },
+  {
+   "id": "late_tasks",
+   "ds": "projects",
+   "name": "المراحل المتأخرة",
+   "formula": "Σ len(lateTasks(p)): مراحل انتهى موعدها ولم تغطّها p.cr، والمشروع غير مكتمل أو مغلق",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "soon_tasks",
+   "ds": "projects",
+   "name": "مراحل تستحق خلال 30 يوماً",
+   "formula": "Σ len(soonTasks(p))",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "proj_late_rate",
+   "ds": "projects",
+   "name": "نسبة المشاريع المتأخرة",
+   "formula": "count(p غير مكتمل وغير مغلق وله مرحلة متأخرة) ÷ count(p غير مكتمل وغير مغلق)",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "task_amt",
+   "ds": "projects",
+   "name": "الالتزامات المتوقعة",
+   "formula": "Σ (t.w ÷ 100 × p.appr) لمراحل لم تغطّها p.cr وموعدها t.e ≥ اليوم؛ المحور الزمني = t.e",
+   "additive": true,
+   "format": "money",
+   "date": "t.e"
+  },
+  {
+   "id": "task_w",
+   "ds": "projects",
+   "name": "وزن المرحلة",
+   "formula": "Σ t.w ÷ 100 لمراحل p.tasks (كل المراحل، مع موعدها t.e)",
+   "additive": true,
+   "format": "pct",
+   "date": "t.e"
+  },
+  {
+   "id": "pay_cr_gap",
+   "ds": "projects",
+   "name": "فجوة الصرف عن الإنجاز",
+   "formula": "(Σ المصروف من p.pays ÷ Σ p.appr) − avg(p.cr) ÷ 100؛ الموجب = صرف يسبق الإنجاز",
+   "additive": false,
+   "format": "pct",
+   "date": "d"
+  },
+  {
+   "id": "proj_orphan",
+   "ds": "projects",
+   "name": "مشاريع غير مربوطة",
+   "formula": "count(p.app = null أو p.b = null)",
+   "additive": true,
+   "format": "count",
+   "date": "d"
+  },
+  {
+   "id": "due_amt",
+   "ds": "pays",
+   "name": "المستحق غير المصروف",
+   "formula": "Σ x.amount حيث x.st ∈ DUE (well_deserved, waiting_approval, waiting_support_letter, waiting_arrest)",
+   "additive": true,
+   "format": "money",
+   "date": "pd"
+  },
+  {
+   "id": "due_count",
+   "ds": "pays",
+   "name": "دفعات مستحقة",
+   "formula": "count(x.st ∈ DUE)",
+   "additive": true,
+   "format": "count",
+   "date": "pd"
+  },
+  {
+   "id": "paid_nodate",
+   "ds": "pays",
+   "name": "مصروفة بلا تاريخ صرف",
+   "formula": "count(x.st = 'paid' و x.paidAt = null)",
+   "additive": true,
+   "format": "count",
+   "date": "pd"
+  },
+  {
+   "id": "paid_norcpt",
+   "ds": "pays",
+   "name": "مصروفة بلا سند قبض",
+   "formula": "count(x.st = 'paid' و x.rcptAt = null) — يتطلب إضافة receipted_at للتطبيع",
+   "additive": true,
+   "format": "count",
+   "date": "pd"
+  },
+  {
+   "id": "pay_cycle",
+   "ds": "pays",
+   "name": "متوسط زمن الصرف",
+   "formula": "avg(days(x.created, x.pd)) للمصروفة — يتطلب إضافة created_at للدفعة في التطبيع",
+   "additive": false,
+   "format": "days",
+   "date": "pd"
+  }
+ ],
+ "dims": [
+  {
+   "id": "p",
+   "name": "فترة المنح",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "x.p",
+   "new": false
+  },
+  {
+   "id": "st",
+   "name": "حالة الطلب",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "a.st (للمشروع والدفعة: من الطلب الأم)",
+   "new": false
+  },
+  {
+   "id": "stg",
+   "name": "المرحلة الحالية",
+   "ds": [
+    "apps"
+   ],
+   "kind": "multi",
+   "source": "مراحل a.S الجارية، أو done",
+   "new": false
+  },
+  {
+   "id": "reg",
+   "name": "المنطقة",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "BEN.reg عبر الجهة",
+   "new": false
+  },
+  {
+   "id": "cat",
+   "name": "التصنيف / المجال",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "BEN.cat",
+   "new": false
+  },
+  {
+   "id": "sv",
+   "name": "الجهة المشرفة",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "BEN.sv",
+   "new": false
+  },
+  {
+   "id": "bt",
+   "name": "نوع الجهة",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "BEN.t",
+   "new": false
+  },
+  {
+   "id": "at",
+   "name": "نوع الطلب",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "x.at",
+   "new": false
+  },
+  {
+   "id": "impl",
+   "name": "نوع التنفيذ",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "x.impl",
+   "new": false
+  },
+  {
+   "id": "sup",
+   "name": "حالة الدعم",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "a.sup",
+   "new": false
+  },
+  {
+   "id": "pst",
+   "name": "حالة المشروع",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "p.pst (للطلب: a.proj.pst أو غير محدد)",
+   "new": false
+  },
+  {
+   "id": "pay",
+   "name": "حالة الدفعة",
+   "ds": [
+    "pays"
+   ],
+   "kind": "single",
+   "source": "x.st",
+   "new": false
+  },
+  {
+   "id": "time",
+   "name": "الزمن",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "time",
+   "source": "حقل التاريخ المعرّف في المقياس (date)، مجمّعاً حسب gran",
+   "new": false
+  },
+  {
+   "id": "none",
+   "name": "رقم واحد",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "none",
+   "source": "—",
+   "new": false
+  },
+  {
+   "id": "b",
+   "name": "الجهة المستفيدة",
+   "ds": [
+    "apps",
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "x.b (للدفعة: من الطلب أو المشروع)",
+   "new": true
+  },
+  {
+   "id": "app",
+   "name": "الطلب",
+   "ds": [
+    "apps"
+   ],
+   "kind": "single",
+   "source": "a.key — للجداول فقط",
+   "new": true
+  },
+  {
+   "id": "prj",
+   "name": "المشروع",
+   "ds": [
+    "projects",
+    "pays"
+   ],
+   "kind": "single",
+   "source": "p.key (للدفعة: المشروع أو الطلب الأم) — للجداول فقط",
+   "new": true
+  },
+  {
+   "id": "task",
+   "name": "مرحلة المشروع",
+   "ds": [
+    "projects"
+   ],
+   "kind": "unpivot",
+   "source": "p.tasks — صف لكل مرحلة (المشروع · المرحلة)",
+   "new": true
+  },
+  {
+   "id": "stt",
+   "name": "نوع المرحلة",
+   "ds": [
+    "apps"
+   ],
+   "kind": "unpivot",
+   "source": "STAGE_ORDER: صف لكل مرحلة موجودة في a.S",
+   "new": true
+  },
+  {
+   "id": "dqf",
+   "name": "حقل جودة البيانات",
+   "ds": [
+    "apps"
+   ],
+   "kind": "unpivot",
+   "source": "المنطقة، المدينة، التصنيف، الجهة المشرفة، رقم الترخيص، الرقم الموحد",
+   "new": true
+  },
+  {
+   "id": "item",
+   "name": "الصنف",
+   "ds": [
+    "apps"
+   ],
+   "kind": "unpivot",
+   "source": "a.items[].name",
+   "new": true
+  },
+  {
+   "id": "ind",
+   "name": "المؤشر",
+   "ds": [
+    "apps"
+   ],
+   "kind": "unpivot",
+   "source": "a.inds[].name",
+   "new": true
+  },
+  {
+   "id": "crb",
+   "name": "شريحة الإنجاز",
+   "ds": [
+    "projects"
+   ],
+   "kind": "single",
+   "source": "p.cr: 0% / 1–49% / 50–99% / 100%",
+   "new": true
+  },
+  {
+   "id": "lic",
+   "name": "حالة الترخيص",
+   "ds": [
+    "apps"
+   ],
+   "kind": "single",
+   "source": "BEN.licExp مقارنة باليوم: منتهٍ / خلال 90 يوماً / ساري / بلا تاريخ / فرد",
+   "new": true
+  },
+  {
+   "id": "bst",
+   "name": "حالة الجهة",
+   "ds": [
+    "apps"
+   ],
+   "kind": "single",
+   "source": "BEN.st",
+   "new": true
+  },
+  {
+   "id": "city",
+   "name": "المدينة",
+   "ds": [
+    "apps"
+   ],
+   "kind": "single",
+   "source": "BEN.city",
+   "new": true
+  },
+  {
+   "id": "pstate",
+   "name": "حالة الفترة",
+   "ds": [
+    "apps"
+   ],
+   "kind": "single",
+   "source": "PER[a.p].state: مفتوحة / قادمة / منتهية",
+   "new": true
+  },
+  {
+   "id": "amtb",
+   "name": "شريحة المبلغ المطلوب",
+   "ds": [
+    "apps"
+   ],
+   "kind": "single",
+   "source": "a.req: أقل من 50 ألف / 50–250 ألفاً / 250 ألفاً–مليون / 1–5 ملايين / أكثر من 5 ملايين",
+   "new": true
+  },
+  {
+   "id": "agec",
+   "name": "عمر الطلب في مرحلته",
+   "ds": [
+    "apps"
+   ],
+   "kind": "single",
+   "source": "أيام منذ a.S[a.cur].curS: 0–7 / 8–30 / 31–90 / أكثر من 90",
+   "new": true
+  },
+  {
+   "id": "agep",
+   "name": "عمر الدفعة المستحقة",
+   "ds": [
+    "pays"
+   ],
+   "kind": "single",
+   "source": "أيام منذ x.created (يتطلب إضافته للتطبيع): 0–30 / 31–60 / 61–90 / أكثر من 90",
+   "new": true
+  }
+ ],
+ "reports": [
+  {
+   "id": "ov_appr",
+   "title": "إجمالي المبالغ المعتمدة",
+   "desc": "المبالغ المعتمدة. الشواذ مستبعدة افتراضياً (المئين 99)؛ تضمينها يضاعف المجاميع.",
+   "question": "كم اعتمدنا من الدعم ضمن الفلاتر؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo",
+    "grants"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_appr",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_req",
+   "title": "إجمالي المبالغ المطلوبة",
+   "desc": "المبالغ المطلوبة. الشواذ مستبعدة افتراضياً (المئين 99)؛ تضمينها يضاعف المجاميع.",
+   "question": "كم طلبت الجهات من الدعم؟",
+   "personas": [
+    "ceo",
+    "cfo",
+    "grants"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_req",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_fin_rate",
+   "title": "نسبة الاعتماد المالي",
+   "desc": "نسبة الاعتماد المالي. تشمل الطلبات الجارية في المقام، فتنخفض أثناء الفترات المفتوحة.",
+   "question": "كم نسبة ما اعتمدناه من إجمالي المطلوب؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo",
+    "grants"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "fin_rate",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_apps",
+   "title": "عدد الطلبات",
+   "desc": "عدد الطلبات. المبادرات والمنافسات لا تظهر في نقطة الطلبات.",
+   "question": "كم طلباً استقبلنا؟",
+   "personas": [
+    "ceo",
+    "grants",
+    "reviewer"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_rej",
+   "title": "معدل الرفض",
+   "desc": "معدل الرفض. لا توجد حالة «مرفوض» في status؛ الرفض يُستنتج من المراحل.",
+   "question": "ما نسبة الطلبات المرفوضة من المحسومة؟",
+   "personas": [
+    "board",
+    "ceo",
+    "grants"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "rej_rate",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_proc",
+   "title": "متوسط زمن المعالجة",
+   "desc": "متوسط زمن المعالجة. يُحسب للطلبات التي اكتمل اعتمادها فقط؛ الطلبات المستوردة بلا مراحل.",
+   "question": "كم يوماً يستغرق الطلب من الاستلام إلى الاعتماد؟",
+   "personas": [
+    "ceo",
+    "grants",
+    "reviewer"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "proc_avg",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_active",
+   "title": "المشاريع قيد التنفيذ",
+   "desc": "المشاريع قيد التنفيذ.",
+   "question": "كم مشروعاً قيد التنفيذ الآن، ومنها كم متعثر؟",
+   "personas": [
+    "board",
+    "ceo",
+    "pmo"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_active",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_benc",
+   "title": "المستفيدون النهائيون",
+   "desc": "المستفيدون النهائيون. قيم إدخال يدوي؛ في بيانات التطوير طلب واحد بـ 40 مليون مستفيد يغلب المجموع إن ضُمّنت الشواذ (الاستبعاد مبني على المبلغ لا على العدد).",
+   "question": "كم مستفيداً نهائياً تخدمه الطلبات المعتمدة؟",
+   "personas": [
+    "board",
+    "ceo",
+    "impact",
+    "relations"
+   ],
+   "section": "overview",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "benc",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_funnel",
+   "title": "قمع الطلبات حسب المراحل",
+   "desc": "طلبات بلغت المرحلة حسب نوع المرحلة. الطلب الواحد يُعد في كل مرحلة بلغها، فلا تُجمع الأشرطة.",
+   "question": "كم طلباً بلغ كل مرحلة؟ وأين نفقد الطلبات؟",
+   "personas": [
+    "ceo",
+    "grants",
+    "reviewer"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "stage_reach",
+    "dim": "stt",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_bottleneck",
+   "title": "أين تتوقف الطلبات؟",
+   "desc": "عدد الطلبات حسب المرحلة الحالية. «لا مرحلة جارية» تشمل المحسوم والمستورد.",
+   "question": "كم طلباً جارياً في كل مرحلة الآن؟",
+   "personas": [
+    "grants",
+    "reviewer"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "stg",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_stage_dur",
+   "title": "زمن المعالجة حسب المرحلة",
+   "desc": "متوسط مدة المرحلة حسب نوع المرحلة. المراحل التي تكررت (أكثر من خطوة) تُحسب من أول بدء إلى آخر إكمال.",
+   "question": "كم يوماً تستغرق كل مرحلة مكتملة؟",
+   "personas": [
+    "grants",
+    "reviewer"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "stage_dur",
+    "dim": "stt",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_trend",
+   "title": "الاتجاه الشهري للطلبات",
+   "desc": "عدد الطلبات حسب الزمن (شهري). تواريخ UTC تُحوّل لتوقيت الرياض.",
+   "question": "هل يزيد التقديم أو ينقص من شهر لآخر؟",
+   "personas": [
+    "ceo",
+    "grants"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "time",
+    "chart": "line",
+    "gran": "m",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_appr_y",
+   "title": "المعتمد سنوياً",
+   "desc": "المعتمد حسب تاريخ الاعتماد حسب الزمن (سنوي). الطلبات المعتمدة بلا مرحلة اعتماد مكتملة (المستوردة) لا تظهر على المحور الزمني.",
+   "question": "كم اعتمدنا في كل سنة؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo"
+   ],
+   "section": "overview",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "appr_by_date",
+    "dim": "time",
+    "chart": "col",
+    "gran": "y",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_appr_q",
+   "title": "المعتمد ربعياً مع التراكمي",
+   "desc": "المعتمد حسب تاريخ الاعتماد حسب الزمن (ربعي). كما في المعتمد سنوياً.",
+   "question": "هل وتيرة الاعتماد خلال السنة على المسار؟",
+   "personas": [
+    "board",
+    "cfo"
+   ],
+   "section": "overview",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "appr_by_date",
+    "dim": "time",
+    "chart": "combo",
+    "gran": "q",
+    "top": 0
+   }
+  },
+  {
+   "id": "ov_items",
+   "title": "أكثر الأصناف طلباً",
+   "desc": "الكمية المطلوبة من الصنف حسب الصنف. أسماء الأصناف نص حر؛ قد يتكرر الصنف بتهجئتين.",
+   "question": "ما الأصناف الأكثر طلباً في طلبات المنتجات؟",
+   "personas": [
+    "grants",
+    "reviewer",
+    "impact"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "items_q",
+    "dim": "item",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 8
+   }
+  },
+  {
+   "id": "ov_inds",
+   "title": "المؤشرات الاستراتيجية",
+   "desc": "طلبات مرتبطة بالمؤشر حسب المؤشر. في التطوير أسماء تجريبية («مؤشر 1 - مستوى 4.1»).",
+   "question": "ما المؤشرات الأكثر ارتباطاً بالطلبات؟",
+   "personas": [
+    "impact",
+    "ceo"
+   ],
+   "section": "overview",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "ind_apps",
+    "dim": "ind",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 6
+   }
+  },
+  {
+   "id": "per_table",
+   "title": "أداء فترات المنح",
+   "desc": "عدد الطلبات حسب فترة المنح. is_upcoming خاطئ لكل الفترات؛ الحالة تُحسب من التواريخ.",
+   "question": "كيف أداء كل فترة: الطلبات والسعة والمبالغ والرفض والزمن؟",
+   "personas": [
+    "grants",
+    "ceo"
+   ],
+   "section": "periods",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "p",
+    "chart": "table",
+    "gran": "auto",
+    "top": 50
+   }
+  },
+  {
+   "id": "per_cap",
+   "title": "نسبة استيعاب الفترات",
+   "desc": "نسبة استيعاب الفترة حسب فترة المنح. السعة عدد طلبات مسموح، لا مبلغ. نسب بيانات التطوير منخفضة جداً لأن السعات تجريبية.",
+   "question": "هل امتلأت الفترات أم بقيت سعتها غير مستغلة؟",
+   "personas": [
+    "grants"
+   ],
+   "section": "periods",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "cap_use",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "per_appr",
+   "title": "المعتمد حسب الفترة",
+   "desc": "المبالغ المعتمدة حسب فترة المنح. الشواذ مستبعدة افتراضياً (المئين 99)؛ تضمينها يضاعف المجاميع.",
+   "question": "كم اعتمدنا في كل فترة مقارنة بغيرها؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo",
+    "grants"
+   ],
+   "section": "periods",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_appr",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "per_rej",
+   "title": "معدل الرفض حسب الفترة",
+   "desc": "معدل الرفض حسب فترة المنح. الفترات ذات الطلبات القليلة تعطي نسباً متطرفة؛ يُستحسن إخفاء ما دون 5 طلبات.",
+   "question": "هل تغيّر معدل الرفض بين الفترات؟",
+   "personas": [
+    "grants",
+    "ceo"
+   ],
+   "section": "periods",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "rej_rate",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "per_proc",
+   "title": "زمن المعالجة حسب الفترة",
+   "desc": "متوسط زمن المعالجة حسب فترة المنح. كما في متوسط زمن المعالجة.",
+   "question": "هل أصبحنا أسرع في المعالجة من فترة لأخرى؟",
+   "personas": [
+    "grants"
+   ],
+   "section": "periods",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "proc_avg",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "per_state",
+   "title": "الطلبات حسب حالة الفترة",
+   "desc": "عدد الطلبات حسب حالة الفترة. is_opened غير موثوق (25 فترة «مفتوحة» والمنشور 7)؛ نعتمد التواريخ.",
+   "question": "كم طلباً في فترات مفتوحة الآن مقابل المنتهية؟",
+   "personas": [
+    "grants",
+    "reviewer"
+   ],
+   "section": "periods",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "pstate",
+    "chart": "donut",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "per_over",
+   "title": "فترات تجاوزت سعتها",
+   "desc": "فترات تجاوزت سعتها.",
+   "question": "هل استقبلت أي فترة طلبات أكثر من سعتها؟",
+   "personas": [
+    "grants",
+    "compliance"
+   ],
+   "section": "periods",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "per_over_cap",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "per_score",
+   "title": "متوسط درجة التقييم حسب الفترة",
+   "desc": "متوسط درجة التقييم حسب فترة المنح. الحقل نص؛ و65% من القيم «0.00» تعني «لم يُقيّم» فتُستبعد. يتطلب إضافة الحقل للتطبيع.",
+   "question": "هل تتحسن جودة الطلبات المقيّمة بين الفترات؟",
+   "personas": [
+    "grants",
+    "reviewer"
+   ],
+   "section": "periods",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "score_avg",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "per_new_orgs",
+   "title": "جهات تتقدم لأول مرة حسب الفترة",
+   "desc": "جهات تتقدم لأول مرة حسب فترة المنح. «أول مرة» ضمن البيانات المسحوبة فقط؛ الطلبات المستوردة قد تخفي تاريخاً أقدم.",
+   "question": "هل نجذب جهات جديدة في كل فترة؟",
+   "personas": [
+    "relations",
+    "ceo"
+   ],
+   "section": "periods",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "orgs_new",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "per_return",
+   "title": "نسبة الجهات العائدة حسب الفترة",
+   "desc": "نسبة الجهات العائدة حسب فترة المنح.",
+   "question": "كم من جهات الفترة سبق أن تقدمت في فترة سابقة؟",
+   "personas": [
+    "relations",
+    "grants"
+   ],
+   "section": "periods",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "orgs_return",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "per_grant_avg",
+   "title": "متوسط حجم المنحة حسب الفترة",
+   "desc": "متوسط حجم المنحة حسب فترة المنح. الشواذ مستبعدة افتراضياً (المئين 99)؛ تضمينها يضاعف المجاميع.",
+   "question": "هل يكبر حجم المنح أو يصغر؟",
+   "personas": [
+    "cfo",
+    "grants",
+    "board"
+   ],
+   "section": "periods",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "appr_avg",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "per_cut",
+   "title": "نسبة التخفيض من المطلوب حسب الفترة",
+   "desc": "نسبة التخفيض من المطلوب حسب فترة المنح. الاعتماد الجزئي (partially_approved) هو مصدر التخفيض.",
+   "question": "كم نخفض من المبلغ المطلوب عند الاعتماد؟",
+   "personas": [
+    "cfo",
+    "grants"
+   ],
+   "section": "periods",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "cut_rate",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "geo_reg",
+   "title": "المعتمد حسب المنطقة",
+   "desc": "المبالغ المعتمدة حسب المنطقة. الشواذ مستبعدة افتراضياً (المئين 99)؛ تضمينها يضاعف المجاميع. المنطقة من سجل الجهة لا من موقع المشروع.",
+   "question": "أين يذهب الدعم جغرافياً؟",
+   "personas": [
+    "board",
+    "ceo",
+    "relations",
+    "impact"
+   ],
+   "section": "geo",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_appr",
+    "dim": "reg",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 13
+   }
+  },
+  {
+   "id": "geo_reg_n",
+   "title": "عدد الطلبات حسب المنطقة",
+   "desc": "عدد الطلبات حسب المنطقة.",
+   "question": "من أين تأتي الطلبات؟",
+   "personas": [
+    "relations",
+    "grants"
+   ],
+   "section": "geo",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "reg",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 13
+   }
+  },
+  {
+   "id": "geo_cat",
+   "title": "المعتمد حسب التصنيف أو المجال",
+   "desc": "المبالغ المعتمدة حسب التصنيف / المجال. 56% من الجهات بلا تصنيف؛ فئة «غير محدد» قد تكون الأكبر.",
+   "question": "ما المجالات التي يذهب إليها الدعم؟",
+   "personas": [
+    "board",
+    "ceo",
+    "impact"
+   ],
+   "section": "geo",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_appr",
+    "dim": "cat",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 10
+   }
+  },
+  {
+   "id": "geo_sv",
+   "title": "المعتمد حسب الجهة المشرفة",
+   "desc": "المبالغ المعتمدة حسب الجهة المشرفة. كالتصنيف: نسبة «غير محدد» عالية.",
+   "question": "ما توزيع الدعم على الجهات المشرفة؟",
+   "personas": [
+    "board",
+    "compliance"
+   ],
+   "section": "geo",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_appr",
+    "dim": "sv",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 10
+   }
+  },
+  {
+   "id": "geo_bt",
+   "title": "مزيج أنواع الجهات المتقدمة",
+   "desc": "عدد الطلبات حسب نوع الجهة.",
+   "question": "ما أنواع الجهات التي تتقدم؟",
+   "personas": [
+    "relations",
+    "grants",
+    "impact"
+   ],
+   "section": "geo",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "bt",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "geo_rate_reg",
+   "title": "معدل القبول حسب المنطقة",
+   "desc": "معدل القبول حسب المنطقة. المناطق ذات الطلبات المحسومة القليلة تعطي نسباً متطرفة.",
+   "question": "هل تُقبل طلبات بعض المناطق أقل من غيرها؟",
+   "personas": [
+    "grants",
+    "relations"
+   ],
+   "section": "geo",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "appr_rate",
+    "dim": "reg",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 13
+   }
+  },
+  {
+   "id": "geo_rate_bt",
+   "title": "معدل القبول حسب نوع الجهة",
+   "desc": "معدل القبول حسب نوع الجهة.",
+   "question": "هل تُقبل الجمعيات أكثر من الأفراد مثلاً؟",
+   "personas": [
+    "grants",
+    "relations"
+   ],
+   "section": "geo",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "appr_rate",
+    "dim": "bt",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "geo_benc_reg",
+   "title": "المستفيدون حسب المنطقة",
+   "desc": "المستفيدون النهائيون حسب المنطقة. انظر تحفظ المستفيدين النهائيين.",
+   "question": "أين يصل أثر الدعم؟",
+   "personas": [
+    "impact",
+    "board"
+   ],
+   "section": "geo",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "benc",
+    "dim": "reg",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 13
+   }
+  },
+  {
+   "id": "geo_cost_cat",
+   "title": "تكلفة المستفيد حسب المجال",
+   "desc": "تكلفة المستفيد النهائي حسب التصنيف / المجال. حساسة جداً للإدخال: أعداد مستفيدين 1 أو 40 مليوناً تقلب النتيجة.",
+   "question": "ما المجالات الأعلى تكلفة لكل مستفيد؟",
+   "personas": [
+    "impact",
+    "board",
+    "cfo"
+   ],
+   "section": "geo",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "cost_per_ben",
+    "dim": "cat",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 10
+   }
+  },
+  {
+   "id": "geo_city",
+   "title": "الطلبات حسب المدينة",
+   "desc": "عدد الطلبات حسب المدينة. المدينة ناقصة لنسبة كبيرة من الجهات.",
+   "question": "ما المدن الأكثر والأقل تقدماً؟",
+   "personas": [
+    "relations"
+   ],
+   "section": "geo",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "city",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "geo_at",
+   "title": "المعتمد حسب نوع الطلب",
+   "desc": "المبالغ المعتمدة حسب نوع الطلب. المبادرات والمنافسات غائبة عن نقطة الطلبات.",
+   "question": "كم يذهب للمشاريع وكم للمنتجات؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo"
+   ],
+   "section": "geo",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_appr",
+    "dim": "at",
+    "chart": "donut",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "geo_paid_reg",
+   "title": "المصروف حسب المنطقة",
+   "desc": "المصروف حسب المنطقة. يورث المنطقة من جهة الطلب أو المشروع.",
+   "question": "أين صُرف الدعم فعلياً؟",
+   "personas": [
+    "cfo",
+    "board"
+   ],
+   "section": "geo",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_amt",
+    "dim": "reg",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 13
+   }
+  },
+  {
+   "id": "pf_status",
+   "title": "حالات المشاريع",
+   "desc": "عدد المشاريع حسب حالة المشروع.",
+   "question": "كم مشروعاً في كل حالة؟",
+   "personas": [
+    "board",
+    "ceo",
+    "pmo"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_count",
+    "dim": "pst",
+    "chart": "donut",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "pf_crb",
+   "title": "توزيع نسب الإنجاز",
+   "desc": "عدد المشاريع حسب شريحة الإنجاز. نسبة الإنجاز تُدخل يدوياً من المنصة.",
+   "question": "كم مشروعاً في كل شريحة إنجاز؟",
+   "personas": [
+    "pmo"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_count",
+    "dim": "crb",
+    "chart": "col",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "pf_cr_avg",
+   "title": "متوسط نسبة الإنجاز",
+   "desc": "متوسط نسبة الإنجاز. المتوسط يخلط المكتملة بالجديدة؛ يُقرأ مع توزيع الشرائح.",
+   "question": "ما متوسط إنجاز المحفظة؟",
+   "personas": [
+    "board",
+    "ceo",
+    "pmo"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_cr",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "pf_at",
+   "title": "المشاريع حسب نوع الطلب",
+   "desc": "عدد المشاريع حسب نوع الطلب.",
+   "question": "كم مشروعاً ومبادرة ومنافسة ومنتجاً؟",
+   "personas": [
+    "pmo",
+    "board"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_count",
+    "dim": "at",
+    "chart": "donut",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "pf_impl",
+   "title": "المشاريع حسب نوع التنفيذ",
+   "desc": "عدد المشاريع حسب نوع التنفيذ. كل الطلبات «خارجي» في التطوير؛ الداخلي 3 مشاريع فقط.",
+   "question": "كم مشروعاً ننفّذه داخلياً؟",
+   "personas": [
+    "pmo"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_count",
+    "dim": "impl",
+    "chart": "donut",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "pf_late",
+   "title": "المراحل المتأخرة",
+   "desc": "المراحل المتأخرة حسب المشروع. التأخر مستنتج: الأوزان التراكمية مقابل نسبة الإنجاز؛ حالة المرحلة status فارغة دائماً.",
+   "question": "ما المراحل التي فات موعدها ولم تُنجز؟ ولأي مشروع؟",
+   "personas": [
+    "pmo",
+    "pm",
+    "ceo"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "late_tasks",
+    "dim": "prj",
+    "chart": "table",
+    "gran": "auto",
+    "top": 20
+   }
+  },
+  {
+   "id": "pf_soon",
+   "title": "مراحل تستحق خلال 30 يوماً",
+   "desc": "مراحل تستحق خلال 30 يوماً حسب المشروع. كما في المراحل المتأخرة.",
+   "question": "ما المراحل المستحقة قريباً؟",
+   "personas": [
+    "pm",
+    "pmo"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "soon_tasks",
+    "dim": "prj",
+    "chart": "table",
+    "gran": "auto",
+    "top": 20
+   }
+  },
+  {
+   "id": "pf_table",
+   "title": "جدول المشاريع",
+   "desc": "المعتمد للمشاريع حسب المشروع.",
+   "question": "ما تفاصيل كل مشروع؟",
+   "personas": [
+    "pmo",
+    "pm"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_appr",
+    "dim": "prj",
+    "chart": "table",
+    "gran": "auto",
+    "top": 50
+   }
+  },
+  {
+   "id": "pf_stb_amt",
+   "title": "المعتمد في المشاريع المتعثرة",
+   "desc": "المعتمد في المشاريع المتعثرة. مشروع متعثر واحد في التطوير.",
+   "question": "كم من الدعم المعتمد معرض للخطر؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo",
+    "pmo"
+   ],
+   "section": "portfolio",
+   "exists": true,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_stb_amt",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "pf_late_rate",
+   "title": "نسبة المشاريع المتأخرة",
+   "desc": "نسبة المشاريع المتأخرة.",
+   "question": "ما نسبة المشاريع الجارية التي لديها مرحلة متأخرة؟",
+   "personas": [
+    "pmo",
+    "ceo",
+    "board"
+   ],
+   "section": "portfolio",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_late_rate",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "pf_late_p",
+   "title": "المراحل المتأخرة حسب الفترة",
+   "desc": "المراحل المتأخرة حسب فترة المنح.",
+   "question": "هل يتركز التأخر في فترات بعينها؟",
+   "personas": [
+    "pmo"
+   ],
+   "section": "portfolio",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "late_tasks",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "pf_cr_cat",
+   "title": "الإنجاز حسب المجال",
+   "desc": "متوسط نسبة الإنجاز حسب التصنيف / المجال. المجال ناقص لمعظم الجهات المنفذة.",
+   "question": "هل يتأخر الإنجاز في مجالات بعينها؟",
+   "personas": [
+    "pmo",
+    "impact"
+   ],
+   "section": "portfolio",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_cr",
+    "dim": "cat",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 10
+   }
+  },
+  {
+   "id": "pf_cr_reg",
+   "title": "الإنجاز حسب المنطقة",
+   "desc": "متوسط نسبة الإنجاز حسب المنطقة. عدد المشاريع قليل لكل منطقة في التطوير.",
+   "question": "هل يختلف الإنجاز بين المناطق؟",
+   "personas": [
+    "pmo",
+    "relations"
+   ],
+   "section": "portfolio",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_cr",
+    "dim": "reg",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 13
+   }
+  },
+  {
+   "id": "pf_gap",
+   "title": "الصرف مقابل الإنجاز",
+   "desc": "فجوة الصرف عن الإنجاز حسب المشروع. الفجوة الموجبة لا تعني خطأً دائماً (دفعة أولى مقدمة).",
+   "question": "أي المشاريع صُرف لها أكثر من نسبة إنجازها؟",
+   "personas": [
+    "pmo",
+    "cfo",
+    "pm",
+    "compliance"
+   ],
+   "section": "portfolio",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "pay_cr_gap",
+    "dim": "prj",
+    "chart": "table",
+    "gran": "auto",
+    "top": 20
+   }
+  },
+  {
+   "id": "pf_new_q",
+   "title": "المشاريع الجديدة ربعياً",
+   "desc": "عدد المشاريع حسب الزمن (ربعي). تاريخ التقديم وليس تاريخ العقد؛ لا يوجد contracted_at.",
+   "question": "كم مشروعاً يدخل المحفظة كل ربع؟",
+   "personas": [
+    "pmo",
+    "ceo"
+   ],
+   "section": "portfolio",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_count",
+    "dim": "time",
+    "chart": "col",
+    "gran": "q",
+    "top": 0
+   }
+  },
+  {
+   "id": "pf_tasks",
+   "title": "مراحل المشروع وأوزانها",
+   "desc": "وزن المرحلة حسب مرحلة المشروع. يُعرض لمشروع واحد بعد اختياره؛ لا يمكن تصفية «مشاريعي» لغياب مدير المشروع في الـ API.",
+   "question": "ما مراحل مشروعي المتبقية وقيمتها المتوقعة؟",
+   "personas": [
+    "pm",
+    "pmo"
+   ],
+   "section": "portfolio",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "task_w",
+    "dim": "task",
+    "chart": "table",
+    "gran": "auto",
+    "top": 30
+   }
+  },
+  {
+   "id": "ben_top",
+   "title": "أعلى 10 جهات بالمبلغ المعتمد",
+   "desc": "المبالغ المعتمدة حسب الجهة المستفيدة. الشواذ مستبعدة افتراضياً (المئين 99)؛ تضمينها يضاعف المجاميع.",
+   "question": "من أكبر الجهات المستفيدة من الدعم؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo",
+    "relations"
+   ],
+   "section": "beneficiaries",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_appr",
+    "dim": "b",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 10
+   }
+  },
+  {
+   "id": "ben_top_share",
+   "title": "حصة أعلى 10 جهات من المعتمد",
+   "desc": "حصة أعلى 10 جهات من المعتمد.",
+   "question": "هل الدعم متركّز في جهات قليلة؟",
+   "personas": [
+    "board",
+    "ceo"
+   ],
+   "section": "beneficiaries",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "top10_share",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ben_repeat",
+   "title": "الجهات المتكررة الدعم",
+   "desc": "جهات متكررة الدعم.",
+   "question": "كم جهة حصلت على أكثر من منحة؟",
+   "personas": [
+    "relations",
+    "grants",
+    "board"
+   ],
+   "section": "beneficiaries",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "orgs_repeat",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ben_status",
+   "title": "الجهات حسب الحالة",
+   "desc": "الجهات المتقدمة حسب حالة الجهة.",
+   "question": "ما حالات الجهات المتقدمة؟",
+   "personas": [
+    "relations",
+    "compliance"
+   ],
+   "section": "beneficiaries",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "orgs",
+    "dim": "bst",
+    "chart": "col",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ben_lic",
+   "title": "حالة تراخيص الجهات المتقدمة",
+   "desc": "الجهات المتقدمة حسب حالة الترخيص. الأفراد يُفصلون في فئة مستقلة.",
+   "question": "كم جهة ترخيصها منتهٍ أو قريب الانتهاء؟",
+   "personas": [
+    "compliance",
+    "relations"
+   ],
+   "section": "beneficiaries",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "orgs",
+    "dim": "lic",
+    "chart": "col",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ben_per_org",
+   "title": "متوسط الطلبات لكل جهة",
+   "desc": "متوسط الطلبات لكل جهة.",
+   "question": "كم طلباً تقدم كل جهة في المتوسط؟",
+   "personas": [
+    "relations"
+   ],
+   "section": "beneficiaries",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_per_org",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ben_orgs_bt",
+   "title": "الجهات المتقدمة حسب النوع",
+   "desc": "الجهات المتقدمة حسب نوع الجهة.",
+   "question": "كم جهة من كل نوع تتقدم لنا؟",
+   "personas": [
+    "relations",
+    "impact"
+   ],
+   "section": "beneficiaries",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "orgs",
+    "dim": "bt",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ben_rej_bt",
+   "title": "معدل الرفض حسب نوع الجهة",
+   "desc": "معدل الرفض حسب نوع الجهة.",
+   "question": "أي أنواع الجهات تحتاج دعماً في جودة طلباتها؟",
+   "personas": [
+    "relations",
+    "grants"
+   ],
+   "section": "beneficiaries",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "rej_rate",
+    "dim": "bt",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ben_wait",
+   "title": "طلبات بانتظار تعديل المستفيد",
+   "desc": "بانتظار تعديل المستفيد.",
+   "question": "كم طلباً ينتظر استكمال الجهة؟",
+   "personas": [
+    "relations",
+    "reviewer",
+    "grants"
+   ],
+   "section": "beneficiaries",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_wait_ben",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "ben_wait_list",
+   "title": "الجهات التي ننتظر منها استكمالاً",
+   "desc": "بانتظار تعديل المستفيد حسب الجهة المستفيدة.",
+   "question": "من الجهات التي يجب التواصل معها الآن؟",
+   "personas": [
+    "relations",
+    "reviewer"
+   ],
+   "section": "beneficiaries",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_wait_ben",
+    "dim": "b",
+    "chart": "table",
+    "gran": "auto",
+    "top": 20
+   }
+  },
+  {
+   "id": "ben_paid_b",
+   "title": "المصروف لكل جهة",
+   "desc": "المصروف حسب الجهة المستفيدة.",
+   "question": "كم صُرف فعلياً لكل جهة؟",
+   "personas": [
+    "relations",
+    "cfo"
+   ],
+   "section": "beneficiaries",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_amt",
+    "dim": "b",
+    "chart": "table",
+    "gran": "auto",
+    "top": 20
+   }
+  },
+  {
+   "id": "fin_paid",
+   "title": "المصروف",
+   "desc": "المصروف.",
+   "question": "كم صرفنا فعلياً؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo",
+    "disburse"
+   ],
+   "section": "finance",
+   "exists": true,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_amt",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_rate",
+   "title": "نسبة الصرف من المعتمد",
+   "desc": "نسبة الصرف. المشاريع التي لا طلب لها (المبادرات والمنافسات) خارج المقام هنا، واللوحة الحالية تضيفها.",
+   "question": "كم نسبة ما صرفناه من المعتمد؟",
+   "personas": [
+    "board",
+    "ceo",
+    "cfo"
+   ],
+   "section": "finance",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "disb_rate",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_rem",
+   "title": "المتبقي من المعتمد",
+   "desc": "المتبقي من المعتمد.",
+   "question": "كم بقي علينا أن نصرف؟",
+   "personas": [
+    "cfo",
+    "ceo"
+   ],
+   "section": "finance",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "rem_amt",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_status",
+   "title": "الدفعات حسب الحالة",
+   "desc": "مبالغ الدفعات حسب حالة الدفعة.",
+   "question": "أين تقف الدفعات في دورة الصرف؟",
+   "personas": [
+    "cfo",
+    "disburse"
+   ],
+   "section": "finance",
+   "exists": true,
+   "spec": {
+    "ds": "pays",
+    "metric": "pay_amt",
+    "dim": "pay",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_due",
+   "title": "المستحق غير المصروف",
+   "desc": "المستحق غير المصروف.",
+   "question": "كم المبالغ المستحقة التي لم تُصرف؟",
+   "personas": [
+    "cfo",
+    "disburse",
+    "ceo"
+   ],
+   "section": "finance",
+   "exists": true,
+   "spec": {
+    "ds": "pays",
+    "metric": "due_amt",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_due_list",
+   "title": "المستحقات حسب المشروع",
+   "desc": "المستحق غير المصروف حسب المشروع.",
+   "question": "أي المشاريع لها دفعات مستحقة الآن؟",
+   "personas": [
+    "disburse",
+    "pm",
+    "cfo"
+   ],
+   "section": "finance",
+   "exists": true,
+   "spec": {
+    "ds": "pays",
+    "metric": "due_amt",
+    "dim": "prj",
+    "chart": "table",
+    "gran": "auto",
+    "top": 20
+   }
+  },
+  {
+   "id": "fin_monthly",
+   "title": "الصرف الشهري والتراكمي",
+   "desc": "المصروف حسب الزمن (شهري). 51 من 112 مصروفة فقط فيها paid_at؛ نستخدم transfer_at بديلاً، ويسقط ما لا تاريخ له.",
+   "question": "كم نصرف شهرياً وإلى أين وصل التراكمي؟",
+   "personas": [
+    "cfo",
+    "board",
+    "ceo"
+   ],
+   "section": "finance",
+   "exists": true,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_amt",
+    "dim": "time",
+    "chart": "combo",
+    "gran": "m",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_table",
+   "title": "جدول الدفعات",
+   "desc": "مبالغ الدفعات حسب المشروع.",
+   "question": "ما تفاصيل كل دفعة؟",
+   "personas": [
+    "disburse",
+    "cfo"
+   ],
+   "section": "finance",
+   "exists": true,
+   "spec": {
+    "ds": "pays",
+    "metric": "pay_amt",
+    "dim": "prj",
+    "chart": "table",
+    "gran": "auto",
+    "top": 50
+   }
+  },
+  {
+   "id": "fin_rate_p",
+   "title": "نسبة الصرف حسب الفترة",
+   "desc": "نسبة الصرف حسب فترة المنح. الفترات الحديثة طبيعي أن تكون نسبتها أقل.",
+   "question": "هل تتأخر فترات بعينها في الصرف؟",
+   "personas": [
+    "cfo"
+   ],
+   "section": "finance",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "disb_rate",
+    "dim": "p",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 12
+   }
+  },
+  {
+   "id": "fin_rem_pst",
+   "title": "المتبقي حسب حالة المشروع",
+   "desc": "المتبقي من المعتمد حسب حالة المشروع. طلبات المنتجات بلا مشروع تقع في «غير محدد».",
+   "question": "كم من المتبقي في مشاريع متعثرة أو لم تبدأ؟",
+   "personas": [
+    "cfo",
+    "pmo"
+   ],
+   "section": "finance",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "rem_amt",
+    "dim": "pst",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_forecast",
+   "title": "الالتزامات المتوقعة حسب الشهر",
+   "desc": "الالتزامات المتوقعة حسب الزمن (شهري). تقدير: وزن المرحلة × المعتمد؛ المراحل ليست دفعات دائماً.",
+   "question": "كم نحتاج من سيولة في الأشهر القادمة؟",
+   "personas": [
+    "cfo",
+    "ceo",
+    "disburse"
+   ],
+   "section": "finance",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "task_amt",
+    "dim": "time",
+    "chart": "combo",
+    "gran": "m",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_paid_cat",
+   "title": "المصروف حسب المجال",
+   "desc": "المصروف حسب التصنيف / المجال. تصنيف ناقص لمعظم الجهات.",
+   "question": "ما المجالات التي صُرف لها؟",
+   "personas": [
+    "cfo",
+    "impact"
+   ],
+   "section": "finance",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_amt",
+    "dim": "cat",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 10
+   }
+  },
+  {
+   "id": "fin_cycle",
+   "title": "متوسط زمن الصرف",
+   "desc": "متوسط زمن الصرف. يتطلب إضافة created_at للتطبيع.",
+   "question": "كم يوماً تستغرق الدفعة من إنشائها حتى صرفها؟",
+   "personas": [
+    "cfo",
+    "disburse"
+   ],
+   "section": "finance",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "pay_cycle",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_due_age",
+   "title": "أعمار المستحقات",
+   "desc": "المستحق غير المصروف حسب عمر الدفعة المستحقة. يتطلب إضافة created_at للتطبيع؛ العمر من إنشاء الدفعة لا من استحقاقها (لا يوجد due_at).",
+   "question": "منذ متى تنتظر الدفعات المستحقة؟",
+   "personas": [
+    "cfo",
+    "disburse"
+   ],
+   "section": "finance",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "due_amt",
+    "dim": "agep",
+    "chart": "col",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_paid_q",
+   "title": "المصروف ربعياً",
+   "desc": "المصروف حسب الزمن (ربعي). كما في الصرف الشهري.",
+   "question": "هل تتسارع وتيرة الصرف؟",
+   "personas": [
+    "board",
+    "ceo"
+   ],
+   "section": "finance",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_amt",
+    "dim": "time",
+    "chart": "col",
+    "gran": "q",
+    "top": 0
+   }
+  },
+  {
+   "id": "fin_paid_at",
+   "title": "المصروف حسب نوع الطلب",
+   "desc": "المصروف حسب نوع الطلب.",
+   "question": "كم صُرف للمشاريع مقابل المنتجات؟",
+   "personas": [
+    "cfo"
+   ],
+   "section": "finance",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_amt",
+    "dim": "at",
+    "chart": "donut",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_cur_days",
+   "title": "متوسط البقاء في المرحلة الحالية",
+   "desc": "متوسط البقاء في المرحلة الحالية حسب المرحلة الحالية. الطلبات القديمة غير المحسومة في التطوير ترفع المتوسط كثيراً.",
+   "question": "كم يوماً تبقى الطلبات الجارية في كل مرحلة؟",
+   "personas": [
+    "grants",
+    "reviewer"
+   ],
+   "section": "workflow",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "cur_days",
+    "dim": "stg",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_age",
+   "title": "أعمار الطلبات الجارية",
+   "desc": "عدد الطلبات حسب عمر الطلب في مرحلته.",
+   "question": "كم طلباً تجاوز 30 أو 90 يوماً في مرحلته؟",
+   "personas": [
+    "reviewer",
+    "grants"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "agec",
+    "chart": "col",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_oldest",
+   "title": "أقدم الطلبات الجارية",
+   "desc": "متوسط البقاء في المرحلة الحالية حسب الطلب.",
+   "question": "ما الطلبات التي يجب البدء بها اليوم؟",
+   "personas": [
+    "reviewer",
+    "grants"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "cur_days",
+    "dim": "app",
+    "chart": "table",
+    "gran": "auto",
+    "top": 20
+   }
+  },
+  {
+   "id": "wf_rej_stage",
+   "title": "نسبة الرفض في كل مرحلة",
+   "desc": "نسبة الرفض في المرحلة حسب نوع المرحلة. الرفض المبكر في الاستلام يعكس الأهلية؛ المتأخر يعكس جودة الدراسة.",
+   "question": "في أي مرحلة نرفض أكثر؟",
+   "personas": [
+    "grants",
+    "ceo"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "stage_rej",
+    "dim": "stt",
+    "chart": "col",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_on_dec",
+   "title": "طلبات بانتظار القرار",
+   "desc": "بانتظار القرار.",
+   "question": "كم طلباً ينتظر قراراً معلقاً؟",
+   "personas": [
+    "grants",
+    "reviewer"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_on_dec",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_proc_trend",
+   "title": "زمن المعالجة عبر الزمن",
+   "desc": "متوسط زمن المعالجة حسب الزمن (ربعي). الأرباع الأخيرة لم تكتمل معالجتها بعد فتظهر أسرع (انحياز البقاء).",
+   "question": "هل نصبح أسرع؟",
+   "personas": [
+    "grants",
+    "ceo"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "proc_avg",
+    "dim": "time",
+    "chart": "line",
+    "gran": "q",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_status",
+   "title": "الطلبات حسب الحالة",
+   "desc": "عدد الطلبات حسب حالة الطلب.",
+   "question": "ما توزيع الطلبات على حالاتها؟",
+   "personas": [
+    "grants",
+    "reviewer"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "st",
+    "chart": "donut",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_sup",
+   "title": "الطلبات حسب حالة الدعم",
+   "desc": "عدد الطلبات حسب حالة الدعم.",
+   "question": "كم اعتماداً كلياً مقابل جزئياً؟",
+   "personas": [
+    "grants",
+    "cfo"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "sup",
+    "chart": "donut",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_amtb",
+   "title": "شرائح المبالغ المطلوبة",
+   "desc": "عدد الطلبات حسب شريحة المبلغ المطلوب.",
+   "question": "ما أحجام الطلبات التي تصلنا؟",
+   "personas": [
+    "grants",
+    "reviewer",
+    "cfo"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_count",
+    "dim": "amtb",
+    "chart": "col",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "wf_items_rate",
+   "title": "نسبة اعتماد مبالغ الأصناف",
+   "desc": "نسبة اعتماد مبلغ الصنف حسب الصنف. الطلبات الجارية بمبالغ معتمدة 0 تخفض النسبة؛ يُستحسن قصرها على المعتمدة.",
+   "question": "ما الأصناف التي نخفض مبالغها؟",
+   "personas": [
+    "reviewer",
+    "grants"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "items_rate",
+    "dim": "item",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 8
+   }
+  },
+  {
+   "id": "wf_skip",
+   "title": "المراحل المتجاوزة أو المستبعدة",
+   "desc": "خطوات متجاوزة أو مستبعدة حسب نوع المرحلة. القيمة skiped بخطأ إملائي في الـ API.",
+   "question": "هل تُتجاوز مراحل في سير الإجراءات؟",
+   "personas": [
+    "compliance",
+    "grants"
+   ],
+   "section": "workflow",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "stage_skip",
+    "dim": "stt",
+    "chart": "col",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "im_benc_cat",
+   "title": "المستفيدون حسب المجال",
+   "desc": "المستفيدون النهائيون حسب التصنيف / المجال. انظر تحفظ المستفيدين النهائيين.",
+   "question": "ما المجالات الأوسع وصولاً؟",
+   "personas": [
+    "impact",
+    "board"
+   ],
+   "section": "impact",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "benc",
+    "dim": "cat",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 10
+   }
+  },
+  {
+   "id": "im_cost",
+   "title": "تكلفة المستفيد النهائي",
+   "desc": "تكلفة المستفيد النهائي. مضلل في التطوير: القيم الشاذة في عدد المستفيدين تجعله قريباً من الصفر.",
+   "question": "كم يكلفنا المستفيد الواحد؟",
+   "personas": [
+    "impact",
+    "board",
+    "ceo"
+   ],
+   "section": "impact",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "cost_per_ben",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "im_benc_y",
+   "title": "المستفيدون سنوياً",
+   "desc": "المستفيدون النهائيون حسب الزمن (سنوي).",
+   "question": "هل يتسع وصولنا سنة بعد سنة؟",
+   "personas": [
+    "board",
+    "impact"
+   ],
+   "section": "impact",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "benc",
+    "dim": "time",
+    "chart": "col",
+    "gran": "y",
+    "top": 0
+   }
+  },
+  {
+   "id": "im_ind_target",
+   "title": "القيم المستهدفة المعتمدة للمؤشرات",
+   "desc": "القيمة المستهدفة المعتمدة للمؤشر حسب المؤشر. يتطلب إضافة الحقل للتطبيع؛ معظم القيم 0 في التطوير. جمع قيم مؤشرات بوحدات مختلفة لا يصح إلا للمؤشر نفسه.",
+   "question": "ما مجموع المستهدفات المعتمدة لكل مؤشر؟",
+   "personas": [
+    "impact"
+   ],
+   "section": "impact",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "ind_target",
+    "dim": "ind",
+    "chart": "table",
+    "gran": "auto",
+    "top": 20
+   }
+  },
+  {
+   "id": "im_pub",
+   "title": "نسبة مشاريع المنفعة العامة",
+   "desc": "نسبة مشاريع المنفعة العامة. يتطلب إضافة الحقل للتطبيع.",
+   "question": "كم من المعتمد مشاريع منفعة عامة؟",
+   "personas": [
+    "impact",
+    "board"
+   ],
+   "section": "impact",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "pub_share",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "im_fb",
+   "title": "نسبة الطلبات المفعّل فيها رأي المستفيدين",
+   "desc": "نسبة الطلبات المفعّل فيها رأي المستفيدين. يتطلب إضافة الحقل للتطبيع؛ 16 طلباً فقط مفعّل.",
+   "question": "هل نقيس رضا المستفيدين النهائيين؟",
+   "personas": [
+    "impact",
+    "relations"
+   ],
+   "section": "impact",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "fb_share",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_dq",
+   "title": "جودة بيانات الجهات",
+   "desc": "نسبة السجلات الناقصة حسب حقل جودة البيانات.",
+   "question": "ما نسبة السجلات الناقصة في كل حقل؟",
+   "personas": [
+    "compliance",
+    "data"
+   ],
+   "section": "compliance",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "dq_rate",
+    "dim": "dqf",
+    "chart": "hbar",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_lic_exp",
+   "title": "جهات متقدمة بترخيص منتهٍ",
+   "desc": "جهات بترخيص منتهٍ.",
+   "question": "كم جهة متقدمة انتهى ترخيصها؟",
+   "personas": [
+    "compliance",
+    "relations"
+   ],
+   "section": "compliance",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "lic_exp",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_lic_soon",
+   "title": "تراخيص تنتهي خلال 90 يوماً",
+   "desc": "جهات ينتهي ترخيصها خلال 90 يوماً.",
+   "question": "من يجب تنبيهه قبل انتهاء ترخيصه؟",
+   "personas": [
+    "relations",
+    "compliance"
+   ],
+   "section": "compliance",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "lic_soon",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_appr_lic",
+   "title": "اعتماد بعد انتهاء الترخيص",
+   "desc": "اعتماد بعد انتهاء الترخيص. تاريخ الانتهاء الحالي فقط؛ لا سجل تاريخي للتجديد، فقد تُحسب جهة جدّدت لاحقاً.",
+   "question": "هل اعتمدنا طلباً لجهة كان ترخيصها منتهياً وقت الاعتماد؟",
+   "personas": [
+    "compliance",
+    "ceo"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "appr_after_lic",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_inactive",
+   "title": "جهات غير نشطة لديها طلب معتمد",
+   "desc": "جهات غير نشطة لديها طلب معتمد. الحالة الحالية لا وقت الاعتماد.",
+   "question": "هل لدينا دعم معتمد لجهات موقوفة أو مرفوضة؟",
+   "personas": [
+    "compliance"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "orgs_inactive_ok",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_over_req",
+   "title": "معتمد يتجاوز المطلوب",
+   "desc": "معتمد يتجاوز المطلوب.",
+   "question": "هل اعتُمد أي طلب بأكثر مما طُلب؟",
+   "personas": [
+    "compliance",
+    "cfo"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_over_req",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_overpaid",
+   "title": "دفعات تتجاوز المعتمد",
+   "desc": "طلبات دفعاتها تتجاوز المعتمد.",
+   "question": "هل تتجاوز دفعات أي طلب مبلغه المعتمد؟",
+   "personas": [
+    "compliance",
+    "cfo"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_overpaid",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_paid_nodate",
+   "title": "مصروفة بلا تاريخ صرف",
+   "desc": "مصروفة بلا تاريخ صرف. تظهر الآن كملاحظة نصية في تبويب المالية فقط.",
+   "question": "كم دفعة مصروفة ينقصها تاريخ الصرف؟",
+   "personas": [
+    "compliance",
+    "data",
+    "disburse"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_nodate",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_paid_norcpt",
+   "title": "مصروفة بلا سند قبض",
+   "desc": "مصروفة بلا سند قبض. يتطلب إضافة receipted_at للتطبيع.",
+   "question": "كم دفعة مصروفة بلا سند قبض موثّق؟",
+   "personas": [
+    "compliance",
+    "disburse"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "pays",
+    "metric": "paid_norcpt",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_board",
+   "title": "جهات انتهت مدة مجلس إدارتها",
+   "desc": "جهات انتهت مدة مجلس إدارتها. يتطلب إضافة board_end_at للتطبيع؛ الحقل غير موثّق في الـ API.",
+   "question": "هل تتقدم جهات بمجالس إدارة منتهية؟",
+   "personas": [
+    "compliance",
+    "relations"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "orgs_board_exp",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_acct",
+   "title": "طلبات معتمدة بحساب بنكي غير مطابق",
+   "desc": "معتمدة بحساب بنكي غير مطابق. يتطلب إضافة الحقل للتطبيع، وتأكيد معناه من فريق الـ API (هل false تعني «غير مطابق» أم «لم يُتحقق»؟).",
+   "question": "هل سنصرف لحساب لا يطابق اسم الجهة؟",
+   "personas": [
+    "compliance",
+    "cfo",
+    "disburse"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "apps",
+    "metric": "acct_unmatched",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_orphan",
+   "title": "طلبات بلا جهة مرتبطة",
+   "desc": "طلبات بلا جهة مرتبطة. تظهر الآن كنص في تبويب الجهات.",
+   "question": "كم طلباً لا نعرف جهته؟",
+   "personas": [
+    "data",
+    "compliance"
+   ],
+   "section": "compliance",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_orphan",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_outliers",
+   "title": "طلبات بمبالغ شاذة",
+   "desc": "طلبات بمبالغ شاذة. تُحسب دائماً مع تضمين الشواذ.",
+   "question": "كم طلباً مستبعداً لأن مبلغه شاذ؟",
+   "personas": [
+    "data",
+    "cfo",
+    "compliance"
+   ],
+   "section": "compliance",
+   "exists": true,
+   "spec": {
+    "ds": "apps",
+    "metric": "apps_outlier",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  },
+  {
+   "id": "cp_proj_orphan",
+   "title": "مشاريع غير مربوطة",
+   "desc": "مشاريع غير مربوطة. المبادرات والمنافسات لا طلب لها بطبيعتها.",
+   "question": "كم مشروعاً لا يطابق طلباً أو جهة؟",
+   "personas": [
+    "data"
+   ],
+   "section": "compliance",
+   "exists": false,
+   "spec": {
+    "ds": "projects",
+    "metric": "proj_orphan",
+    "dim": "none",
+    "chart": "number",
+    "gran": "auto",
+    "top": 0
+   }
+  }
+ ]
+}

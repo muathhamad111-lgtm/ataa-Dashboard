@@ -1,0 +1,31 @@
+#!/bin/bash
+# نشر تلقائي للوحة تقارير عطاء: يسحب فرع main من GitHub (مستودع عام، قراءة فقط)
+# وينشر مجلد site/ في /var/www/ataa-dashboard/public. يعمل كمستخدم ataadash كل دقيقة. لا يمس أي مشروع آخر.
+set -euo pipefail
+BASE=/var/www/ataa-dashboard
+REPO=$BASE/repo
+PUBLIC=$BASE/public
+BRANCH=main
+export HOME=$BASE
+
+exec 9>"$BASE/.deploy.lock"
+flock -n 9 || exit 0
+
+cd "$REPO"
+git fetch -q --prune origin "$BRANCH"
+REMOTE=$(git rev-parse "origin/$BRANCH")
+DEPLOYED=$(cat "$BASE/.deployed" 2>/dev/null || true)
+[ "$(git rev-parse HEAD)" = "$REMOTE" ] && [ "$DEPLOYED" = "$REMOTE" ] && exit 0
+
+git reset -q --hard "origin/$BRANCH"
+git clean -qfdx
+
+# حماية: لا ننشر نسخة بلا صفحة رئيسية صالحة
+if [ ! -s site/index.html ] || [ "$(stat -c%s site/index.html)" -lt 1024 ]; then
+  echo "ataa-dashboard-deploy: skipped $REMOTE — site/index.html missing or too small" >&2
+  exit 1
+fi
+
+rsync -a --delete --delay-updates --exclude=".*" --chmod=D755,F644 "$REPO"/site/ "$PUBLIC"/
+echo "$REMOTE" > "$BASE/.deployed"
+echo "ataa-dashboard-deploy: deployed $(git log -1 --format='%h %s' "$REMOTE")"

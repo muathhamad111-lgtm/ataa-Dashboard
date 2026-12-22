@@ -1,0 +1,25 @@
+{
+ "synced_at": "2026-12-20T10:28:01Z",
+ "source": "بيئة التطوير — api.dev.grants.pd.tts.live",
+ "entity_name": "منصة عطاء — بيئة التطوير",
+ "counts": {
+  "beneficiaries": 163,
+  "funding_periods": 38,
+  "funding_applications": 475,
+  "projects": 52
+ },
+ "excluded_deleted": {
+  "beneficiaries": 0,
+  "funding-periods": 0,
+  "funding-applications": 0,
+  "projects": 0
+ },
+ "scopes": [
+  "beneficiaries.read",
+  "funding_periods.read",
+  "funding_applications.read",
+  "projects.read"
+ ],
+ "api_calls": 26,
+ "duration_seconds": 28.0
+}

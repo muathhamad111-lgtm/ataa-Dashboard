@@ -1,0 +1,15 @@
+[Unit]
+Description=Ataa reports dashboard auto-deploy from GitHub (main)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ataadash
+Group=www-data
+ExecStart=/usr/local/bin/ataa-dashboard-deploy
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/www/ataa-dashboard
