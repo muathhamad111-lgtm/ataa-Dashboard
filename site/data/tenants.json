@@ -33,7 +33,7 @@
   "id": "subsc013",
   "dir": "data/tenants/subsc013",
   "meta": {
-   "synced_at": "2026-12-22T07:14:54Z",
+   "synced_at": "2026-12-22T08:52:05Z",
    "source": "بيئة الإنتاج — subsc013.grants.mytts.sa",
    "tenant_id": "subsc013",
    "entity_name": "عميل جديد — subsc013",
@@ -56,7 +56,7 @@
     "projects.read"
    ],
    "api_calls": 4,
-   "duration_seconds": 1.8
+   "duration_seconds": 21.7
   }
  }
 ]
