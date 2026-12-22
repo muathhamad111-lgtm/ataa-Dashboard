@@ -3625,7 +3625,7 @@ function updHeader(){
  const sa=syncedAt();
  $('#ent-name').textContent=META&&META.entity_name||'التقارير';
  $('#syncAgo').textContent=sa?`آخر تحديث قبل ${minutesAr(Math.max(0,Math.round((Date.now()-sa)/6e4)))}`:'';
- const env=$('#env-badge');env.hidden=MODE!=='real';if(MODE==='real')env.textContent=META&&META.live?`ربط مباشر — ${SRC_HOST()} · سُحبت: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'short'})}`:`${srcEnv()} — آخر مزامنة: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'short'})}`;
+ const env=$('#env-badge');env.hidden=MODE!=='real';if(MODE==='real')env.textContent=META&&META.live?`ربط مباشر — ${SRC_HOST()} · سُحبت: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'medium'})}`:`${srcEnv()} — آخر مزامنة: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'medium'})}`;
  $('#demo-badge').hidden=MODE!=='demo';$('#sb-data').textContent=MODE==='real'?(META&&META.live?'بيانات الربط المباشر':'بيانات '+srcEnv()):'بيانات توضيحية للتصميم';$('#fallback-banner').hidden=MODE!=='demo';
  if(viewName()==='reports'&&MODE!=='loading')renderFooter()}
 setInterval(updHeader,60000);
@@ -4948,7 +4948,7 @@ async function refreshNow(btn){
   if(r&&(r.status===502||r.status===504)){toast(r.status===504?'استغرقت المزامنة وقتاً أطول من المعتاد، حاول بعد قليل.':'تعذّر سحب البيانات من منصة الجهة الآن، والبيانات المعروضة من آخر مزامنة ناجحة.','danger');return}
   if(!r||!r.ok){toast('التحديث الفوري غير متاح في هذه النسخة. لسحب أحدث البيانات الآن أدخل مفاتيح الجهة في «الربط بمفاتيح».','warning');return}
   const raw=await loadReal(()=>{});adopt(normalize(raw),'real');loadSaved();buildFbar();updHeader();if(viewName()==='reports'){updateFilterUI();renderTab()}else route();
-  toast('تم تحديث البيانات','success');
+  toast(`تم تحديث البيانات من المنصة — ${riyadhFmt(syncedAt()||new Date(),{timeStyle:'medium'})}`,'success');
  }catch(e){toast('تعذّر إعادة تحميل البيانات بعد المزامنة.','danger')}
  finally{refreshing=false;btn.disabled=false;btn.classList.remove('is-busy');lab.textContent=old}}
 
