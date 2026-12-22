@@ -1,0 +1,21 @@
+[Unit]
+Description=Ataa dashboard refresh API (POST /api/refresh, 127.0.0.1:8795)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ataasync
+Group=www-data
+UMask=0022
+Environment=ATAA_KEYS_DIR=/etc/ataa-dashboard ATAA_OUT=/var/www/ataa-dashboard/synced/data ATAA_PORT=8795
+ExecStart=/usr/bin/python3 -I /var/www/ataa-dashboard/repo/tools/refresh_api.py serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/www/ataa-dashboard/synced
+
+[Install]
+WantedBy=multi-user.target

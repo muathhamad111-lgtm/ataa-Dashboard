@@ -7,6 +7,7 @@
 الاستخدام:
     python3 tools/sync_dev.py                                   # بيئة التطوير: .env ← site/data/
     python3 tools/sync_dev.py --env .env.subsc013 --id subsc013  # عميل آخر ← site/data/tenants/subsc013/
+    --out <مجلد>  يكتب البيانات في مجلد آخر بدل site/data (يُستخدم على الخادم)
 كل مزامنة تحدّث فهرس العملاء site/data/tenants.json.
 """
 import json
@@ -30,6 +31,10 @@ USER_AGENT = "AtaaReportsSync/1.0"  # Cloudflare يحجب المعرّفات ا�
 def arg(name, default=None):
     a = sys.argv[1:]
     return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else default
+
+
+if arg("--out"):  # على الخادم: تُكتب البيانات خارج مجلد الكود
+    OUT = Path(arg("--out"))
 
 
 def load_env():
@@ -84,6 +89,9 @@ class Client:
             except urllib.error.HTTPError as e:
                 if e.code == 429:
                     time.sleep(int(e.headers.get("retry-after") or 30))
+                    continue
+                if e.code in (500, 502, 503, 504, 520, 521, 522, 523, 524) and attempt < 3:
+                    time.sleep(3 * (attempt + 1))  # عطل مؤقت في خادم المنصة أو Cloudflare
                     continue
                 body = e.read()[:300].decode("utf-8", "replace")
                 raise SystemExit(f"HTTP {e.code} on {path}: {body}")

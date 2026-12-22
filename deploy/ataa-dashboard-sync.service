@@ -1,0 +1,17 @@
+[Unit]
+Description=Ataa dashboard hourly sync of all clients
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ataasync
+Group=www-data
+UMask=0022
+Environment=ATAA_KEYS_DIR=/etc/ataa-dashboard ATAA_OUT=/var/www/ataa-dashboard/synced/data
+ExecStart=/usr/bin/python3 -I /var/www/ataa-dashboard/repo/tools/refresh_api.py all
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/www/ataa-dashboard/synced

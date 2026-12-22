@@ -4885,6 +4885,8 @@ async function refreshNow(btn){
    applyRaw(raw);if(viewName()==='reports'){updateFilterUI();renderTab()}else route();toast('تم سحب البيانات من المنصة مباشرة','success');return}
   let r;try{r=await fetch('api/refresh'+(TENANT!=='dev'?'?tenant='+encodeURIComponent(TENANT):''),{method:'POST',credentials:'same-origin',cache:'no-store'})}catch(e){r=null}
   if(r&&r.status===409){toast('تجري مزامنة بالفعل الآن، حاول بعد لحظات.','warning');return}
+  if(r&&r.status===429){toast('طلبات تحديث كثيرة، حاول بعد دقيقة.','warning');return}
+  if(r&&(r.status===502||r.status===504)){toast(r.status===504?'استغرقت المزامنة وقتاً أطول من المعتاد، حاول بعد قليل.':'تعذّر سحب البيانات من منصة الجهة الآن، والبيانات المعروضة من آخر مزامنة ناجحة.','danger');return}
   if(!r||!r.ok){toast('التحديث الفوري غير متاح في هذه النسخة. لسحب أحدث البيانات الآن أدخل مفاتيح الجهة في «الربط بمفاتيح».','warning');return}
   const raw=await loadReal(()=>{});adopt(normalize(raw),'real');loadSaved();buildFbar();updHeader();if(viewName()==='reports'){updateFilterUI();renderTab()}else route();
   toast('تم تحديث البيانات','success');
