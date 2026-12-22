@@ -2060,8 +2060,7 @@ function bnLayout(A,X){
  <div class="row g-4"><div class="col-xl-7">${bnAttn(A,M)}</div><div class="col-xl-5">${bnUnits(A,M)}</div></div>
  ${bnRegSection(A,M)}
  ${H('b_org','building-office','الجهات المتلقية','خصائص الجهات وشكلها النظامي، وأكبرها، وسجل أدائها، وحالتها.')}
- ${T('b_org',bnTypes(M)+bnOrgInd(M)+`<div class="row g-4"><div class="col-xl-7">${X.top}</div><div class="col-xl-5">${X.st}</div></div>`+mxScorecard(A)+execRate(A)+mxWinRate(A)+mxOpenOrg(A)+mxOrgAge(A)+mxImpl()
-   +xLocked('bsize','حجم الجهات وبناء قدراتها — بانتظار البيانات','تصنيف الجهات بالحجم (الإيرادات، والمصروفات، والموظفين)، وخريطة احتياجات بناء القدرات، وبطاقة الأداء الموزونة بأبعادها الثمانية.',34,['جهات متناهية الصغر','حصة الصغيرة من التمويل','تحتاج بناء قدرات','متوسط درجة الأداء']))}
+ ${T('b_org',bnTypes(M)+bnOrgInd(M)+`<div class="row g-4"><div class="col-xl-7">${X.top}</div><div class="col-xl-5">${X.st}</div></div>`+mxScorecard(A)+execRate(A)+mxWinRate(A)+mxOpenOrg(A)+mxOrgAge(A)+mxImpl())}
  ${H('b_ind','users-two','الأفراد والمستفيدون النهائيون','الأفراد المتلقون مباشرة، والمستفيدون النهائيون المستهدفون في المشاريع.')}
  ${T('b_ind',`<div class="row g-4"><div class="col-xl-6">${ppl.ind}</div><div class="col-xl-6">${ppl.end}</div></div>`
    +xLocked('bpeople','الخصائص الديموغرافية والأسر — بانتظار البيانات','التوزيع العمري، والفئات المستهدفة، والأسر المستفيدة وتكوينها، والمستفيدون الفريدون بعد إزالة ازدواج العد.',31,['المستفيدون الفريدون','الأسر المستفيدة','متوسط حجم الأسرة','الجدد لأول مرة']))}
