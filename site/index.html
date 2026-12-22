@@ -1463,14 +1463,16 @@ function renderTab(){
  const p=$('#tabpanel');
  if(MODE==='loading')return;
  const A=filtered();
- if(noDataYet()&&UI.tab!=='mine')p.innerHTML=newClientHTML();
+ const regOnly=UI.tab==='beneficiaries'&&!A.length&&BENS.length>0;
+ if(regOnly)p.innerHTML=bnRegOnly(A);
+ else if(noDataYet()&&UI.tab!=='mine')p.innerHTML=newClientHTML();
  else if(UI.tab==='finance')p.innerHTML=tFinance(A);
  else if(!A.length&&UI.tab!=='portfolio'&&UI.tab!=='mine')p.innerHTML=emptyHTML();
  else p.innerHTML=RENDER[UI.tab](A);
- {const st=p.firstElementChild,yc=UI.tab!=='mine'&&st&&st.classList.contains('vstack')?yearCompare():'';if(yc)st.insertAdjacentHTML('afterbegin',yc)}
- execInto(p.firstElementChild,UI.tab,A);
+ if(!regOnly){const st=p.firstElementChild,yc=UI.tab!=='mine'&&st&&st.classList.contains('vstack')?yearCompare():'';if(yc)st.insertAdjacentHTML('afterbegin',yc)}
+ if(!regOnly){execInto(p.firstElementChild,UI.tab,A);
  appendCat(p.firstElementChild,UI.tab);
- withGeo(p.firstElementChild,UI.tab,A);
+ withGeo(p.firstElementChild,UI.tab,A);}
  widgetize(p.firstElementChild,UI.tab);
  armCharts(p);
  renderFooter();
@@ -1478,7 +1480,7 @@ function renderTab(){
 /* a connected client with no records yet (new platform): not a filter problem */
 const noDataYet=()=>!(APPS&&APPS.length)&&!(PROJECTS&&PROJECTS.length);
 const newClientHTML=()=>{const nb=(BENS||[]).length,np=(PERIODS||[]).length,op=(PERIODS||[]).filter(p=>p.state==='open'),have=[nb?`<span class="num">${fmt(nb)}</span> ${nb===1?'جهة مستفيدة مسجّلة':'جهات مستفيدة مسجّلة'}`:'',np?`<span class="num">${fmt(np)}</span> ${np===1?'فترة منح':'فترات منح'}${op.length?` (المفتوحة الآن: ${op.map(p=>esc(p.n)).join('، ')})`:''}`:''].filter(Boolean);
- return `<section class="empty-section"><span class="tticon-inbox empty-section__icon" aria-hidden="true"></span><h2 class="empty-section__title text-heading-sm">${have.length?'لا توجد طلبات منح في منصة الجهة بعد':'لا توجد بيانات في منصة الجهة بعد'}</h2><p class="empty-section__desc text-body-sm">الربط يعمل ومُنحت صلاحياته (<span class="num">${(META&&META.scopes||[]).length}</span> من 4). ${have.length?`في المنصة الآن: ${have.join('، و')}، ولا طلبات ولا مشاريع بعد. التقارير تُبنى من الطلبات، فتظهر بعد تقديم أول طلب ومزامنته.`:'لكن المنصة لا تضم حتى الآن فترات منح ولا طلبات ولا مشاريع. تظهر التقارير تلقائياً بعد أول مزامنة تحتوي بيانات.'}</p><div class="d-flex justify-content-center flex-wrap gap-2 mt-3" data-pdf-hide>${refreshBtn('btn-primary').replace('مزامنة الآن','تحديث الآن')}</div></section>`};
+ return `<section class="empty-section"><span class="tticon-inbox empty-section__icon" aria-hidden="true"></span><h2 class="empty-section__title text-heading-sm">${have.length?'لا توجد طلبات منح في منصة الجهة بعد':'لا توجد بيانات في منصة الجهة بعد'}</h2><p class="empty-section__desc text-body-sm">الربط يعمل ومُنحت صلاحياته (<span class="num">${(META&&META.scopes||[]).length}</span> من 4). ${have.length?`في المنصة الآن: ${have.join('، و')}، ولا طلبات ولا مشاريع بعد. التقارير تُبنى من الطلبات، فتظهر بعد تقديم أول طلب ومزامنته.${nb?' أما تقارير الجهات المسجّلة فمتاحة الآن في تبويب «المستفيدين».':''}`:'لكن المنصة لا تضم حتى الآن فترات منح ولا طلبات ولا مشاريع. تظهر التقارير تلقائياً بعد أول مزامنة تحتوي بيانات.'}</p><div class="d-flex justify-content-center flex-wrap gap-2 mt-3" data-pdf-hide>${refreshBtn('btn-primary').replace('مزامنة الآن','تحديث الآن')}</div></section>`};
 const emptyHTML=(title,desc)=>title==null&&noDataYet()?newClientHTML():emptyHTML0(title,desc);
 /* nothing exists yet (no filter is hiding it): no clear-filter buttons */
 const noneYetHTML=(title,desc)=>`<section class="empty-section"><span class="tticon-inbox empty-section__icon" aria-hidden="true"></span><h2 class="empty-section__title text-heading-sm">${title}</h2><p class="empty-section__desc text-body-sm">${desc}</p></section>`;
@@ -2019,18 +2021,51 @@ function bnRegRows(M,dim){const[,key,name]=BN_DIM[dim],G={},T=sumBy(Object.value
  BENS.forEach(b=>{const k=key(b),x=G[k]||(G[k]={k,n:0,act:0,apA:0,ap:0,f:0,appr:0});x.n++;const o=M[b.id];if(b.st==='active'){x.act++;if(o&&o.n)x.apA++}if(o&&o.n)x.ap++;if(o&&o.nA){x.f++;x.appr+=o.appr}});
  return Object.values(G).map(x=>({...x,l:name(x.k),sh:x.appr/T})).sort((a,b)=>(a.k==='none')-(b.k==='none')||(dim==='yr'?b.k.localeCompare(a.k):b.n-a.n||b.appr-a.appr))}
 function bnRegTable(M,dim,limit){const R=bnRegRows(M,dim),N=BENS.length||1,mx=Math.max(1,...R.map(r=>r.n)),rows=limit?R.slice(0,limit):R;
- return xTable([BN_DIM[dim][0],'المسجّلة','النشطة','تقدّمت','نسبة التقدّم','مُوّلت','نسبة التمويل','المعتمد','حصة المعتمد'],rows.map(r=>({cls:r.act>=3&&!r.apA?'is-att':'',c:[esc(r.l),
+ return xTable([BN_DIM[dim][0],'المسجّلة','النشطة','تقدّمت','نسبة التقدّم','مُوّلت','نسبة التمويل','المدعومة من المسجّلة','المعتمد','حصة المعتمد'],rows.map(r=>({cls:r.act>=3&&!r.apA?'is-att':'',c:[esc(r.l),
   `<div class="cap"><div class="meter"><span style="width:${r.n/mx*100}%"></span></div><span class="num">${fmt(r.n)}</span></div><small class="d-block text-subdued num">${pctS(r.n/N)}</small>`,
-  fmt(r.act),fmt(r.ap),r.act?pctS(r.apA/r.act):'—',fmt(r.f),r.ap?pctS(r.f/r.ap):'—',esc(sar(r.appr)),pctS(r.sh)]})))
+  fmt(r.act),fmt(r.ap),r.act?pctS(r.apA/r.act):'—',fmt(r.f),r.ap?pctS(r.f/r.ap):'—',r.n?pctS(r.f/r.n):'—',esc(sar(r.appr)),pctS(r.sh)]})))
   +(limit&&R.length>limit?xNote(`أعلى ${fmt(limit)} من ${fmt(R.length)}، والبقية في التصدير وسجل المتلقين.`):'')}
-function bnRegKpis(M){const N=BENS.length,act=BENS.filter(b=>b.st==='active').length,pend=BENS.filter(b=>b.st==='pending').length,bad=BENS.filter(b=>b.st==='rejected'||b.st==='banned').length,
-  ap=BENS.filter(b=>M[b.id]&&M[b.id].n).length,apA=BENS.filter(b=>b.st==='active'&&M[b.id]&&M[b.id].n).length,f=BENS.filter(b=>M[b.id]&&M[b.id].nA).length,ind=BENS.filter(b=>b.t==='individual').length,yr=TODAY.slice(0,4),nw=BENS.filter(b=>b.reged&&b.reged.slice(0,4)===yr).length;
- return card('الجهات المسجّلة في المنصة',`كل الحسابات المسجّلة (${[N-ind?cnt(N-ind,W_ENT):'',ind?cnt(ind,['فرد واحد','فردان','أفراد','فرداً']):''].filter(Boolean).join(' و')||'لا حسابات بعد'})، من التسجيل إلى التقدّم ثم التمويل. التسجيل لا يتأثر بالفلاتر، والتقدّم والتمويل ضمن الفلاتر.`,
-  statsWidget([{n:fmt(N),l:lbl('المسجّلة'),sub:`سجّل منها هذا العام ${fmt(nw)}`},{n:fmt(act),l:lbl('النشطة'),sub:pctS(N?act/N:null)+' من المسجّلة'},{n:fmt(pend),l:lbl('بانتظار تفعيل الحساب'),sub:bad?`ومرفوضة أو موقوفة ${fmt(bad)}`:'لا مرفوضة ولا موقوفة'},
-   {n:fmt(ap),l:lbl('تقدّمت بطلب'),sub:pctS(act?apA/act:null)+' من النشطة'},{n:fmt(f),l:lbl('حصلت على منحة'),sub:pctS(ap?f/ap:null)+' ممن تقدّمت'}]))}
+function bnRegKpis(){const N=BENS.length,act=BENS.filter(b=>b.st==='active').length,pend=BENS.filter(b=>b.st==='pending').length,bad=BENS.filter(b=>b.st==='rejected'||b.st==='banned').length,
+  ind=BENS.filter(b=>b.t==='individual').length,yr=TODAY.slice(0,4),nw=BENS.filter(b=>b.reged&&b.reged.slice(0,4)===yr).length;
+ return card('الجهات المسجّلة في المنصة',`كل الحسابات المسجّلة (${[N-ind?cnt(N-ind,W_ENT):'',ind?cnt(ind,['فرد واحد','فردان','أفراد','فرداً']):''].filter(Boolean).join(' و')||'لا حسابات بعد'}) وحالة حساباتها. التسجيل لا يتأثر بالفلاتر.`,
+  statsWidget([{n:fmt(N),l:lbl('المسجّلة في المنصة'),sub:[N-ind?cnt(N-ind,W_ENT):'',ind?cnt(ind,['فرد واحد','فردان','أفراد','فرداً']):''].filter(Boolean).join(' و')||'لا حسابات بعد'},{n:fmt(nw),l:lbl('سجّلت هذا العام'),sub:pctS(N?nw/N:null)+' من المسجّلة'},{n:fmt(act),l:lbl('الحسابات النشطة'),sub:pctS(N?act/N:null)+' من المسجّلة'},
+   {n:fmt(pend),l:lbl('بانتظار تفعيل الحساب'),sub:pctS(N?pend/N:null)+' من المسجّلة'},{n:fmt(bad),l:lbl('مرفوضة أو موقوفة'),sub:pctS(N?bad/N:null)+' من المسجّلة'}]))}
+/* ---- support coverage: how much of the registered base applies, gets a grant and receives money ----
+   registered = all records (no filters); applied, supported and paid = within the filters */
+function bnCovData(M){const N=BENS.length,x=b=>M[b.id]||null;
+ const ap=BENS.filter(b=>{const o=x(b);return o&&(o.n||o.nA)}),f=ap.filter(b=>x(b).nA),paid=f.filter(b=>x(b).out>0);
+ const S={never:[],study:[],nofund:[],once:[],multi:[]};
+ BENS.forEach(b=>{const o=x(b);S[!o||!(o.n||o.nA)?'never':o.nA>=2?'multi':o.nA===1?'once':o.st>0?'study':'nofund'].push(b)});
+ const ever=new Set(APPS.map(a=>a.b).filter(Boolean));PROJECTS.forEach(p=>p.b&&ever.add(p.b));
+ return{N,ap:ap.length,f:f.length,paid:paid.length,S,neverAll:BENS.filter(b=>!ever.has(b.id)).length,appr:sumBy(f,b=>x(b).appr)}}
+function bnCover(M){const D=bnCovData(M),{N,ap,f,paid,S}=D,P=(a,b)=>b?a/b:null;
+ const steps=[{l:'المسجّلة في المنصة',n:N,meta:'كل الحسابات، دون فلاتر'},
+  {l:'تقدّمت بطلب',n:ap,meta:'ضمن الفلاتر، وتشمل المرشّحة لمبادرة أو منافسة'},
+  {l:'حصلت على منحة',n:f,lv:{out:S.nofund.length,wait:S.study.length,skip:0},meta:'طلب معتمد أو مبادرة أو منافسة'},
+  {l:'صُرف لها',n:paid,meta:'دفعة مصروفة واحدة على الأقل'}];
+ return card('من التسجيل إلى الدعم','كم من الجهات المسجّلة تقدّمت، وكم منها دُعمت، وكم وصلها مال فعلاً. التسجيل لا يتأثر بالفلاتر، والتقدّم والدعم والصرف ضمن الفلاتر.',
+  statsWidget([{n:pctS(P(f,N)),l:lbl('نسبة الجهات المدعومة من المسجّلة'),sub:`${fmt(f)} من ${fmt(N)}`},{n:pctS(P(ap,N)),l:lbl('نسبة التقدّم من المسجّلة'),sub:`${fmt(ap)} من ${fmt(N)}`},
+   {n:pctS(P(f,ap)),l:lbl('نسبة الدعم من المتقدّمة'),sub:`${fmt(f)} من ${fmt(ap)}`},{n:pctS(P(paid,f)),l:lbl('نسبة الصرف من المدعومة'),sub:`${fmt(paid)} من ${fmt(f)}`},
+   {n:fmt(D.neverAll),l:lbl('لم تتقدّم منذ تسجيلها'),sub:pctS(P(D.neverAll,N))+' من المسجّلة · في كل الفترات'}])
+  +`<div class="mt-4">${N?funnelViz(steps,{base:N}):miniEmpty('لا حسابات مسجّلة بعد.')}</div>`)}
+function bnSegs(M){const D=bnCovData(M),{N,S}=D,x=b=>M[b.id];
+ const R=[['never','سجّلت ولم تتقدّم','لا طلب لها ولا مبادرة ضمن الفلاتر'],['study','تقدّمت وطلباتها قيد الدراسة','لم يُحسم أي طلب لها بالاعتماد بعد'],['nofund','تقدّمت ولم تُدعم','كل طلباتها المحسومة مرفوضة أو مغلقة'],['once','دُعمت مرة واحدة','منحة واحدة ضمن الفلاتر'],['multi','دُعمت أكثر من مرة','منحتان فأكثر ضمن الفلاتر']];
+ return card('الجهات المسجّلة حسب علاقتها بالمنح',`تقسيم كل الجهات المسجّلة (${fmt(N)}) إلى خمس فئات لا تتداخل، ومجموعها يساوي المسجّلة. يبيّن أين تتركز الفرصة: جهات لم تتقدّم، أو تقدّمت ولم تُدعم.`,
+  N?vizWrap({t:'cat',part:true,dn:'الفئة',mn:'الجهات',ft:fmt(N),items:R.map(([k,l,d])=>{const g=S[k],v=sumBy(g.filter(b=>x(b)),b=>x(b).appr);return{l,v:g.length,f:fmt(g.length),sub:`${pctS(g.length/N)} · ${d}${v?` · ${sar(v)} معتمد`:''}`}})},'hbar')
+  +xNote('الفئة تُحدَّد ضمن الفلاتر: «سجّلت ولم تتقدّم» تعني لم تتقدّم في الفترات أو التواريخ المختارة. وعدد التي لم تتقدّم في كل الفترات في البطاقة السابقة.'):miniEmpty('لا حسابات مسجّلة بعد.'))}
+/* ---- time from registration to the first request and the first grant (all records; imported accounts excluded: their registration date is the import date) ---- */
+function bnTiming(){const B=BENS.filter(b=>b.reged&&!b.imp),fa={};APPS.forEach(a=>{if(a.b&&a.d&&(!fa[a.b]||a.d<fa[a.b]))fa[a.b]=a.d});
+ const dA=B.map(b=>fa[b.id]?Math.max(0,days(b.reged,fa[b.id])):null),dG=B.map(b=>{const g=firstGrant(b.id);return g?Math.max(0,days(b.reged,g)):null});
+ const K=[['خلال 30 يوماً',0,30],['31–90 يوماً',31,90],['91–180 يوماً',91,180],['181–365 يوماً',181,365],['أكثر من سنة',366,1e9]],inK=(v,lo,hi)=>v!=null&&Math.round(v)>=lo&&Math.round(v)<=hi;
+ const nA=dA.filter(v=>v!=null).length,nG=dG.filter(v=>v!=null).length,n=B.length,q90=dA.filter(v=>v!=null&&v<=90).length;
+ const md=v=>{const m=medOf(v.filter(x=>x!=null));return m==null?'—':`${fmt(Math.round(m))} يوماً`};
+ return card('من التسجيل إلى أول طلب وأول منحة','كم تنتظر الجهة بعد تسجيلها حتى تتقدّم أول مرة، وحتى تحصل على أول منحة. يقيس سرعة تفعيل الجهات الجديدة. يشمل كل السجلات دون الفلاتر، ويستثني الحسابات المستوردة.',
+  n?statsWidget([{n:md(dA),l:lbl('الوسيط حتى أول طلب'),sub:nA?`لـ${cnt(nA,W_ENT)} تقدّمت`:'لم تتقدّم أي جهة بعد'},{n:md(dG),l:lbl('الوسيط من التسجيل حتى أول منحة'),sub:nG?`لـ${cnt(nG,W_ENT)} دُعمت`:'لم تُدعم أي جهة بعد'},{n:pctS(n?q90/n:null),l:lbl('تقدّمت خلال 90 يوماً من تسجيلها'),sub:`${fmt(q90)} من ${fmt(n)}`}])
+  +`<div class="mt-3 overflow-auto"><table class="table align-middle mb-0"><thead><tr><th scope="col">المدة من التسجيل</th><th scope="col">أول طلب</th><th scope="col">أول منحة</th></tr></thead><tbody>${K.map(([l,lo,hi])=>[esc(l),fmt(dA.filter(v=>inK(v,lo,hi)).length),fmt(dG.filter(v=>inK(v,lo,hi)).length)]).concat([['لم يحدث بعد',fmt(n-nA),fmt(n-nG)]]).map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')}</tbody></table></div>`
+  +xNote('إن سبق الطلب تاريخ إنشاء الحساب (جهة أُعيد تسجيلها) يُحسب صفراً.'):miniEmpty('لا تواريخ تسجيل متاحة.'))}
 function bnRegType(M){return card('الجهات حسب النوع','كم جهة مسجّلة من كل نوع، وكم منها نشط وتقدّم ومُوّل، ونصيبه من المعتمد. الصف المظلل: ثلاث جهات نشطة أو أكثر لم تتقدّم أي منها، أي فرصة للتواصل.',bnRegTable(M,'t'))}
 function bnRegRegion(M){return card('الجهات حسب المنطقة','توزيع الجهات المسجّلة على المناطق حسب مقرها، ونسبة من تقدّم منها ومن مُوّل، ونصيب كل منطقة من المعتمد.',bnRegTable(M,'reg')
-  +xNote('«نسبة التقدّم» = النشطة التي تقدّمت ÷ النشطة، و«نسبة التمويل» = مُوّلت ÷ تقدّمت. المنطقة مقر الجهة، لا موقع التنفيذ.'))}
+  +xNote('«نسبة التقدّم» = النشطة التي تقدّمت ÷ النشطة، و«نسبة التمويل» = مُوّلت ÷ تقدّمت، و«المدعومة من المسجّلة» = مُوّلت ÷ المسجّلة. المنطقة مقر الجهة، لا موقع التنفيذ.'))}
 function bnRegMore(M){const d=metOf('bnreg','cat',['city','cat','sub','sv','yr','st']);
  return card('الجهات حسب خصائص أخرى','اختر الخاصية لترى توزيع الجهات المسجّلة عليها، وتحويلها إلى طلبات ومنح.',bnRegTable(M,d,d==='city'||d==='sub'?12:0),
   mSeg('bnreg',d,[['cat','التصنيف'],['sub','التصنيف الفرعي'],['sv','الجهة المشرفة'],['city','المدينة'],['yr','سنة التسجيل'],['st','حالة الحساب']],'التوزيع حسب'))}
@@ -2048,16 +2083,20 @@ function bnRegTrend(M){const Y={};BENS.forEach(b=>{if(!b.reged)return;const y=b.
  return card('التسجيل في المنصة سنة بسنة','كم جهة سجّلت كل سنة، وكم منها تقدّم ومُوّل ضمن الفلاتر. يبيّن نمو قاعدة الجهات وجودة استقطابها.',
   ys.length?xTable(['سنة التسجيل','سجّلت','تقدّمت','مُوّلت','نسبة التقدّم'],ys.reverse().map(y=>[esc(y),fmt(Y[y].n),fmt(Y[y].ap),fmt(Y[y].f),pctS(Y[y].n?Y[y].ap/Y[y].n:null)])):miniEmpty('لا تواريخ تسجيل متاحة.'))}
 function bnRegSection(A,M){M=M||bnAgg(A);const T=(k,s)=>rqTag(k,s);
- return secHead('ben','b_reg','user-check','الجهات المسجّلة في المنصة','قاعدة الجهات كلها: من سجّل، ومن تقدّم، ومن مُوّل، حسب النوع والمنطقة والتصنيف والجهة المشرفة. لمعرفة أين الفرص وأين الفجوات.')
-  +T('b_reg',bnRegKpis(M)+`<div class="row g-4"><div class="col-xl-6">${bnRegType(M)}</div><div class="col-xl-6">${bnRegRegion(M)}</div></div>`+bnRegMore(M)+bnRegGap()+bnRegTrend(M))}
+ return secHead('ben','b_reg','user-check','الجهات المسجّلة والمدعومة','قاعدة الجهات كلها: من سجّل، ومن تقدّم، ومن دُعم، ومن وصله المال، حسب النوع والمنطقة والتصنيف والجهة المشرفة. لمعرفة أين الفرص وأين الفجوات.')
+  +T('b_reg',bnRegKpis()+bnCover(M)+`<div class="row g-4"><div class="col-xl-6">${bnSegs(M)}</div><div class="col-xl-6">${bnTiming()}</div></div>`
+   +bnRegType(M)+bnRegRegion(M)+bnRegMore(M)+bnRegGap()+bnRegTrend(M))}
+/* no requests yet (new platform) or none within the filters: the registered base still has its reports */
+function bnRegOnly(A){const none=noDataYet();
+ return `<div class="vstack gap-4"><div class="alert alert-info" role="status">${ic('info-circle')}<div><strong class="d-block">${none?'تقارير الجهات المسجّلة فقط':'لا طلبات ضمن الفلاتر الحالية'}</strong><p class="text-body-sm mb-0">${none?'لا توجد طلبات منح ولا مشاريع في منصة الجهة بعد، فتظهر هنا تقارير قاعدة الجهات المسجّلة. تقارير المتلقين والتمويل والأثر تظهر بعد تقديم أول طلب ومزامنته.':'تظهر تقارير قاعدة الجهات المسجّلة، ونسب التقدّم والدعم فيها صفر ضمن الفلاتر. وسّع الفلاتر لرؤية تقارير المتلقين.'}</p></div></div>
+ ${bnRegSection(A,bnAgg(A))}</div>`}
 function bnLayout(A,X){
  const M=bnAgg(A),ppl=bnPeople(A,M),h=bnHist(A,M),eq=bnEquity(A,M),T=(k,s)=>rqTag(k,s),H=(k,i,t,d)=>secHead('ben',k,i,t,d);
  return `<div class="vstack gap-4">
  <div class="alert alert-info" role="status">${ic('info-circle')}<div><strong class="d-block">من المستفيد في هذا التقرير؟</strong><p class="text-body-sm mb-0">«المتلقي» جهة أو فرد حصل على منحة من المؤسسة، وبياناته موثقة في المنصة. «المستفيد النهائي» من يخدمه المشروع، والمتوفر عنه عدده المستهدف كما تُدخله الجهة (مجمّع وغير فريد). لا تُجمع الفئتان في رقم واحد.</p></div></div>
- ${bnKpis(A,M)}
- ${bnBrief(A,M)}
- <div class="row g-4"><div class="col-xl-7">${bnAttn(A,M)}</div><div class="col-xl-5">${bnUnits(A,M)}</div></div>
  ${bnRegSection(A,M)}
+ ${H('b_rcp','hand-heart','المتلقون للمنح','من حصل على منحة ضمن الفلاتر: المؤشرات الرئيسية، والموجز، وما يحتاج انتباهاً.')}
+ ${T('b_rcp',bnKpis(A,M)+bnBrief(A,M)+`<div class="row g-4"><div class="col-xl-7">${bnAttn(A,M)}</div><div class="col-xl-5">${bnUnits(A,M)}</div></div>`)}
  ${H('b_org','building-office','الجهات المتلقية','خصائص الجهات وشكلها النظامي، وأكبرها، وسجل أدائها، وحالتها.')}
  ${T('b_org',bnTypes(M)+bnOrgInd(M)+`<div class="row g-4"><div class="col-xl-7">${X.top}</div><div class="col-xl-5">${X.st}</div></div>`+mxScorecard(A)+execRate(A)+mxWinRate(A)+mxOpenOrg(A)+mxOrgAge(A)+mxImpl())}
  ${H('b_ind','users-two','الأفراد والمستفيدون النهائيون','الأفراد المتلقون مباشرة، والمستفيدون النهائيون المستهدفون في المشاريع.')}
@@ -3759,7 +3798,7 @@ async function buildPdf(opt){
  UI.pdf=true;
  try{
   const secs=tabs.map((t,i)=>{const s=document.createElement('section');s.className='pdfsec';
-   s.innerHTML=(i===0?coverHTML(opt,A):'')+`<h2 class="pdfsec__t text-heading-md">${ic(t[2])}${esc(t[1])}</h2>`+(noDataYet()&&t[0]!=='mine'?newClientHTML():t[0]==='finance'?tFinance(A):!A.length&&t[0]!=='portfolio'&&t[0]!=='mine'?emptyHTML():RENDER[t[0]](A));
+   s.innerHTML=(i===0?coverHTML(opt,A):'')+`<h2 class="pdfsec__t text-heading-md">${ic(t[2])}${esc(t[1])}</h2>`+(t[0]==='beneficiaries'&&!A.length&&BENS.length?bnRegOnly(A):noDataYet()&&t[0]!=='mine'?newClientHTML():t[0]==='finance'?tFinance(A):!A.length&&t[0]!=='portfolio'&&t[0]!=='mine'?emptyHTML():RENDER[t[0]](A));
    execInto(s.querySelector(':scope>.vstack'),t[0],A);appendCat(s.querySelector(':scope>.vstack'),t[0]);withGeo(s.querySelector(':scope>.vstack'),t[0],A);widgetize(s.querySelector(':scope>.vstack'),t[0],true);
    stage.appendChild(s);return s});
   UI.pdf=false;
@@ -4202,8 +4241,25 @@ const DEFS={
  'جدول المشاريع':['قائمة المشاريع مع حالتها وإنجازها ومبالغها.','الترتيب الافتراضي (الأولوية): الأكثر مراحل متأخرة، ثم الأعلى مبلغاً معتمداً. ويمكن اختيار ترتيب آخر من «ترتيب حسب» أو من عناوين الأعمدة.'],
  'أعلى 10 جهات':['الجهات العشر الأعلى حسب المقياس المختار.','جمع المعتمد لطلبات كل جهة، أو عدد طلباتها المعتمدة، أو عدد طلباتها المقدّمة، ثم ترتيب الجهات تنازلياً. مع المبلغ المعتمد: نسبة ما تستحوذ عليه العشر من إجمالي المعتمد.'],
  'الجهات المتكررة الدعم':['جهات حصلت على أكثر من طلب معتمد.','عدّ الجهات التي لها طلبان معتمدان أو أكثر، ونسبتها من الجهات المدعومة، ونصيبها من إجمالي المعتمد.'],
- 'الجهات المسجّلة في المنصة':['قاعدة الجهات والأفراد المسجّلين في المنصة كلها، ومسارهم من التسجيل إلى التقدّم ثم التمويل.','المسجّلة: كل سجلات المستفيدين غير المحذوفة، ولا تتأثر بالفلاتر. هذا العام: تاريخ إنشاء الحساب (created_at) في السنة الحالية. النشطة: حالة الحساب «نشط». بانتظار تفعيل الحساب: «قيد المراجعة»، والمرفوضة والموقوفة: «مرفوض» و«موقوف». تقدّمت بطلب: جهة لها طلب واحد على الأقل ضمن الفلاتر، ونسبتها = النشطة التي تقدّمت ÷ النشطة. حصلت على منحة: لها طلب معتمد أو مبادرة أو منافسة ضمن الفلاتر، ونسبتها = مُوّلت ÷ تقدّمت.'],
- 'الجهات حسب النوع':['كم جهة مسجّلة من كل نوع (الشكل النظامي)، وتحوّلها إلى طلبات ومنح، ونصيبها من المعتمد.','النوع من beneficiary_type كما تسجله المنصة. المسجّلة: كل السجلات، وتحتها حصتها من الكل. النشطة: حالة الحساب «نشط». تقدّمت ومُوّلت: ضمن الفلاتر. نسبة التقدّم = النشطة التي تقدّمت ÷ النشطة. نسبة التمويل = مُوّلت ÷ تقدّمت. المعتمد: مجموع المبلغ المعتمد لمنح النوع ضمن الفلاتر، وحصته من مجموع المعتمد. المظلل: 3 جهات نشطة أو أكثر لم تتقدّم أي منها.'],
+ 'الجهات المسجّلة في المنصة':['قاعدة الجهات والأفراد المسجّلين في المنصة كلها، وحالة حساباتهم.','كل سجلات المستفيدين غير المحذوفة، ولا تتأثر بالفلاتر. الحالة من حقل status في سجل المستفيد.'],
+ 'المسجّلة في المنصة':['كل الجهات والأفراد الذين لهم حساب في المنصة، أياً كانت حالته.','عدّ سجلات المستفيدين غير المحذوفة، دون فلاتر. الجهات = كل الأنواع عدا «فرد».'],
+ 'سجّلت هذا العام':['الحسابات التي أُنشئت في السنة الحالية.','عدّ المستفيدين الذين تاريخ إنشاء حسابهم (created_at) في السنة الحالية، ونسبتهم = هذا العدد ÷ المسجّلة.'],
+ 'الحسابات النشطة':['حسابات مفعّلة تستطيع التقدّم بطلبات.','عدّ المستفيدين بحالة «نشط» (active) ÷ المسجّلة.'],
+ 'بانتظار تفعيل الحساب':['حسابات سجّلت ولم يُعتمد حسابها بعد، فلا تستطيع التقدّم.','عدّ المستفيدين بحالة «قيد المراجعة» (pending) ÷ المسجّلة.'],
+ 'مرفوضة أو موقوفة':['حسابات رُفض تسجيلها أو أُوقفت.','عدّ المستفيدين بحالة «مرفوض» (rejected) أو «موقوف» (banned) ÷ المسجّلة.'],
+ 'من التسجيل إلى الدعم':['مسار الجهات من التسجيل في المنصة إلى التقدّم ثم الحصول على منحة ثم وصول المال.','المسجّلة: كل السجلات دون فلاتر. تقدّمت: لها طلب واحد على الأقل ضمن الفلاتر، أو مشروع بلا طلب (مبادرة أو منافسة). حصلت على منحة: لها طلب معتمد أو مشروع بلا طلب ضمن الفلاتر. صُرف لها: لها دفعة مصروفة (تم الدفع، أو بانتظار سند القبض أو اعتماده) ضمن الفلاتر. كل جهة تُعدّ مرة واحدة في كل خطوة.'],
+ 'نسبة الجهات المدعومة من المسجّلة':['كم من قاعدة الجهات المسجّلة وصلها دعم من المؤسسة.','الجهات التي حصلت على منحة ضمن الفلاتر ÷ كل الجهات المسجّلة. المقام لا يتأثر بالفلاتر، فتضييق الفترة يخفض النسبة.'],
+ 'نسبة التقدّم من المسجّلة':['كم من الجهات المسجّلة تقدّمت بطلب واحد على الأقل.','الجهات التي لها طلب أو مشروع بلا طلب ضمن الفلاتر ÷ كل الجهات المسجّلة.'],
+ 'نسبة الدعم من المتقدّمة':['كم من الجهات المتقدّمة حصلت على منحة.','الجهات التي حصلت على منحة ÷ الجهات التي تقدّمت، كلاهما ضمن الفلاتر. يختلف عن معدل قبول الطلبات: هنا تُعدّ الجهة مرة واحدة مهما تعددت طلباتها.'],
+ 'نسبة الصرف من المدعومة':['كم من الجهات المدعومة وصلها مال فعلاً.','الجهات التي لها دفعة مصروفة (تم الدفع، أو بانتظار سند القبض أو اعتماده) ÷ الجهات التي حصلت على منحة، ضمن الفلاتر.'],
+ 'لم تتقدّم منذ تسجيلها':['جهات مسجّلة لم تقدّم أي طلب في أي فترة منذ تسجيلها.','عدّ المستفيدين الذين ليس لهم أي طلب ولا مشروع في كل السجلات (دون فلاتر) ÷ المسجّلة.'],
+ 'الجهات المسجّلة حسب علاقتها بالمنح':['تقسيم كل الجهات المسجّلة إلى فئات لا تتداخل حسب ما حدث لطلباتها.','لكل جهة ضمن الفلاتر: بلا طلب ولا مبادرة = «سجّلت ولم تتقدّم». بلا منحة ولها طلب قيد الدراسة (قيد الدراسة أو بانتظار المستفيد) = «طلباتها قيد الدراسة». بلا منحة ولا طلب قيد الدراسة = «تقدّمت ولم تُدعم». منحة واحدة = «دُعمت مرة واحدة». منحتان فأكثر = «دُعمت أكثر من مرة». المنحة = طلب معتمد أو مشروع بلا طلب. مجموع الفئات = المسجّلة.'],
+ 'من التسجيل إلى أول طلب وأول منحة':['المدة التي تنتظرها الجهة بعد تسجيلها حتى تتقدّم أول مرة، وحتى تحصل على أول منحة.','لكل جهة غير مستوردة لها تاريخ تسجيل: الأيام من تاريخ إنشاء الحساب (created_at) إلى تاريخ أقدم طلب لها، وإلى أقدم اعتماد أو مشروع بلا طلب. كل السجلات دون فلاتر. القيمة السالبة تُحسب صفراً.'],
+ 'الوسيط حتى أول طلب':['المدة المعتادة من التسجيل حتى أول طلب: نصف الجهات تقدّمت أسرع منها ونصفها أبطأ.','وسيط الأيام من تاريخ إنشاء الحساب إلى تاريخ أقدم طلب، للجهات غير المستوردة التي تقدّمت.'],
+ 'الوسيط من التسجيل حتى أول منحة':['المدة المعتادة من التسجيل حتى أول منحة.','وسيط الأيام من تاريخ إنشاء الحساب إلى أقدم تاريخ اعتماد طلب أو إنشاء مشروع بلا طلب، للجهات غير المستوردة التي دُعمت.'],
+ 'تقدّمت خلال 90 يوماً من تسجيلها':['نسبة الجهات التي فعّلت حسابها بطلب خلال ثلاثة أشهر من التسجيل.','الجهات غير المستوردة التي أول طلب لها خلال 90 يوماً من إنشاء الحساب ÷ كل الجهات غير المستوردة التي لها تاريخ تسجيل. الجهات المسجّلة حديثاً (أقل من 90 يوماً) تدخل في المقام وإن لم يكتمل لها الوقت.'],
+ 'المتلقون للمنح':['الجهات والأفراد الذين حصلوا على منحة ضمن الفلاتر.','طلب معتمد أو مشروع بلا طلب (مبادرة أو منافسة) ضمن الفلاتر.'],
+ 'الجهات حسب النوع':['كم جهة مسجّلة من كل نوع (الشكل النظامي)، وتحوّلها إلى طلبات ومنح، ونصيبها من المعتمد.','النوع من beneficiary_type كما تسجله المنصة. المسجّلة: كل السجلات، وتحتها حصتها من الكل. النشطة: حالة الحساب «نشط». تقدّمت ومُوّلت: ضمن الفلاتر. نسبة التقدّم = النشطة التي تقدّمت ÷ النشطة. نسبة التمويل = مُوّلت ÷ تقدّمت. المدعومة من المسجّلة = مُوّلت ÷ المسجّلة. المعتمد: مجموع المبلغ المعتمد لمنح النوع ضمن الفلاتر، وحصته من مجموع المعتمد. المظلل: 3 جهات نشطة أو أكثر لم تتقدّم أي منها.'],
  'الجهات حسب المنطقة':['توزيع الجهات المسجّلة على المناطق حسب مقرها، وتحوّلها إلى طلبات ومنح.','المنطقة من region في سجل الجهة (مقرها، لا موقع التنفيذ)، و«غير محدد» إن لم تُسجَّل. بقية الأعمدة كما في «الجهات حسب النوع»: النشطة بحالة الحساب، والتقدّم والتمويل والمعتمد ضمن الفلاتر.'],
  'الجهات حسب خصائص أخرى':['توزيع الجهات المسجّلة حسب خاصية تختارها: التصنيف، والتصنيف الفرعي، والجهة المشرفة، والمدينة، وسنة التسجيل، وحالة الحساب.','من حقول سجل الجهة: category وsub_category وsupervising_entity وcity وسنة created_at وstatus، و«غير محدد» إن كان الحقل فارغاً. الأعمدة كما في «الجهات حسب النوع». المدينة والتصنيف الفرعي: أعلى 12 قيمة بعدد الجهات.'],
  'جهات مؤهلة لم تتقدّم بعد':['جهات جاهزة للتقدّم ولم تقدّم أي طلب منذ تسجيلها، لاستهدافها بالتواصل.','حالة الحساب «نشط»، والترخيص ساري: تاريخ انتهائه اليوم أو بعده أو غير مسجّل (والأفراد بلا ترخيص)، ولا طلب لها ولا مشروع في كل البيانات، لا ضمن الفلاتر فقط. الترتيب بتاريخ التسجيل، الأحدث أولاً، وتظهر أحدث 10.'],
@@ -4658,6 +4714,7 @@ Object.assign(WMAP.finance,{"التمويل المشترك ومضاعف الدع
  G('geo',['حسب التصنيف أو المجال'])}
 RQ_MOVED.forEach(k=>{const kk=Object.keys(WMAP.overview).find(x=>wslug(x)===wslug(k));if(kk)WMAP.periods[kk]=WMAP.overview[kk]});
 Object.assign(WMAP.periods,{'المؤشرات الرئيسية':['@grants','@ceo','@reviewer','@board'],'مركز انتباه الطلبات':['@grants','@reviewer','@ceo'],'جدول الطلبات':['@grants','@reviewer','@relations'],'أسباب الرفض والاعتذار — بانتظار البيانات':['@grants','@ceo','@relations','@board'],'قمع المبادرات والمنافسات — بانتظار البيانات':['@grants','@ceo']});
+Object.assign(WMAP.beneficiaries,{'الجهات المسجّلة في المنصة':['@grants','@ceo','@relations','@board','@data'],'من التسجيل إلى الدعم':['@grants','@ceo','@relations','@board','@impact'],'الجهات المسجّلة حسب علاقتها بالمنح':['@grants','@ceo','@relations','@board'],'من التسجيل إلى أول طلب وأول منحة':['@grants','@relations','@ceo'],'الجهات حسب النوع':['@grants','@ceo','@relations','@board'],'الجهات حسب المنطقة':['@grants','@ceo','@relations','@board','@impact'],'الجهات حسب خصائص أخرى':['@grants','@relations','@data'],'جهات مؤهلة لم تتقدّم بعد':['@relations','@grants'],'حسابات بانتظار التفعيل':['@grants','@data','@relations'],'التسجيل في المنصة سنة بسنة':['@ceo','@board','@relations']});
 Object.assign(WMAP.beneficiaries,{'موجز المستفيدين الشهري':['@ceo','@board','@grants','@relations','@impact'],'عدالة الوصول حسب مجال الدعم':['@grants','@ceo','@board'],'مراجعة السجلات المشتبه بتكرارها':['@grants','@compliance','@data'],'الفئة المستهدفة كما تكتبها الجهة':['@impact','@grants'],'مؤشرات المستفيدين الرئيسية':['@grants','@ceo','@relations','@impact','@board'],'مركز انتباه المستفيدين':['@grants','@relations','@compliance','@ceo'],'وحدات العد وموثوقيتها':['@impact','@ceo','@board','@data'],'المتلقون حسب الشكل النظامي':['@grants','@relations','@ceo'],'مؤشرات الجهات المتلقية':['@grants','@relations','@pmo'],'الأفراد المتلقون للمنح مباشرة':['@grants','@relations'],'المستفيدون النهائيون المستهدفون':['@impact','@ceo','@board'],'التغطية الجغرافية حسب مقر المتلقي':['@ceo','@grants','@impact','@board'],'المتلقون حسب عدد المنح':['@grants','@relations','@ceo'],'المتلقون الجدد والعائدون حسب السنة':['@grants','@relations','@ceo','@board'],'منحنى لورنز ومؤشر جيني':['@ceo','@cfo','@board','@grants'],'فرص الوصول حسب فئة المتقدم':['@grants','@ceo','@board'],'سجل المتلقين':['كل متقدم أو متلقٍّ ضمن الفلاتر وعلاقته بالمؤسسة.','«أول علاقة» سنة أول طلب. «المصروف» بتعريف المالية: تم الدفع، أو بانتظار سند القبض، أو بانتظار اعتماده. «تحتاج انتباهاً» = ترخيص منتهٍ، أو مشروع متعثر، أو حالة الجهة موقوفة أو مرفوضة.']});
 Object.assign(WMAP.overview,WMAP.geo);
 const WSET={};Object.entries(WMAP).forEach(([tab,m])=>Object.entries(m).forEach(([k,v])=>{WSET[tab+':'+wslug(k)]=v}));
