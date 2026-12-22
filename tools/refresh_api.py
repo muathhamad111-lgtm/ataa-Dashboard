@@ -28,7 +28,7 @@ KEYS = Path(os.environ.get("ATAA_KEYS_DIR", "/etc/ataa-dashboard"))
 OUT = Path(os.environ.get("ATAA_OUT", "/var/www/ataa-dashboard/synced/data"))
 PORT = int(os.environ.get("ATAA_PORT", "8795"))
 LOCK_FILE = OUT.parent / ".sync.lock"
-COOLDOWN = 60  # ثانية: ضغطة خلال دقيقة من آخر مزامنة تعيد البيانات الحالية دون سحب جديد
+COOLDOWN = int(os.environ.get("ATAA_COOLDOWN", "0"))  # ثانية بين سحبين للجهة نفسها؛ 0 = كل ضغطة تسحب فوراً
 TID = re.compile(r"[a-z0-9_-]{1,40}")
 
 
@@ -98,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
         if not TID.fullmatch(tid) or not (KEYS / f"{tid}.env").is_file():
             return self._json(404, {"ok": False, "error": "جهة غير معروفة"})
         m = meta_of(tid)
-        if m and age(m) < COOLDOWN:
+        if COOLDOWN and m and age(m) < COOLDOWN:
             return self._json(200, {"ok": True, "fresh": False, "meta": m})
         with open(LOCK_FILE, "w") as lk:
             try:

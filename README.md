@@ -36,7 +36,7 @@ python3 tools/server.py                                      # تشغيل محل
 ## «تحديث الآن» والمزامنة على الخادم
 
 - **مكان المفاتيح:** ملف لكل جهة في `/etc/ataa-dashboard/<الجهة>.env`، مثل `dev.env` و`subsc013.env`. يقرؤه المستخدم `ataasync` وحده.
-- **زر «تحديث الآن»:** يرسل الطلب إلى `/api/refresh`. تتولاه الخدمة `ataa-dashboard-refresh` (`tools/refresh_api.py serve`)، فتزامن الجهة المعروضة فقط. لا تعمل إلا مزامنة واحدة في الوقت نفسه، ولكل عنوان 4 طلبات في الدقيقة على الأكثر.
+- **زر «تحديث الآن»:** يرسل الطلب إلى `/api/refresh`. تتولاه الخدمة `ataa-dashboard-refresh` (`tools/refresh_api.py serve`)، فتزامن الجهة المعروضة فقط. كل ضغطة تسحب فوراً (`ATAA_COOLDOWN=0`). لا تعمل إلا مزامنة واحدة في الوقت نفسه، ولكل عنوان 30 طلباً في الدقيقة على الأكثر.
 - **المزامنة كل ساعة:** يتولاها المؤقّت `ataa-dashboard-sync.timer` (`refresh_api.py all`) لكل الجهات.
 - **مكان البيانات:** تُكتب في `/var/www/ataa-dashboard/synced/data`. ويقدّمها nginx قبل نسخة المستودع، فالنشر من GitHub لا يمسحها.
 - **إضافة جهة:** ضع ملف مفاتيحها في `/etc/ataa-dashboard/` بالصلاحيات `600` ومالكه `ataasync`، ثم أعد تشغيل `ataa-dashboard-refresh`.
