@@ -1186,12 +1186,12 @@ const pill=(k,v)=>`<span class="status status--${(TONE[k]&&TONE[k][v])||'gray'}"
 /* ONE place where raw API records become the internal model */
 function normalize(raw){
  const rel=o=>o&&o.id!=null?String(o.id):'none';
- const lab={reg:{},cat:{},sv:{},city:{}};
+ const lab={reg:{},cat:{},sv:{},city:{},sub:{}};
  const note=(k,o)=>{if(o&&o.id!=null)lab[k][String(o.id)]=o.name||'غير مسمى'};
  const bens=(raw.beneficiaries||[]).map(b=>{
-  ['reg','cat','sv'].forEach((k,i)=>note(k,[b.region,b.category,b.supervising_entity][i]));
+  ['reg','cat','sv','sub'].forEach((k,i)=>note(k,[b.region,b.category,b.supervising_entity,b.sub_category][i]));
   const t=BT_IDS.includes(b.beneficiary_type)?b.beneficiary_type:'other';
-  return{id:String(b.id),name:b.name||('جهة #'+b.id),t,st:ENUM.bst[b.status]?b.status:'pending',reg:rel(b.region),cat:rel(b.category),sv:rel(b.supervising_entity),
+  return{id:String(b.id),name:b.name||('جهة #'+b.id),t,st:ENUM.bst[b.status]?b.status:'pending',reg:rel(b.region),cat:rel(b.category),sv:rel(b.supervising_entity),sub:rel(b.sub_category),reged:b.created_at?String(b.created_at).slice(0,10):null,
    city:b.city&&b.city.name||null,boardEnd:b.board_end_at?String(b.board_end_at).slice(0,10):null,lic:!!b.has_license_number,licExp:b.license_expired_at?String(b.license_expired_at).slice(0,10):null,uni:!!b.has_unified_number,est:b.establishment_at?String(b.establishment_at).slice(0,4):null,estD:b.establishment_at?String(b.establishment_at).slice(0,10):null,imp:!!+b.is_imported}});
  const ben=Object.fromEntries(bens.map(b=>[b.id,b]));
  const wfKey=p=>{const ids=['receiving','reviewing','approving'].map(t=>p[t+'_workflow_id']!=null?String(p[t+'_workflow_id']):null);return ids.some(x=>x)?ids.map(x=>x||'-').join('/'):null};
@@ -1255,7 +1255,7 @@ function normalize(raw){
  pays.forEach(p=>{if(p.app)p.app.pays.push(p);if(p.proj)p.proj.pays.push(p);const par=p.app||p.proj;p.d=par?par.d:null;p.appr=par?par.appr:0;p.pd=p.paidAt||p.transAt;p.title=p.title||'دفعة'});
  /* labels: entity-specific dimensions come from the data; «غير محدد» always exists */
  const L2={...ENUM,pstate:PSTATE,p:{...Object.fromEntries(per.map(p=>[p.id,p.n])),none:'غير محدد'}};
- ['reg','cat','sv'].forEach(k=>{L2[k]={...lab[k],none:'غير محدد'}});
+ ['reg','cat','sv','sub'].forEach(k=>{L2[k]={...lab[k],none:'غير محدد'}});
  /* outlier guard: requests above the 99th percentile */
  const sorted=apps.map(a=>a.req).sort((x,y)=>x-y);
  /* linear interpolation (the standard definition): the threshold falls between two requests, so no real request can tie with it */
@@ -1480,6 +1480,8 @@ const noDataYet=()=>!(APPS&&APPS.length)&&!(PROJECTS&&PROJECTS.length);
 const newClientHTML=()=>{const nb=(BENS||[]).length,np=(PERIODS||[]).length,op=(PERIODS||[]).filter(p=>p.state==='open'),have=[nb?`<span class="num">${fmt(nb)}</span> ${nb===1?'جهة مستفيدة مسجّلة':'جهات مستفيدة مسجّلة'}`:'',np?`<span class="num">${fmt(np)}</span> ${np===1?'فترة منح':'فترات منح'}${op.length?` (المفتوحة الآن: ${op.map(p=>esc(p.n)).join('، ')})`:''}`:''].filter(Boolean);
  return `<section class="empty-section"><span class="tticon-inbox empty-section__icon" aria-hidden="true"></span><h2 class="empty-section__title text-heading-sm">${have.length?'لا توجد طلبات منح في منصة الجهة بعد':'لا توجد بيانات في منصة الجهة بعد'}</h2><p class="empty-section__desc text-body-sm">الربط يعمل ومُنحت صلاحياته (<span class="num">${(META&&META.scopes||[]).length}</span> من 4). ${have.length?`في المنصة الآن: ${have.join('، و')}، ولا طلبات ولا مشاريع بعد. التقارير تُبنى من الطلبات، فتظهر بعد تقديم أول طلب ومزامنته.`:'لكن المنصة لا تضم حتى الآن فترات منح ولا طلبات ولا مشاريع. تظهر التقارير تلقائياً بعد أول مزامنة تحتوي بيانات.'}</p><div class="d-flex justify-content-center flex-wrap gap-2 mt-3" data-pdf-hide>${refreshBtn('btn-primary').replace('مزامنة الآن','تحديث الآن')}</div></section>`};
 const emptyHTML=(title,desc)=>title==null&&noDataYet()?newClientHTML():emptyHTML0(title,desc);
+/* nothing exists yet (no filter is hiding it): no clear-filter buttons */
+const noneYetHTML=(title,desc)=>`<section class="empty-section"><span class="tticon-inbox empty-section__icon" aria-hidden="true"></span><h2 class="empty-section__title text-heading-sm">${title}</h2><p class="empty-section__desc text-body-sm">${desc}</p></section>`;
 const emptyHTML0=(title='لا توجد طلبات تطابق الفلاتر الحالية',desc='جرّب توسيع النطاق الزمني أو إزالة أحد الفلاتر. الفلاتر تعمل معاً، فكل فلتر إضافي يضيّق النتائج.')=>`<section class="empty-section"><span class="tticon-search-rectangle empty-section__icon" aria-hidden="true"></span><h2 class="empty-section__title text-heading-sm">${title}</h2><p class="empty-section__desc text-body-sm">${desc}</p><div class="d-flex justify-content-center flex-wrap gap-2 mt-3" data-pdf-hide><button type="button" class="btn btn-primary" data-act="clearall">مسح كل الفلاتر</button><button type="button" class="btn btn-white" data-act="undo">إزالة آخر فلتر</button></div></section>`;
 const miniEmpty=t=>`<p class="text-body-sm text-subdued mb-0 py-3 text-center">${t}</p>`;
 const card=(title,sub,body,extra='',cls='')=>`<section class="card h-100 ${cls}"><div class="card__header"><div><h2 class="card__title text-heading-sm">${title}</h2>${sub?`<p class="text-body-sm text-subdued mb-0 mt-1">${sub}</p>`:''}</div>${extra}</div><div class="card__body">${body}</div></section>`;
@@ -1501,14 +1503,14 @@ function tOverview(A){
  let rejMean='من الطلبات المحسومة (معتمدة أو مرفوضة في إحدى المراحل)';
  if(cmp&&cmp.c.rej!=null&&cmp.p.rej!=null){const dp=Math.round((cmp.c.rej-cmp.p.rej)*100);rejMean=`${dp===0?'مماثل لفترة':dp>0?'أعلى من فترة':'أقل من فترة'} «${esc(cmp.prev.n)}»${dp?` بـ ${cnt(Math.abs(dp),['نقطة واحدة','نقطتين','نقاط','نقطة'])}`:''}`}
  const kpis=[
-  ['doc','primary','عدد الطلبات',fmt(s.n),`من ${cnt(s.orgs,W_ORG)} · ${cnt(s.nA,['معتمد واحد','معتمدان','معتمدة','معتمداً'])}`],
+  ['doc','primary','عدد الطلبات',fmt(s.n),`من ${cnt(s.orgs,W_ORG)} · ${s.nA?cnt(s.nA,['معتمد واحد','معتمدان','معتمدة','معتمداً']):'لم يُعتمد أي منها بعد'}`],
   ['prohibit','danger','معدل الرفض',pctS(s.rej),rejMean],
-  ['clock-dashed-fill','info','متوسط زمن المعالجة',s.proc==null?'—':fmt(s.proc)+' يوماً',`من بدء الاستقبال إلى اكتمال الاعتماد (${cnt(A.filter(a=>a.proc!=null).length,W_APPS)})`],
+  ['clock-dashed-fill','info','متوسط زمن المعالجة',s.proc==null?'—':fmt(s.proc)+' يوماً',(k=>k?`من بدء الاستقبال إلى اكتمال الاعتماد (${cnt(k,W_APPS)})`:'من بدء الاستقبال إلى اكتمال الاعتماد · لم يكتمل اعتماد أي طلب بعد')(A.filter(a=>a.proc!=null).length)],
   ['trend-up','success','المشاريع قيد التنفيذ',fmt(act),stb?`أُغلق متعثراً: ${fmt(stb)}`:'لا مشاريع متعثرة']];
  return `<div class="vstack gap-4">
  ${outlierBar()}
  <section class="card" aria-labelledby="hero-l"><div class="card__body"><div class="row g-4 align-items-center">
-  <div class="col-xl-4"><p class="text-body-md text-normal mb-1" id="hero-l">إجمالي المبالغ المعتمدة</p><p class="hero__num mb-1"><span class="text-en-display-md num">${hn}</span> <span class="text-heading-sm text-normal">${hu}</span></p><p class="text-body-sm text-subdued mb-0">لـ ${cnt(s.nA,W_APPS)} من ${cnt(new Set(A.filter(a=>a.ok&&a.b).map(a=>a.b)).size,W_ORG)}</p></div>
+  <div class="col-xl-4"><p class="text-body-md text-normal mb-1" id="hero-l">إجمالي المبالغ المعتمدة</p><p class="hero__num mb-1"><span class="text-en-display-md num">${hn}</span> <span class="text-heading-sm text-normal">${hu}</span></p><p class="text-body-sm text-subdued mb-0">${s.nA?`لـ ${cnt(s.nA,W_APPS)} من ${cnt(new Set(A.filter(a=>a.ok&&a.b).map(a=>a.b)).size,W_ORG)}`:'لا طلبات معتمدة بعد'}</p></div>
   <div class="col-xl-8">${statsWidget([{n:esc(sar(s.req)),l:lbl('المبالغ المطلوبة'),sub:'في كل الطلبات ضمن الفلاتر',cls:'col-12 col-md-4'},{n:pctS(s.req?s.appr/s.req:0),l:lbl('نسبة الاعتماد المالي'),sub:`المعتمدة نالت ${pctS(s.reqA?s.appr/s.reqA:null)} مما طلبته`,cls:'col-12 col-md-4'},{n:chgN,l:lbl('المعتمد مقارنة بالفترة السابقة'),sub:chg.replace(/<[^>]+>/g,''),cls:'col-12 col-md-4'}])}</div>
  </div></div></section>
  <div class="row g-3">${kpis.map(([i,t,l,v,m])=>`<div class="col-sm-6 col-xxl-3"><section class="single-stats-widget"><span class="single-stats-widget__icon tone-${t}">${ic(i)}</span><div class="single-stats-widget__content"><span class="single-stats-widget__number num">${v}</span><h2 class="single-stats-widget__label text-body-md m-0">${l}</h2><p class="kpi__meaning">${m}</p></div></section></div>`).join('')}</div>
@@ -1533,15 +1535,18 @@ function funnelHTML(A,st){
  let steps;
  if(!wf){
   const agg=t=>{const r={reach:0,cur:0,rej:0,can:0};AA.forEach(a=>{const x=a.S[t];if(!x)return;if(x.reach)r.reach++;if(x.cur)r.cur++;if(x.rej)r.rej++;if(x.can)r.can++});return r};
-  steps=WF_TYPES.map(t=>({l:ENUM.stg[t],vals:t,x:agg(t)}));
+  steps=WF_TYPES.map(t=>({l:ENUM.stg[t],vals:t,x:agg(t),has:a=>!!(a.S[t]&&a.S[t].reach)}));
  }else{
   steps=[];WF_TYPES.forEach(t=>{const m=wf.max[t]||0;for(let k=1;k<=m;k++){const r={reach:0,cur:0,rej:0,can:0};
    AA.forEach(a=>{const f=a.fs.find(q=>q.t===t&&q.k===k);if(!f)return;if(REACH.includes(f.st))r.reach++;if(f.st==='current'||f.st==='on_decision')r.cur++;if(f.st==='rejected')r.rej++;if(f.st==='canceled')r.can++});
-   steps.push({l:`الخطوة ${k}`,full:`${ENUM.stg[t]}، الخطوة ${k} من ${m}`,grp:k===1?ENUM.stg[t]:null,sub:true,vals:t,x:r})}})}
- steps.push({l:'الترحيل',vals:null,x:dep,dep:true});
+   steps.push({l:`الخطوة ${k}`,full:`${ENUM.stg[t]}، الخطوة ${k} من ${m}`,grp:k===1?ENUM.stg[t]:null,sub:true,vals:t,x:r,has:a=>a.fs.some(q=>q.t===t&&q.k===k&&REACH.includes(q.st))})}})}
+ steps.push({l:'الترحيل',vals:null,x:dep,dep:true,has:a=>!!a.dep});
+ /* who did not move on from each step: left (rejected or closed), approved without this step, or still in progress */
+ const isOut=a=>PGRP.r_rej[1](a)||PGRP.r_closed[1](a),isOk=a=>PGRP.r_ok[1](a);
+ const lvOf=i=>{const L=AA.filter(a=>steps[i-1].has(a)&&!steps[i].has(a)),out=L.filter(isOut).length,skip=L.filter(a=>!isOut(a)&&isOk(a)).length;return{out,skip,wait:L.length-out-skip,dep:!!steps[i].dep}};
  const eq=vals=>F.stg.length===vals.length&&vals.every(v=>F.stg.includes(v));
  const mx=Math.max(1,...steps.map(x=>x.x.reach));
- const fsteps=steps.map(o=>{const{l,vals,x}=o;return{l,n:x.reach,grp:o.grp,sub:o.sub,
+ const fsteps=steps.map(o=>{const{l,vals,x}=o;const i=steps.indexOf(o);return{l,n:x.reach,grp:o.grp,sub:o.sub,lv:i?lvOf(i):null,
    meta:o.dep?`بانتظار الترحيل <b class="num">${fmt(x.cur)}</b>${x.imp?` · مستوردة <b class="num">${fmt(x.imp)}</b>`:''}`:`جارية <b class="num">${fmt(x.cur)}</b> · مرفوضة <b class="num">${fmt(x.rej)}</b>${x.can?` · ملغاة <b class="num">${fmt(x.can)}</b>`:''}`,
    overWhy:o.dep&&x.imp?'تشمل المستوردة':'',act:o.dep?null:`data-act="funnel" data-k="stg" data-v="${vals}"`,pressed:o.dep?null:eq([vals]),
    aria:o.dep?`${l}: رُحّل ${fmt(x.reach)}، بانتظار الترحيل ${fmt(x.cur)}`:`${o.full||l}: بلغها ${fmt(x.reach)}، جارية ${fmt(x.cur)}، مرفوضة ${fmt(x.rej)} — تصفية الجارية في ${ENUM.stg[vals]}`}});
@@ -1625,7 +1630,7 @@ function itemsHTML(A){
 function indicatorsHTML(A){
  const m={};A.forEach(a=>a.inds.forEach(i=>{const o=m[i.id]||(m[i.id]={name:i.name,n:0});o.n++}));
  const list=Object.values(m).sort((a,b)=>b.n-a.n);const linked=A.filter(a=>a.inds.length).length;
- return card('المؤشرات الاستراتيجية',`${cnt(list.length,['مؤشر واحد','مؤشران','مؤشرات','مؤشراً'])} مرتبطة بـ ${cnt(linked,W_APPS)} ضمن الفلاتر.`,list.length?hbars(list.slice(0,6).map((o,i)=>({id:String(i),l:o.name,v:o.n})),null,v=>cnt(v,W_APPS),1,false):miniEmpty('لا توجد مؤشرات مرتبطة ضمن الفلاتر.'))}
+ return card('المؤشرات الاستراتيجية',list.length?`${cnt(list.length,['مؤشر واحد','مؤشران','مؤشرات','مؤشراً'])} مرتبطة بـ ${cnt(linked,W_APPS)} ضمن الفلاتر.`:'لم يُربط أي طلب بمؤشر استراتيجي ضمن الفلاتر بعد.',list.length?hbars(list.slice(0,6).map((o,i)=>({id:String(i),l:o.name,v:o.n})),null,v=>cnt(v,W_APPS),1,false):miniEmpty('لا توجد مؤشرات مرتبطة ضمن الفلاتر.'))}
 
 /* ---------- periods ---------- */
 function periodRows(){const base=APPS.filter(a=>match(a,F,'p'));return PERIODS.map(p=>{const A=base.filter(a=>a.p===p.id);return{p,A,s:sums(A),all:APPS.filter(a=>a.p===p.id).length}})}
@@ -2004,6 +2009,48 @@ function bnTg(A){
   +(items.length?`<div class="mt-3">${vizWrap({t:'cat',part:false,dn:'الفئة كما كُتبت',mn:'الطلبات المعتمدة',items:items.map(x=>({l:x.l,v:x.n,f:fmt(x.n),sub:sar(x.v)}))},'hbar')}</div>`:'')
   +`<p class="text-body-sm text-subdued mt-3 mb-0">${relTag('txt')} المطلوب قائمة فئات موحّدة إلزامية في نموذج الطلب، مع حجم الفئة في كل منطقة. ${crTag(32)}</p>`)}
 /* ---- the tab ---- */
+/* ---- registered entities: the whole base in the platform, not only those who applied ----
+   registered counts come from all beneficiary records (filters do not apply: registration is not tied to a period);
+   «تقدّمت» and «مُوّلت» come from the applications and projects within the filters. */
+const BN_DIM={t:['النوع',b=>b.t,k=>L.bt[k]||k],reg:['المنطقة',b=>b.reg,k=>L.reg[k]||'غير محدد'],city:['المدينة',b=>b.city||'none',k=>k==='none'?'غير محدد':k],
+ cat:['التصنيف',b=>b.cat,k=>L.cat[k]||'غير محدد'],sub:['التصنيف الفرعي',b=>b.sub,k=>(L.sub||{})[k]||'غير محدد'],sv:['الجهة المشرفة',b=>b.sv,k=>L.sv[k]||'غير محدد'],
+ st:['حالة الحساب',b=>b.st,k=>L.bst[k]||k],yr:['سنة التسجيل',b=>b.reged?b.reged.slice(0,4):'none',k=>k==='none'?'غير محدد':k]};
+const W_ENT=['جهة واحدة','جهتان','جهات','جهة'];
+function bnRegRows(M,dim){const[,key,name]=BN_DIM[dim],G={},T=sumBy(Object.values(M),o=>o.appr)||1;
+ BENS.forEach(b=>{const k=key(b),x=G[k]||(G[k]={k,n:0,act:0,apA:0,ap:0,f:0,appr:0});x.n++;const o=M[b.id];if(b.st==='active'){x.act++;if(o&&o.n)x.apA++}if(o&&o.n)x.ap++;if(o&&o.nA){x.f++;x.appr+=o.appr}});
+ return Object.values(G).map(x=>({...x,l:name(x.k),sh:x.appr/T})).sort((a,b)=>(a.k==='none')-(b.k==='none')||(dim==='yr'?b.k.localeCompare(a.k):b.n-a.n||b.appr-a.appr))}
+function bnRegTable(M,dim,limit){const R=bnRegRows(M,dim),N=BENS.length||1,mx=Math.max(1,...R.map(r=>r.n)),rows=limit?R.slice(0,limit):R;
+ return xTable([BN_DIM[dim][0],'المسجّلة','النشطة','تقدّمت','نسبة التقدّم','مُوّلت','نسبة التمويل','المعتمد','حصة المعتمد'],rows.map(r=>({cls:r.act>=3&&!r.apA?'is-att':'',c:[esc(r.l),
+  `<div class="cap"><div class="meter"><span style="width:${r.n/mx*100}%"></span></div><span class="num">${fmt(r.n)}</span></div><small class="d-block text-subdued num">${pctS(r.n/N)}</small>`,
+  fmt(r.act),fmt(r.ap),r.act?pctS(r.apA/r.act):'—',fmt(r.f),r.ap?pctS(r.f/r.ap):'—',esc(sar(r.appr)),pctS(r.sh)]})))
+  +(limit&&R.length>limit?xNote(`أعلى ${fmt(limit)} من ${fmt(R.length)}، والبقية في التصدير وسجل المتلقين.`):'')}
+function bnRegKpis(M){const N=BENS.length,act=BENS.filter(b=>b.st==='active').length,pend=BENS.filter(b=>b.st==='pending').length,bad=BENS.filter(b=>b.st==='rejected'||b.st==='banned').length,
+  ap=BENS.filter(b=>M[b.id]&&M[b.id].n).length,apA=BENS.filter(b=>b.st==='active'&&M[b.id]&&M[b.id].n).length,f=BENS.filter(b=>M[b.id]&&M[b.id].nA).length,ind=BENS.filter(b=>b.t==='individual').length,yr=TODAY.slice(0,4),nw=BENS.filter(b=>b.reged&&b.reged.slice(0,4)===yr).length;
+ return card('الجهات المسجّلة في المنصة',`كل الحسابات المسجّلة (${[N-ind?cnt(N-ind,W_ENT):'',ind?cnt(ind,['فرد واحد','فردان','أفراد','فرداً']):''].filter(Boolean).join(' و')||'لا حسابات بعد'})، من التسجيل إلى التقدّم ثم التمويل. التسجيل لا يتأثر بالفلاتر، والتقدّم والتمويل ضمن الفلاتر.`,
+  statsWidget([{n:fmt(N),l:lbl('المسجّلة'),sub:`سجّل منها هذا العام ${fmt(nw)}`},{n:fmt(act),l:lbl('النشطة'),sub:pctS(N?act/N:null)+' من المسجّلة'},{n:fmt(pend),l:lbl('بانتظار تفعيل الحساب'),sub:bad?`ومرفوضة أو موقوفة ${fmt(bad)}`:'لا مرفوضة ولا موقوفة'},
+   {n:fmt(ap),l:lbl('تقدّمت بطلب'),sub:pctS(act?apA/act:null)+' من النشطة'},{n:fmt(f),l:lbl('حصلت على منحة'),sub:pctS(ap?f/ap:null)+' ممن تقدّمت'}]))}
+function bnRegType(M){return card('الجهات حسب النوع','كم جهة مسجّلة من كل نوع، وكم منها نشط وتقدّم ومُوّل، ونصيبه من المعتمد. الصف المظلل: ثلاث جهات نشطة أو أكثر لم تتقدّم أي منها، أي فرصة للتواصل.',bnRegTable(M,'t'))}
+function bnRegRegion(M){return card('الجهات حسب المنطقة','توزيع الجهات المسجّلة على المناطق حسب مقرها، ونسبة من تقدّم منها ومن مُوّل، ونصيب كل منطقة من المعتمد.',bnRegTable(M,'reg')
+  +xNote('«نسبة التقدّم» = النشطة التي تقدّمت ÷ النشطة، و«نسبة التمويل» = مُوّلت ÷ تقدّمت. المنطقة مقر الجهة، لا موقع التنفيذ.'))}
+function bnRegMore(M){const d=metOf('bnreg','cat',['city','cat','sub','sv','yr','st']);
+ return card('الجهات حسب خصائص أخرى','اختر الخاصية لترى توزيع الجهات المسجّلة عليها، وتحويلها إلى طلبات ومنح.',bnRegTable(M,d,d==='city'||d==='sub'?12:0),
+  mSeg('bnreg',d,[['cat','التصنيف'],['sub','التصنيف الفرعي'],['sv','الجهة المشرفة'],['city','المدينة'],['yr','سنة التسجيل'],['st','حالة الحساب']],'التوزيع حسب'))}
+function bnRegGap(){const ever=new Set(APPS.map(a=>a.b).filter(Boolean));PROJECTS.forEach(p=>p.b&&ever.add(p.b));
+ const lic=b=>b.t==='individual'||!b.licExp||b.licExp>=TODAY,G=BENS.filter(b=>b.st==='active'&&lic(b)&&!ever.has(b.id)).sort((a,b)=>(b.reged||'').localeCompare(a.reged||''));
+ const P=BENS.filter(b=>b.st==='pending').map(b=>({b,d:b.reged?days(b.reged,TODAY):null})).sort((a,b)=>(b.d??-1)-(a.d??-1));
+ const ages=P.map(x=>x.d).filter(x=>x!=null);
+ const gap=card('جهات مؤهلة لم تتقدّم بعد',G.length?`${cnt(G.length,W_ENT)} نشطة وترخيصها ساري ولم تقدّم أي طلب منذ تسجيلها (في كل الفترات). قائمة جاهزة للتواصل والتعريف بالفرص المفتوحة.`:'الجهات النشطة ذات الترخيص الساري التي لم تقدّم أي طلب منذ تسجيلها.',
+  G.length?xTable(['الجهة','النوع','المنطقة','تاريخ التسجيل'],G.slice(0,10).map(b=>[esc(b.name),esc(L.bt[b.t]||b.t),esc(b.city||L.reg[b.reg]||'غير محدد'),b.reged?esc(b.reged):'—']))+(G.length>10?xNote(`أحدث 10 من ${fmt(G.length)}.`):''):miniEmpty('كل الجهات النشطة تقدّمت بطلب واحد على الأقل.'));
+ const pend=card('حسابات بانتظار التفعيل',!P.length?'حسابات سجّلت في المنصة ولم يُعتمد حسابها بعد، فلا تستطيع التقدّم.':`${cnt(P.length,['حساب واحد','حسابان','حسابات','حساباً'])} سجّل في المنصة ولم يُعتمد حسابه بعد${ages.length?`، أقدمها منذ ${fmt(Math.max(...ages))} يوماً والوسيط ${fmt(Math.round(medOf(ages)))} يوماً`:''}. الجهة لا تستطيع التقدّم قبل تفعيل حسابها.`,
+  P.length?xTable(['الجهة','النوع','المنطقة','ينتظر منذ'],P.slice(0,8).map(x=>({cls:x.d!=null&&x.d>30?'is-att':'',c:[esc(x.b.name),esc(L.bt[x.b.t]||x.b.t),esc(x.b.city||L.reg[x.b.reg]||'غير محدد'),x.d==null?'—':`${fmt(x.d)} يوماً`]})))+(P.length>8?xNote(`الأقدم 8 من ${fmt(P.length)}. المظلل: أكثر من 30 يوماً.`):xNote('المظلل: أكثر من 30 يوماً.')):miniEmpty('لا حسابات بانتظار التفعيل.'));
+ return `<div class="row g-4"><div class="col-xl-7">${gap}</div><div class="col-xl-5">${pend}</div></div>`}
+function bnRegTrend(M){const Y={};BENS.forEach(b=>{if(!b.reged)return;const y=b.reged.slice(0,4),x=Y[y]||(Y[y]={n:0,ap:0,f:0});x.n++;const o=M[b.id];if(o&&o.n)x.ap++;if(o&&o.nA)x.f++});
+ const ys=Object.keys(Y).sort();
+ return card('التسجيل في المنصة سنة بسنة','كم جهة سجّلت كل سنة، وكم منها تقدّم ومُوّل ضمن الفلاتر. يبيّن نمو قاعدة الجهات وجودة استقطابها.',
+  ys.length?xTable(['سنة التسجيل','سجّلت','تقدّمت','مُوّلت','نسبة التقدّم'],ys.reverse().map(y=>[esc(y),fmt(Y[y].n),fmt(Y[y].ap),fmt(Y[y].f),pctS(Y[y].n?Y[y].ap/Y[y].n:null)])):miniEmpty('لا تواريخ تسجيل متاحة.'))}
+function bnRegSection(A,M){M=M||bnAgg(A);const T=(k,s)=>rqTag(k,s);
+ return secHead('ben','b_reg','user-check','الجهات المسجّلة في المنصة','قاعدة الجهات كلها: من سجّل، ومن تقدّم، ومن مُوّل، حسب النوع والمنطقة والتصنيف والجهة المشرفة. لمعرفة أين الفرص وأين الفجوات.')
+  +T('b_reg',bnRegKpis(M)+`<div class="row g-4"><div class="col-xl-6">${bnRegType(M)}</div><div class="col-xl-6">${bnRegRegion(M)}</div></div>`+bnRegMore(M)+bnRegGap()+bnRegTrend(M))}
 function bnLayout(A,X){
  const M=bnAgg(A),ppl=bnPeople(A,M),h=bnHist(A,M),eq=bnEquity(A,M),T=(k,s)=>rqTag(k,s),H=(k,i,t,d)=>secHead('ben',k,i,t,d);
  return `<div class="vstack gap-4">
@@ -2011,6 +2058,7 @@ function bnLayout(A,X){
  ${bnKpis(A,M)}
  ${bnBrief(A,M)}
  <div class="row g-4"><div class="col-xl-7">${bnAttn(A,M)}</div><div class="col-xl-5">${bnUnits(A,M)}</div></div>
+ ${bnRegSection(A,M)}
  ${H('b_org','building-office','الجهات المتلقية','خصائص الجهات وشكلها النظامي، وأكبرها، وسجل أدائها، وحالتها.')}
  ${T('b_org',bnTypes(M)+bnOrgInd(M)+`<div class="row g-4"><div class="col-xl-7">${X.top}</div><div class="col-xl-5">${X.st}</div></div>`+mxScorecard(A)+execRate(A)+mxWinRate(A)+mxOpenOrg(A)+mxOrgAge(A)+mxImpl()
    +xLocked('bsize','حجم الجهات وبناء قدراتها — بانتظار البيانات','تصنيف الجهات بالحجم (الإيرادات، والمصروفات، والموظفين)، وخريطة احتياجات بناء القدرات، وبطاقة الأداء الموزونة بأبعادها الثمانية.',34,['جهات متناهية الصغر','حصة الصغيرة من التمويل','تحتاج بناء قدرات','متوسط درجة الأداء']))}
@@ -2400,7 +2448,7 @@ let rqT=null;document.addEventListener('input',e=>{if(e.target.id!=='rq')return;
 let pqT=null;document.addEventListener('input',e=>{if(e.target.id!=='pq')return;const v=e.target.value;clearTimeout(pqT);pqT=setTimeout(()=>{UI.pQ=v;UI.projPage=1;rerender('#pq');const i=$('#pq');if(i){const n=i.value.length;try{i.setSelectionRange(n,n)}catch(x){}}},250)});
 function tPortfolio(){
  const P=filteredP();
- if(!P.length)return emptyHTML('لا توجد مشاريع ضمن الفلاتر الحالية','تظهر المشاريع بعد اعتماد الطلبات وتوقيع عقودها، وتشمل المبادرات والمنافسات. جرّب توسيع الفلاتر.');
+ if(!P.length)return !anyFilter()?noneYetHTML('لا توجد مشاريع بعد','تظهر المشاريع هنا بعد اعتماد الطلبات وتوقيع عقودها، وتشمل المبادرات والمنافسات.'):emptyHTML('لا توجد مشاريع ضمن الفلاتر الحالية','تظهر المشاريع بعد اعتماد الطلبات وتوقيع عقودها، وتشمل المبادرات والمنافسات. جرّب توسيع الفلاتر.');
  const G=k=>P.filter(PGRP[k][1]),sp=(n,d)=>d?n/d:0;
  /* requests on the way to the portfolio: plan preparation (open project_plan stage) and contracting (approved, no project record yet) */
  const preA=(!F.pst.length||F.pst.includes('preparing'))?filtered().filter(isContract):[];
@@ -2746,7 +2794,7 @@ function tFinance(A){
  const permit=Pay.filter(p=>p.st==='well_deserved'),permitAmt=sumBy(permit,p=>p.amount);
  const byr=F.yr.filter(y=>y!=='none'),budY=byr.length===1?byr[0]:TODAY.slice(0,4);
  return `<div class="vstack gap-4">
- ${!Pay.length?emptyHTML('لا توجد دفعات ضمن الفلاتر الحالية','الدفعات تُنشأ بعد اعتماد الطلب وتوقيع العقد. جرّب توسيع الفلاتر.'):`
+ ${!Pay.length?(!anyFilter()?noneYetHTML('لا توجد دفعات بعد','تُنشأ الدفعات بعد اعتماد الطلب وتوقيع العقد، وتظهر هنا مع مبالغها ومواعيدها.'):emptyHTML('لا توجد دفعات ضمن الفلاتر الحالية','الدفعات تُنشأ بعد اعتماد الطلب وتوقيع العقد. جرّب توسيع الفلاتر.')):`
  <div class="alert alert-info" role="note">${ic('info-circle')}<div><strong class="d-block">نطاق التغطية: محفظة المنح في منصة عطاء</strong><p class="text-body-sm mb-0">الأرقام من بيانات المنح والدفعات في المنصة فقط. لا تُعرض أرصدة السيولة ولا المركز المالي للمؤسسة، لأن المنصة غير مربوطة بالنظام المحاسبي ولا بالبنك؛ وما يحتاج ربطاً يظهر مقفلاً برقم طلب التغيير.</p></div></div>
  ${(()=>{const FO=finOverview(A,P,Pay);return FO.kpiCard+`<div class="row g-4"><div class="col-xl-7">${FO.journey}</div><div class="col-xl-5">${FO.attn}</div></div>`})()}
  ${noDate?`<div class="alert alert-warning" role="status">${ic('warning-triangle')}<div><strong class="d-block">دفعات «تم الدفع» بلا تاريخ صرف: <span class="num">${fmt(noDate)}</span> من ${fmt(paid.length)}</strong><p class="text-body-sm">${noAny?`يُعتمد تاريخ التحويل بديلاً حين يتوفر؛ ${cnt(noAny,W_PAY)} بلا أي تاريخ ولا تظهر في الاتجاه الشهري.`:'يُعتمد تاريخ التحويل بديلاً في الاتجاه الشهري.'}</p></div></div>`:''}
@@ -2893,13 +2941,19 @@ function execCash(){
 function funnelViz(steps,{base}={}){
  const n=steps.length,mx=Math.max(1,base!=null?base:steps[0].n),MIN=8,H=64;
  let prevW=100;const W=steps.map((o,i)=>{const w=o.n?Math.max(MIN,o.n/mx*100):0;const c=i?Math.min(w,prevW):w;prevW=c||prevW;return c});
- const conv=steps.map((o,i)=>i&&steps[i-1].n?o.n/steps[i-1].n:null),worst=conv.reduce((w,c,i)=>c!=null&&c<=1&&(w<0||c<conv[w])?i:w,-1);
+ const conv=steps.map((o,i)=>i&&steps[i-1].n?o.n/steps[i-1].n:null);
+ /* leak = left at the previous step (rejected, canceled, stumbled); still in progress there is not a leak */
+ const LV=steps.map((o,i)=>!i?null:o.lv||{out:steps[i-1].out||0,skip:0,wait:Math.max(0,steps[i-1].n-o.n-(steps[i-1].out||0))}),
+  hasOut=steps.some(o=>o.lv||o.out!=null),leak=LV.map((v,i)=>v&&hasOut&&steps[i-1].n?v.out/steps[i-1].n:null),
+  worst=hasOut?leak.reduce((w,c,i)=>c&&(w<0||c>leak[w])?i:w,-1):-1;
  const col=i=>`color-mix(in srgb,var(--tt-primary-300) ${Math.round(100-(n>1?i/(n-1):0)*100)}%,var(--tt-primary-50))`;
  return `<ol class="fnv">${steps.map((o,i)=>{const wt=W[i],wb=i<n-1?(W[i+1]||wt*.6):wt*.72,last=i===n-1;
   const pts=`${50-wt/2},1.5 ${50+wt/2},1.5 ${50+wb/2},${H-1.5} ${50-wb/2},${H-1.5}`;
   const c=conv[i],over=c!=null&&c>1,tag=o.act?'button':'div';
   const cv=i?(c==null?'':over?`<span class="fnv__cv">أكثر من السابقة${o.overWhy?` · ${o.overWhy}`:''}</span>`
-   :`<span class="fnv__cv ${i===worst?'is-worst':''}">${ic('arrow-down','ic-sm')}انتقل <b class="num">${pctS(c)}</b> · لم ينتقل <b class="num">${fmt(steps[i-1].n-o.n)}</b>${i===worst?` <span class="status status--warning status--without-dot">أكبر تسرّب</span>`:''}</span>`)
+   :hasOut?(()=>{const pv=steps[i-1],{out,wait,skip}=LV[i];
+     return `<span class="fnv__cv ${i===worst?'is-worst':''}">${ic('arrow-down','ic-sm')}انتقل <b class="num">${pctS(c)}</b>${wait?` · ما زال في «${esc(pv.l)}» <b class="num">${fmt(wait)}</b>`:''}${skip?` · ${o.lv&&o.lv.dep?'معتمد بانتظار الترحيل':'اعتُمد دونها'} <b class="num">${fmt(skip)}</b>`:''}${out?` · خرج <b class="num">${fmt(out)}</b>`:''}${i===worst?` <span class="status status--warning status--without-dot">أكبر تسرّب</span>`:''}</span>`})()
+   :`<span class="fnv__cv">${ic('arrow-down','ic-sm')}انتقل <b class="num">${pctS(c)}</b> · لم ينتقل بعد <b class="num">${fmt(steps[i-1].n-o.n)}</b></span>`)
    :`<span class="fnv__cv">نقطة البداية</span>`;
   return `<li><${tag} ${o.act?`type="button" ${o.act} aria-pressed="${!!o.pressed}"`:'role="group"'} class="fnv__row ${o.sub?'is-sub':''}" aria-label="${esc(o.aria||(o.l+': '+fmt(o.n)))}">
    <span class="fnv__lab">${o.grp?`<span class="fnv__grp">${o.grp}</span>`:''}<span class="fnv__name">${o.l}</span>${o.meta?`<span class="fnv__meta">${o.meta}</span>`:''}</span>
@@ -2907,11 +2961,11 @@ function funnelViz(steps,{base}={}){
    <span class="fnv__num"><span><b class="fnv__n num">${fmt(o.n)}</b> <span class="fnv__p num">${pctS(o.n/mx)}</span></span>${cv}</span></${tag}></li>`}).join('')}</ol>`}
 function execFunnel(A){
  const P=filteredP(),okA=A.filter(a=>a.ok).length,solo=P.filter(p=>!p.app).length;
- const steps=[['الطلبات المعتمدة',okA+solo],['العقود',P.length],['بدأ التنفيذ',P.filter(p=>p.pst!=='preparing').length],['مكتمل',P.filter(isDone).length],['مغلق',P.filter(p=>p.pst==='closed').length]];
+ const steps=[['الطلبات المعتمدة',okA+solo],['العقود',P.length],['بدأ التنفيذ',P.filter(p=>p.pst!=='preparing').length,P.filter(p=>p.pst==='stumbled').length],['مكتمل',P.filter(isDone).length],['مغلق',P.filter(p=>p.pst==='closed').length]];
  const gsN=k=>A.filter(a=>a.ok&&grantStage(a)===k).length,nTr=gsN('wait'),nCon=gsN('con'),nCf=gsN('conflict'),pc=k=>P.filter(p=>p.pst===k).length;
  const meta=[[nTr?`بانتظار الترحيل <b class="num">${fmt(nTr)}</b>`:'',nCon?`في التعاقد <b class="num">${fmt(nCon)}</b>`:'',nCf?`متعارضة <b class="num">${fmt(nCf)}</b>`:''].filter(Boolean).join(' · '),`إعداد الخطة <b class="num">${fmt(pc('preparing'))}</b>`,`قيد التنفيذ <b class="num">${fmt(pc('underway'))}</b> · متعثر <b class="num">${fmt(pc('stumbled'))}</b>`,`مكتمل لم يُغلق <b class="num">${fmt(pc('complete'))}</b>`,''];
  return card('قمع المشاريع',`من الاعتماد إلى الإغلاق. عرض كل شريحة يتناسب مع عددها، وبجانبها نسبتها من الأولى ونسبة الانتقال من السابقة.${solo?` الأولى تشمل ${cnt(solo,['مبادرة أو منافسة','مبادرتين أو منافستين','مبادرات ومنافسات','مبادرة ومنافسة'])}.`:''}`,
-  funnelViz(steps.map(([l,v],i)=>({l,n:v,meta:meta[i]}))))}
+  funnelViz(steps.map(([l,v,out],i)=>({l,n:v,meta:meta[i],out:out||0}))))}
 
 function execRate(A){
  const by={};A.forEach(a=>{if(a.b&&a.score>0)(by[a.b]=by[a.b]||[]).push(a.score)});
@@ -3165,7 +3219,7 @@ const EXDEFS={
  'المصروف فعلياً':['ما صرفته المالية في النطاق المختار.','مجموع الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، ولها تاريخ صرف أو تحويل.'],
  'المتوقع صرفه':['ما ينتظر الصرف من الدفعات.','مجموع الدفعات غير المصروفة وغير الملغاة أو المرفوضة، التي أمكن تقدير موعدها.'],
  'مستحق أو متأخر عن موعده':['دفعات حان صرفها ولم تُصرف.','مجموع الدفعات بحالة مستحقة أو بانتظار إجراء، والدفعات الجديدة التي انتهت مرحلتها المقابلة في خطة المشروع ولم تُصرف.'],
- 'قمع المشاريع':['كم من المشاريع وصل إلى كل مرحلة من الاعتماد إلى الإغلاق.','المعتمدة: الطلبات المعتمدة ومعها المبادرات والمنافسات. العقود: المشاريع في بيانات المشاريع. الأرقام تحت الشرائح بالمرحلة الفعلية: كل منحة تُحسب مرة واحدة في مرحلتها الفعلية الحالية، بالأولوية: مشروع قائم في بيانات المشاريع (بحالته)، ثم «مرحلة التعاقد» (معتمدة ومرحّلة ولا مشروع لها)، ثم «بانتظار الترحيل» (معتمدة غير مرحّلة). وإذا أُعيدت المنحة إلى مرحلة سابقة تُحسب في المرحلة التي عادت إليها. وما تتعارض حقوله (دعم معتمد ومرحّل، وحالة الطلب غير معتمدة، ولا مشروع له) يظهر مستقلاً «سجلات متعارضة» (طلب التغيير 23). بدأ التنفيذ: كل حالة عدا «قيد الإعداد». مكتمل: «مكتمل»، أو «مغلق» بإنجاز 100%. مغلق: حالة «مغلق». النسبة: المرحلة ÷ السابقة.'],
+ 'قمع المشاريع':['كم من المشاريع وصل إلى كل مرحلة من الاعتماد إلى الإغلاق.','«خرج» = أُغلق متعثراً بعد بدء التنفيذ، وهو وحده التسرّب؛ وما زال جارياً في المرحلة السابقة لا يُعدّ تسرّباً. المعتمدة: الطلبات المعتمدة ومعها المبادرات والمنافسات. العقود: المشاريع في بيانات المشاريع. الأرقام تحت الشرائح بالمرحلة الفعلية: كل منحة تُحسب مرة واحدة في مرحلتها الفعلية الحالية، بالأولوية: مشروع قائم في بيانات المشاريع (بحالته)، ثم «مرحلة التعاقد» (معتمدة ومرحّلة ولا مشروع لها)، ثم «بانتظار الترحيل» (معتمدة غير مرحّلة). وإذا أُعيدت المنحة إلى مرحلة سابقة تُحسب في المرحلة التي عادت إليها. وما تتعارض حقوله (دعم معتمد ومرحّل، وحالة الطلب غير معتمدة، ولا مشروع له) يظهر مستقلاً «سجلات متعارضة» (طلب التغيير 23). بدأ التنفيذ: كل حالة عدا «قيد الإعداد». مكتمل: «مكتمل»، أو «مغلق» بإنجاز 100%. مغلق: حالة «مغلق». النسبة: المرحلة ÷ السابقة.'],
  'أعلى وأقل 5 جهات تقييماً':['الجهات الأعلى والأقل في تقييم طلباتها.','متوسط درجة التقييم بالمعايير (من 100) لطلبات كل جهة ضمن الفلاتر، دون الطلبات غير المقيّمة (الدرجة صفر). تقييم أداء الجهة في التنفيذ يحتاج طلب التغيير 19.'],
  'المخطط الزمني لحالات المشاريع':['متى اعتُمدت المشاريع ومتى تعثرت أو أُغلقت أو اكتملت.','عدد المشاريع في كل فترة حسب تاريخ الحدث: الاعتماد (اكتمال مرحلة الاعتماد في الطلب)، والتعثر، والإغلاق، والاكتمال. المشاريع بلا تاريخ لحدث لا تظهر في سلسلته.'],
  'مشاريع معتمدة':['المشاريع المتعاقد عليها.','عدد المشاريع في بيانات المشاريع ضمن الفلاتر.'],
@@ -4092,7 +4146,7 @@ const DEFS={
  'معدل الرفض':['نسبة الرفض بين الطلبات التي حُسم أمرها.','الطلبات المرفوضة في أي مرحلة ÷ (المعتمدة + المرفوضة). الجارية لا تدخل. والسطر تحت الرقم يقارنه بآخر فترة سابقة بالنقاط المئوية.'],
  'متوسط زمن المعالجة':MD.proc_avg,
  'المشاريع قيد التنفيذ':['المشاريع الجارية الآن.','عدّ المشاريع بحالة «قيد التنفيذ». المتعثر لا يُحسب لأنه مغلق متعثراً، ويظهر عدده تحت الرقم للعلم.'],
- 'قمع الطلبات حسب المراحل':['كم طلباً بلغ كل مرحلة من مراحل المعالجة حتى ترحيله إلى مشروع. «كل مسارات العمل» يعرض المراحل الأساسية الأربع: الاستقبال والدراسة والاعتماد والترحيل، واختيار سير إجراء يعرض خطواته الفرعية كلها.','يُعدّ الطلب في المرحلة أو الخطوة إذا وصلها: جارية أو بانتظار القرار أو اعتُمدت أو رُفضت أو أُلغيت فيها. والترحيل: الطلبات التي لها سجل ترحيل (deportation_id)، وتحته المعتمدة التي لم تُرحّل بعد. سير الإجراء يؤخذ من فترة المنح: سير الاستقبال وسير الدراسة وسير الاعتماد، والخطوات بترتيب display_order داخل كل مرحلة.'],
+ 'قمع الطلبات حسب المراحل':['كم طلباً بلغ كل مرحلة من مراحل المعالجة حتى ترحيله إلى مشروع. «كل مسارات العمل» يعرض المراحل الأساسية الأربع: الاستقبال والدراسة والاعتماد والترحيل، واختيار سير إجراء يعرض خطواته الفرعية كلها.','يُعدّ الطلب في المرحلة أو الخطوة إذا وصلها: جارية أو بانتظار القرار أو اعتُمدت أو رُفضت أو أُلغيت فيها. «انتقل» = من بلغ المرحلة ÷ من بلغ السابقة. تحتها: «ما زال في …» الطلبات الجارية في المرحلة السابقة ولم تُحسم بعد، و«خرج» المرفوضة أو الملغاة فيها. «أكبر تسرّب» = المرحلة التي خرجت منها أعلى نسبة ممن بلغها، ولا يظهر إن لم يخرج أي طلب؛ فالطلب الجاري ليس تسرّباً. والترحيل: الطلبات التي لها سجل ترحيل (deportation_id)، وتحته المعتمدة التي لم تُرحّل بعد. سير الإجراء يؤخذ من فترة المنح: سير الاستقبال وسير الدراسة وسير الاعتماد، والخطوات بترتيب display_order داخل كل مرحلة.'],
  'ما يحتاج انتباهك':['حالات تحتاج إجراءً الآن.','تُحسب من البيانات ضمن الفلاتر: المشاريع المتعثرة، والمراحل المتأخرة، والدفعات المستحقة غير المصروفة، والفترات التي تجاوز عدد طلباتها سعتها، والطلبات بانتظار تعديل المستفيد.'],
  'أين تتوقف الطلبات؟':['عدد الطلبات الجارية الآن في كل مرحلة.','عدّ الطلبات التي مرحلتها الحالية «جارية» أو «بانتظار القرار»، مع متوسط الأيام من بدء المرحلة حتى اليوم.'],
  'زمن المعالجة حسب المرحلة':['متوسط مدة كل مرحلة مكتملة.','لكل مرحلة اكتملت: الأيام من بدئها إلى اكتمالها، ثم المتوسط لكل نوع مرحلة. المراحل الجارية أو المرفوضة لا تدخل.'],
@@ -4151,6 +4205,13 @@ const DEFS={
  'جدول المشاريع':['قائمة المشاريع مع حالتها وإنجازها ومبالغها.','الترتيب الافتراضي (الأولوية): الأكثر مراحل متأخرة، ثم الأعلى مبلغاً معتمداً. ويمكن اختيار ترتيب آخر من «ترتيب حسب» أو من عناوين الأعمدة.'],
  'أعلى 10 جهات':['الجهات العشر الأعلى حسب المقياس المختار.','جمع المعتمد لطلبات كل جهة، أو عدد طلباتها المعتمدة، أو عدد طلباتها المقدّمة، ثم ترتيب الجهات تنازلياً. مع المبلغ المعتمد: نسبة ما تستحوذ عليه العشر من إجمالي المعتمد.'],
  'الجهات المتكررة الدعم':['جهات حصلت على أكثر من طلب معتمد.','عدّ الجهات التي لها طلبان معتمدان أو أكثر، ونسبتها من الجهات المدعومة، ونصيبها من إجمالي المعتمد.'],
+ 'الجهات المسجّلة في المنصة':['قاعدة الجهات والأفراد المسجّلين في المنصة كلها، ومسارهم من التسجيل إلى التقدّم ثم التمويل.','المسجّلة: كل سجلات المستفيدين غير المحذوفة، ولا تتأثر بالفلاتر. هذا العام: تاريخ إنشاء الحساب (created_at) في السنة الحالية. النشطة: حالة الحساب «نشط». بانتظار تفعيل الحساب: «قيد المراجعة»، والمرفوضة والموقوفة: «مرفوض» و«موقوف». تقدّمت بطلب: جهة لها طلب واحد على الأقل ضمن الفلاتر، ونسبتها = النشطة التي تقدّمت ÷ النشطة. حصلت على منحة: لها طلب معتمد أو مبادرة أو منافسة ضمن الفلاتر، ونسبتها = مُوّلت ÷ تقدّمت.'],
+ 'الجهات حسب النوع':['كم جهة مسجّلة من كل نوع (الشكل النظامي)، وتحوّلها إلى طلبات ومنح، ونصيبها من المعتمد.','النوع من beneficiary_type كما تسجله المنصة. المسجّلة: كل السجلات، وتحتها حصتها من الكل. النشطة: حالة الحساب «نشط». تقدّمت ومُوّلت: ضمن الفلاتر. نسبة التقدّم = النشطة التي تقدّمت ÷ النشطة. نسبة التمويل = مُوّلت ÷ تقدّمت. المعتمد: مجموع المبلغ المعتمد لمنح النوع ضمن الفلاتر، وحصته من مجموع المعتمد. المظلل: 3 جهات نشطة أو أكثر لم تتقدّم أي منها.'],
+ 'الجهات حسب المنطقة':['توزيع الجهات المسجّلة على المناطق حسب مقرها، وتحوّلها إلى طلبات ومنح.','المنطقة من region في سجل الجهة (مقرها، لا موقع التنفيذ)، و«غير محدد» إن لم تُسجَّل. بقية الأعمدة كما في «الجهات حسب النوع»: النشطة بحالة الحساب، والتقدّم والتمويل والمعتمد ضمن الفلاتر.'],
+ 'الجهات حسب خصائص أخرى':['توزيع الجهات المسجّلة حسب خاصية تختارها: التصنيف، والتصنيف الفرعي، والجهة المشرفة، والمدينة، وسنة التسجيل، وحالة الحساب.','من حقول سجل الجهة: category وsub_category وsupervising_entity وcity وسنة created_at وstatus، و«غير محدد» إن كان الحقل فارغاً. الأعمدة كما في «الجهات حسب النوع». المدينة والتصنيف الفرعي: أعلى 12 قيمة بعدد الجهات.'],
+ 'جهات مؤهلة لم تتقدّم بعد':['جهات جاهزة للتقدّم ولم تقدّم أي طلب منذ تسجيلها، لاستهدافها بالتواصل.','حالة الحساب «نشط»، والترخيص ساري: تاريخ انتهائه اليوم أو بعده أو غير مسجّل (والأفراد بلا ترخيص)، ولا طلب لها ولا مشروع في كل البيانات، لا ضمن الفلاتر فقط. الترتيب بتاريخ التسجيل، الأحدث أولاً، وتظهر أحدث 10.'],
+ 'حسابات بانتظار التفعيل':['حسابات سجّلت في المنصة ولم يُعتمد حسابها بعد، فلا تستطيع التقدّم.','حالة الحساب «قيد المراجعة» (pending). مدة الانتظار = الأيام من تاريخ إنشاء الحساب (created_at) إلى اليوم. الترتيب الأقدم أولاً، والمظلل ما تجاوز 30 يوماً. الوسيط: القيمة الوسطى لمدد الانتظار.'],
+ 'التسجيل في المنصة سنة بسنة':['كم جهة سجّلت في المنصة كل سنة، وكم منها تقدّم ومُوّل.','السنة من تاريخ إنشاء الحساب (created_at). سجّلت: كل السجلات بلا فلاتر. تقدّمت ومُوّلت: ضمن الفلاتر. نسبة التقدّم = تقدّمت ÷ سجّلت في السنة نفسها.'],
  'الجهات حسب الحالة':['توزيع الجهات المتقدمة حسب حالة حسابها في المنصة.','عدّ الجهات المختلفة المتقدمة ضمن الفلاتر لكل حالة: نشط، وقيد المراجعة، ومرفوض، وموقوف.'],
  'تراخيص منتهية أو تنتهي خلال 90 يوماً':['حالة تراخيص الجهات المتقدمة.','يُقارن تاريخ انتهاء الترخيص في سجل الجهة بتاريخ اليوم: منتهٍ، أو ينتهي خلال 90 يوماً، أو سارٍ، أو بلا تاريخ. الأفراد لا يدخلون.'],
  'جودة بيانات الجهات':['نسبة الحقول الناقصة في سجلات الجهات.','لكل حقل: الجهات التي الحقل فارغ في سجلها ÷ الجهات المتقدمة ضمن الفلاتر (رقم الترخيص والرقم الموحد لغير الأفراد فقط). جيد حتى 3%، ويحتاج انتباهاً حتى 10%.'],
@@ -4191,8 +4252,8 @@ Object.assign(DEFS,{
  'متعثر':['المشاريع التي أُغلقت متعثرة.','عدد المشاريع بحالة «متعثر» ضمن الفلاتر، ونسبتها من إجمالي المشاريع. الحالة في عطاء تعني إغلاق المشروع متعثراً، فلا يُعدّ قائماً ولا تُحسب له مراحل متأخرة أو مخاطر.'],
  'المستفيدون المنفذون':['الجهات والأفراد المختلفون الذين ينفذون المشاريع ضمن الفلاتر.','عدّ المنفذين المختلفين، ويُقسَّمون حسب نوع المنفذ من حقل beneficiary_type. تظهر الأنواع المفعّلة للتقديم لدى العميل فقط، وهي مجموع الأنواع المسموح لها في فترات المنح (حقل user_types)؛ ويظهر أي نوع آخر إن وُجد له منفذ. «غير محدد» مشاريع لا منفذ لها في الربط.'],
  'المستفيدون المستهدفون':['عدد الأشخاص الذين تستهدفهم المشاريع.','مجموع حقل beneficiaries_count في طلبات المشاريع ضمن الفلاتر.'],
- 'قمع المشاريع':['كم من المشاريع وصل إلى كل مرحلة من الاعتماد إلى الإغلاق.','عرض كل شريحة يتناسب مع عددها. المعتمدة: الطلبات المعتمدة ومعها المبادرات والمنافسات. العقود: المشاريع في بيانات المشاريع. الأرقام تحت الشرائح بالمرحلة الفعلية: كل منحة تُحسب مرة واحدة في مرحلتها الفعلية الحالية، بالأولوية: مشروع قائم في بيانات المشاريع (بحالته)، ثم «مرحلة التعاقد» (معتمدة ومرحّلة ولا مشروع لها)، ثم «بانتظار الترحيل» (معتمدة غير مرحّلة). وإذا أُعيدت المنحة إلى مرحلة سابقة تُحسب في المرحلة التي عادت إليها. وما تتعارض حقوله (دعم معتمد ومرحّل، وحالة الطلب غير معتمدة، ولا مشروع له) يظهر مستقلاً «سجلات متعارضة» (طلب التغيير 23). بدأ التنفيذ: كل حالة عدا «قيد الإعداد». مكتمل: «مكتمل» أو «مغلق» بإنجاز 100%. مغلق: حالة «مغلق». «انتقل» = عدد المرحلة ÷ عدد السابقة، وتُوسم أدنى نسبة بـ«أكبر تسرّب».'],
- 'قمع الطلبات حسب المراحل':['كم طلباً بلغ كل مرحلة من مراحل المعالجة.','عرض كل شريحة يتناسب مع الطلبات التي بلغت المرحلة (لها خطوة جارية أو محسومة فيها). تحت الاسم الجارية والمرفوضة الآن. الترحيل: الطلبات المرحّلة إلى المشاريع، وقد يزيد على الاعتماد لأن المستوردة تُرحَّل دون المرور بالمراحل.'],
+ 'قمع المشاريع':['كم من المشاريع وصل إلى كل مرحلة من الاعتماد إلى الإغلاق.','«خرج» = أُغلق متعثراً بعد بدء التنفيذ، وهو وحده التسرّب؛ وما زال جارياً في المرحلة السابقة لا يُعدّ تسرّباً. عرض كل شريحة يتناسب مع عددها. المعتمدة: الطلبات المعتمدة ومعها المبادرات والمنافسات. العقود: المشاريع في بيانات المشاريع. الأرقام تحت الشرائح بالمرحلة الفعلية: كل منحة تُحسب مرة واحدة في مرحلتها الفعلية الحالية، بالأولوية: مشروع قائم في بيانات المشاريع (بحالته)، ثم «مرحلة التعاقد» (معتمدة ومرحّلة ولا مشروع لها)، ثم «بانتظار الترحيل» (معتمدة غير مرحّلة). وإذا أُعيدت المنحة إلى مرحلة سابقة تُحسب في المرحلة التي عادت إليها. وما تتعارض حقوله (دعم معتمد ومرحّل، وحالة الطلب غير معتمدة، ولا مشروع له) يظهر مستقلاً «سجلات متعارضة» (طلب التغيير 23). بدأ التنفيذ: كل حالة عدا «قيد الإعداد». مكتمل: «مكتمل» أو «مغلق» بإنجاز 100%. مغلق: حالة «مغلق». «انتقل» = عدد المرحلة ÷ عدد السابقة، وتُوسم أدنى نسبة بـ«أكبر تسرّب».'],
+ 'قمع الطلبات حسب المراحل':['كم طلباً بلغ كل مرحلة من مراحل المعالجة.','عرض كل شريحة يتناسب مع الطلبات التي بلغت المرحلة (لها خطوة جارية أو محسومة فيها). تحت الاسم الجارية والمرفوضة الآن. «انتقل» = بلغ المرحلة ÷ بلغ السابقة، و«خرج» = رُفض أو أُلغي في السابقة، و«ما زال في …» = جارٍ فيها لم يُحسم. «أكبر تسرّب» = أعلى نسبة خروج، ولا يُحسب الجاري تسرّباً. الترحيل: الطلبات المرحّلة إلى المشاريع، وقد يزيد على الاعتماد لأن المستوردة تُرحَّل دون المرور بالمراحل.'],
  'المخطط الزمني لحالات المشاريع':['تدفق المشاريع إلى المحفظة ومنها عبر الزمن، ورصيد النشط منها.','لكل شهر أو ربع: الداخل = المشاريع حسب تاريخ اكتمال مرحلة الاعتماد في طلبها (أو تاريخ إنشاء المشروع إن غاب). الخارج = المكتملة حسب completed_at والمغلقة حسب closed_at. التعثر حسب stumbled_at. الخط = المشاريع التي دخلت ولم تخرج حتى نهاية الفترة، ويستثني المكتملة والمغلقة التي لا تاريخ لخروجها.'],
  'دخلت المحفظة':['المشاريع التي اعتُمدت خلال المدى المعروض.','عدّ المشاريع التي يقع تاريخ اعتمادها في المدى (آخر 12 شهراً أو كل الفترة).'],
  'خرجت من المحفظة':['المشاريع التي اكتملت أو أُغلقت أو أُغلقت متعثرة خلال المدى المعروض.','عدّ المكتملة بتاريخ completed_at، والمغلقة بتاريخ closed_at، والمتعثرة بتاريخ تعثرها stumbled_at، داخل المدى. حالة «متعثر» في عطاء تعني أن المشروع أُغلق متعثراً، فهي خروج من المحفظة. ما لا تاريخ له لا يُحسب.'],
