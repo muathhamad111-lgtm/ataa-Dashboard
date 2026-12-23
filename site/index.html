@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="ds/tts.dashboard.css">
 <link rel="stylesheet" href="ds/tts.icons.css">
 <style>
+/* رمز الريال السعودي الرسمي (U+20C1) من البنك المركزي السعودي، مضمَّن كخط صغير يحمل الرمز وحده، ويتقدّم عائلات الخطوط */
+@font-face{font-family:"SaudiRiyal";font-style:normal;font-weight:100 900;src:url(data:font/woff;base64,d09GRk9UVE8AAALUAAkAAAAAAwQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABDRkYgAAACAAAAAMwAAADbDJwjbU9TLzIAAAFAAAAAMAAAAGBmOGT+Y21hcAAAAcgAAAAqAAAANAAMIRRoZWFkAAAA4AAAADYAAAA2MKPqpmhoZWEAAAEYAAAAIAAAACQGcAIvaG10eAAAAswAAAAIAAAACATeADxtYXhwAAABOAAAAAYAAAAGAAJQAG5hbWUAAAFwAAAAVwAAAGkwJjblcG9zdAAAAfQAAAAMAAAAIAADAAAAAQAAAAEAACjfpJlfDzz1AAMD6AAAAADnUdOFAAAAAOdR04UAPAAAAq4CvAAAAAMAAgAAAAAAAHicY2BkYGBu+c/GwMD0isGGwYZpHQNQBAUwAQBdtgOlAABQAAACAAB4nGNgZspnnMDAysDCQBxggjHsgYCBQeGgwkHmlv9sDAzMLQy/0NQqMDAAAAFIBvx4nC2IUQqAIBQERxOiPoKgK3SFDqIneKCI4Jfgh7fvGS3sMrOA48EwY9i/nbGsagvGbfpcnD9bDu4gPRZfhlSfcq/SCAidSMFrh1pVSmR9q1p7AdKnDmoAeJxjYGBgYmBgYAZiESDJCKZZGBSANAsQAvkKB///h5D3HcDyDABf1wc9AAB4nGNgZsALAAB9AAR4nGNkYGFkYGRk5A5OLE3JDMqsTMwBcYV/yDAd7/7p9DOA9Qx/9/d8ofOCDEyMjGwCRSAVSGoZGBjbQTIsk3508P2s+xF2W7ShqLmgI/97416JaUsmLetb/rshUuJ79ndeUQiX47dPSve17+brWKctBkv7pEh8X8yeX11UVlbE8buE3ama9ftz9jwgvxzI38n+2zKjoailsCNP8rvf5m6d3zGJrEA+yIrU7RJz+mdNnTJz42GJ/ol9kyZL3We/Mqv7txbQclY+AMvUXfMB9AAAAuoAPA==) format("woff");unicode-range:U+20C1;font-display:block}
+
 /* dark mode: the design system swaps its own tokens on prefers-color-scheme, but Bootstrap's body variables stay light; map them onto the tokens so plain text and tables follow the theme */
 @media (prefers-color-scheme: dark){:root:not([color-scheme=light]){--bs-body-color:var(--tt-text-normal);--bs-body-color-rgb:var(--tt-text-normal-rgb);--bs-body-bg:var(--tt-bg-normal);--bs-body-bg-rgb:var(--tt-bg-normal-rgb);--bs-emphasis-color:var(--tt-text-loud);--bs-emphasis-color-rgb:var(--tt-text-loud-rgb);--bs-heading-color:var(--tt-text-loud);--bs-secondary-color:var(--tt-text-subdued);--bs-tertiary-color:var(--tt-text-subdued);--bs-secondary-bg:var(--tt-bg-normal);--bs-tertiary-bg:var(--tt-bg-normal);--bs-border-color:var(--tt-border-normal);--bs-link-color:var(--tt-primary-100);--bs-link-hover-color:var(--tt-primary-100);color-scheme:dark}
  :root:not([color-scheme=light]) .fnv__cv.is-worst,:root:not([color-scheme=light]) .fnv__cv.is-worst b{color:var(--tt-yellow-100)}
@@ -35,8 +38,11 @@
 /* Report-specific tokens: every value maps to a TTS DS token (re-skin here). */
 :root,.pdfstage{
  /* the approved pair: DM Sans for digits and Latin, Hacen Maghreb for any Arabic in the same text (DM Sans has no Arabic glyphs) */
- --tt-en-heading-font:"DM Sans",HacenMaghreb;
- --tt-en-text-font:"DM Sans",HacenMaghreb;
+ --tt-en-heading-font:SaudiRiyal,"DM Sans",HacenMaghreb;
+ --tt-en-text-font:SaudiRiyal,"DM Sans",HacenMaghreb;
+ /* رمز الريال (U+20C1) أولاً: خطه لا يحمل غير هذا الرمز، فبقية الحروف تذهب لما بعده */
+ --tt-heading-font:SaudiRiyal,"HacenMaghreb";
+ --tt-text-font:SaudiRiyal,"HacenMaghreb";
 
  --ch-1:var(--tt-primary-100);--ch-2:var(--tt-secondary-100);--ch-3:var(--tt-aqua-200);--ch-4:var(--tt-green-200);--ch-5:var(--tt-neutral-300);
  --ch-grid:var(--tt-border-normal);--ch-label:var(--tt-text-normal);
@@ -745,7 +751,7 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
 .kpi-top{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
 .kpi-total{flex:0 0 200px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:16px 20px;border-radius:16px;background:var(--tt-bg-hover);outline-offset:2px}
 .kpi-total__l{font-size:14px;color:var(--tt-text-normal)}
-.kpi-total__n{font-family:var(--tt-num-font,'DM Sans'),'HacenMaghreb',sans-serif;font-size:44px;line-height:1.1;font-weight:700;color:var(--tt-text-loud)}
+.kpi-total__n{font-family:var(--tt-num-font,SaudiRiyal,'DM Sans'),'HacenMaghreb',sans-serif;font-size:44px;line-height:1.1;font-weight:700;color:var(--tt-text-loud)}
 .kpi-total__s{font-size:13px;color:var(--tt-text-subdued)}
 .kpi-items{flex:1 1 520px;min-width:0}
 .kpi-items .stats-widget__item-sub .d-block{font-size:12px;line-height:18px}
@@ -1182,7 +1188,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const pctS=(v,d=0)=>v==null||!isFinite(v)?'—':(v*100).toFixed(d)+'%';
 const trim0=s=>s.replace(/\.0+$/,'');
-const sarP=n=>{const a=Math.abs(n);if(a>=1e9)return[trim0((n/1e9).toFixed(2)),'مليار ر.س'];if(a>=1e6)return[trim0((n/1e6).toFixed(1)),'مليون ر.س'];if(a>=1e3)return[String(Math.round(n/1e3)),'ألف ر.س'];return[fmt(n),'ر.س']};
+const SAR='\u20C1';
+const sarP=n=>{const a=Math.abs(n);if(a>=1e9)return[trim0((n/1e9).toFixed(2)),'مليار '+SAR];if(a>=1e6)return[trim0((n/1e6).toFixed(1)),'مليون '+SAR];if(a>=1e3)return[String(Math.round(n/1e3)),'ألف '+SAR];return[fmt(n),SAR]};
 const sar=n=>sarP(n).join(' ');
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const MS=['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'];
@@ -3905,7 +3912,7 @@ const advIsOpen=()=>{const o=$('#adv');return o&&!o.hidden};
 function openAdv(){
  advOpener=document.activeElement;hideTip();closePops();closeDlg();
  $('#adv-body').innerHTML=`<div class="d-grid gap-3">${ADV.map(advSel).join('')}
- <fieldset class="adv-f"><legend class="form-label float-none mb-2">نطاق المبلغ المعتمد (ر.س)</legend><div class="d-flex flex-wrap gap-2 mb-2">${[['0','250000','حتى 250 ألف'],['250000','1000000','250 ألف – مليون'],['1000000','','أكثر من مليون']].map(([a,b,l])=>`<button type="button" class="btn btn-sm btn-white" data-act="amt" data-a="${a}" data-b="${b}">${l}</button>`).join('')}</div>
+ <fieldset class="adv-f"><legend class="form-label float-none mb-2">نطاق المبلغ المعتمد (&#x20C1;)</legend><div class="d-flex flex-wrap gap-2 mb-2">${[['0','250000','حتى 250 ألف'],['250000','1000000','250 ألف – مليون'],['1000000','','أكثر من مليون']].map(([a,b,l])=>`<button type="button" class="btn btn-sm btn-white" data-act="amt" data-a="${a}" data-b="${b}">${l}</button>`).join('')}</div>
  <div class="row g-2"><div class="col-6"><label class="form-label" for="d-amin">من</label><input class="form-control num" type="number" id="d-amin" inputmode="numeric" min="0" step="5000" placeholder="0"></div><div class="col-6"><label class="form-label" for="d-amax">إلى</label><input class="form-control num" type="number" id="d-amax" inputmode="numeric" min="0" step="5000" placeholder="بلا حد"></div></div><div class="form-text">يقتصر هذا الفلتر على الطلبات والمشاريع ذات المبلغ المعتمد.</div></fieldset></div>`;
  if(OUTLIERS)$('#adv-body .d-grid').insertAdjacentHTML('beforeend',`<fieldset class="adv-f"><legend class="form-label float-none mb-2">القيم الشاذة</legend>
  <div class="form-check form-switch m-0 d-flex align-items-center gap-2" style="min-height:44px"><input class="form-check-input m-0" type="checkbox" role="switch" id="x-out" ${F.out?'checked':''}><label class="form-check-label" for="x-out">تضمين القيم الشاذة (<span class="num">${fmt(OUTLIERS)}</span>)</label></div>
