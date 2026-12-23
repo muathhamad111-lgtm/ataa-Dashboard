@@ -190,6 +190,18 @@ def platform_ok(u):
     return f"https://{x.hostname}" + (x.path.rstrip("/") if "/api/" in x.path + "/" else "")
 
 
+def declared_api(host):
+    """عنوان الواجهة المكتوب في الصفحة الرئيسية للمنصة (api_url = 'https://…/')، أو None."""
+    try:
+        req = urllib.request.Request(f"https://{host}/", headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+        with urllib.request.urlopen(req, timeout=15, context=ssl_ctx()) as r:
+            html = r.read(600_000).decode("utf-8", "replace")
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
+    m = re.search(r"""api_url\s*=\s*['"](https://[a-z0-9.-]+)/?['"]""", html)
+    return m.group(1) if m else None
+
+
 def candidates(platform):
     """عنوان البيانات المفتوحة كما تحسبه الصفحة: الرابط نفسه، أو خادم api المشترك مع X-Tenant."""
     x = urlsplit(platform)
@@ -197,7 +209,12 @@ def candidates(platform):
         return [(platform, None)]
     host = x.hostname
     labels = host.split(".")
-    out = [(f"https://{host}/api/v1/open", None)]
+    out = []
+    # المنصة تعلن عنوان واجهتها في صفحتها الرئيسية (api_url)، كما في grants.rf.org.sa ← api.grants.mytts.sa
+    declared = declared_api(host)
+    if declared:
+        out.append((declared + "/api/v1/open", host))
+    out.append((f"https://{host}/api/v1/open", None))
     if not host.startswith("api."):
         out.append((f"https://api.{host}/api/v1/open", None))
         # الخادم المشترك: subsc000.grants.mytts.sa ← api.grants.mytts.sa، و moath.app.dev.… ← api.dev.…
@@ -276,10 +293,18 @@ def run_sync(cid):
         return R.sync(cid)
 
 
+EMAIL = re.compile(r"[^@\s]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+")
+
+
+def email_ok(v):
+    e = str(v or "").strip().lower()
+    return e if len(e) <= 120 and EMAIL.fullmatch(e) else None
+
+
 def client_view(cid, c):
     m = R.meta_of(cid) or {}
     return {
-        "id": cid, "name": c.get("name") or cid, "platform": c.get("platform") or "",
+        "id": cid, "name": c.get("name") or cid, "platform": c.get("platform") or "", "email": c.get("email") or "",
         "disabled": bool(c.get("disabled")), "has_password": bool(c.get("pw")),
         "must_change": bool(c.get("must_change")), "linked": (KEYS / f"{cid}.env").is_file(),
         "keys_set_at": c.get("keys_set_at"), "last_login": c.get("last_login"), "created_at": c.get("created_at"),
@@ -533,11 +558,12 @@ class Handler(BaseHTTPRequestHandler):
         if not s:
             return self.json(401, {"ok": False, "error": "انتهت الجلسة. سجّل الدخول من جديد."})
         if rest == ["password"]:
-            if not check_pw(str(d.get("current") or ""), s["pw"]):
+            # أول دخول بكلمة مؤقتة: يكفي أنه دخل بها، فلا تُطلب مرة أخرى
+            if not s.get("must_change") and not check_pw(str(d.get("current") or ""), s["pw"]):
                 return self.json(400, {"ok": False, "error": "كلمة المرور الحالية غير صحيحة.", "field": "current"})
             new = d.get("new")
             bad = pw_problem(new)
-            if bad or new == d.get("current"):
+            if bad or check_pw(str(new), s["pw"]):
                 return self.json(400, {"ok": False, "error": bad or "اختر كلمة مرور مختلفة عن الحالية.", "field": "new"})
             with LOCK:
                 a = admin()
@@ -554,6 +580,7 @@ class Handler(BaseHTTPRequestHandler):
             cid = str(d.get("id") or "").strip().lower()
             name = str(d.get("name") or "").strip()
             plat = platform_ok(d.get("platform"))
+            email = email_ok(d.get("email"))
             pw = d.get("password")
             if not CID.fullmatch(cid) or cid in RESERVED:
                 return self.json(400, {"ok": False, "field": "id", "error": "المعرّف حروف إنجليزية صغيرة وأرقام وشرطة (-) فقط، من 1 إلى 40 حرفاً."})
@@ -561,6 +588,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(400, {"ok": False, "field": "name", "error": "اكتب اسم العميل."})
             if not plat:
                 return self.json(400, {"ok": False, "field": "platform", "error": "رابط المنصة يبدأ بـ https://"})
+            if not email:
+                return self.json(400, {"ok": False, "field": "email", "error": "اكتب بريد العميل الذي يدخل به."})
             bad = pw_problem(pw)
             if bad:
                 return self.json(400, {"ok": False, "field": "password", "error": bad})
@@ -568,7 +597,7 @@ class Handler(BaseHTTPRequestHandler):
                 cs = clients()
                 if cid in cs:
                     return self.json(409, {"ok": False, "field": "id", "error": "هذا المعرّف مستخدم لعميل آخر."})
-                cs[cid] = {"name": name, "platform": plat, "pw": hash_pw(pw), "must_change": True, "ver": 1, "created_at": now_iso()}
+                cs[cid] = {"name": name, "platform": plat, "email": email, "pw": hash_pw(pw), "must_change": True, "ver": 1, "created_at": now_iso()}
                 _write("clients.json", cs)
             log("client added", cid, ip)
             return self.json(200, {"ok": True, "client": client_view(cid, cs[cid])})
@@ -590,6 +619,13 @@ class Handler(BaseHTTPRequestHandler):
                         if not plat:
                             return self.json(400, {"ok": False, "field": "platform", "error": "رابط المنصة يبدأ بـ https://"})
                         c["platform"] = plat
+                    if "email" in d:
+                        email = email_ok(d.get("email"))
+                        if not email:
+                            return self.json(400, {"ok": False, "field": "email", "error": "اكتب بريد العميل الذي يدخل به."})
+                        if email != c.get("email"):
+                            c["email"] = email
+                            c["ver"] = c.get("ver", 0) + 1
                     if "disabled" in d:
                         c["disabled"] = bool(d["disabled"])
                         c["ver"] = c.get("ver", 0) + 1  # يُخرج العميل من جلسته
@@ -632,10 +668,12 @@ class Handler(BaseHTTPRequestHandler):
         if rest == ["login"]:
             if throttled(ip, cid):
                 return self.json(429, {"ok": False, "error": "محاولات كثيرة. حاول بعد 15 دقيقة."})
-            if not c.get("pw") or not check_pw(str(d.get("password") or ""), c["pw"]):
+            email_in = str(d.get("email") or "").strip().lower()
+            pw_ok = bool(c.get("pw")) and check_pw(str(d.get("password") or ""), c["pw"])  # يُحسب دائماً فلا يكشف التوقيت أيّهما الخطأ
+            if not c.get("email") or not hmac.compare_digest(email_in, c["email"]) or not pw_ok:
                 failed(ip, cid)
                 log("client login failed", cid, ip)
-                return self.json(401, {"ok": False, "error": "كلمة المرور غير صحيحة."})
+                return self.json(401, {"ok": False, "error": "البريد أو كلمة المرور غير صحيحة."})
             with LOCK:
                 cs = clients()
                 cs[cid]["last_login"] = now_iso()
@@ -660,11 +698,11 @@ class Handler(BaseHTTPRequestHandler):
         if not s:
             return self.json(401, {"ok": False, "error": "انتهت الجلسة. سجّل الدخول من جديد."})
         if rest == ["password"]:
-            if not check_pw(str(d.get("current") or ""), s["pw"]):
+            if not s.get("must_change") and not check_pw(str(d.get("current") or ""), s["pw"]):
                 return self.json(400, {"ok": False, "field": "current", "error": "كلمة المرور الحالية غير صحيحة."})
             new = d.get("new")
             bad = pw_problem(new)
-            if bad or new == d.get("current"):
+            if bad or check_pw(str(new), s["pw"]):
                 return self.json(400, {"ok": False, "field": "new", "error": bad or "اختر كلمة مرور مختلفة عن التي أرسلها المدير."})
             with LOCK:
                 cs = clients()

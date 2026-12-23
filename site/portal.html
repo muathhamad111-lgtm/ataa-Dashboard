@@ -146,14 +146,13 @@ function fxBind(){const b=$('#brand');if(!b||matchMedia('(prefers-reduced-motion
   b.style.setProperty('--tx',((x-.5)*28).toFixed(1)+'px');b.style.setProperty('--ty',((y-.5)*28).toFixed(1)+'px')});
  b.addEventListener('pointerleave',()=>{['--mx','--my','--tx','--ty'].forEach(k=>b.style.removeProperty(k))})}
 function pwForm(prefix,forced){return `<form id="f" class="f" novalidate data-p="${prefix}">
- ${forced?`<div class="alert alert-warning mb-0"><span class="tticon-lock ic" aria-hidden="true"></span><div>كلمة المرور الحالية مؤقتة. اختر كلمة مرور جديدة لتتابع.</div></div>`:''}
- ${ffld(prefix+'current',forced?'كلمة المرور المؤقتة':'كلمة المرور الحالية','password')}
+ ${forced?'':ffld(prefix+'current','كلمة المرور الحالية','password')}
  ${ffld(prefix+'new','كلمة المرور الجديدة','password',{ac:'new-password',help:pwHelp})}
  ${ffld(prefix+'confirm','تأكيد كلمة المرور الجديدة','password',{ac:'new-password'})}
  <div class="ferr"></div><button class="btn btn-primary" type="submit"><span class="tticon-lock btn-icon ic" aria-hidden="true"></span>حفظ كلمة المرور</button></form>`}
 function bindPw(url,done){const f=$('#f');f.addEventListener('submit',async e=>{e.preventDefault();const g=i=>$('#'+i).value;
  if(g('new')!==g('confirm')){errs(f,{field:'confirm',error:'كلمتا المرور غير متطابقتين.'});return}
- const b=f.querySelector('[type=submit]');busy(b,true);const r=await post(url,{current:g('current'),new:g('new')});busy(b,false);
+ const b=f.querySelector('[type=submit]');busy(b,true);const r=await post(url,{current:$('#current')?g('current'):'',new:g('new')});busy(b,false);
  if(!r.ok)return errs(f,r);done(r)})}
 
 const pages={
@@ -168,19 +167,19 @@ const pages={
    if(!r.ok)return errs(f,r);location.href='/admin'})},
  'admin-password'(){
   const forced=!P.voluntary;
-  authPage('صفحة المدير','تغيير كلمة المرور',esc(P.email||''),pwForm('',forced)+(forced?'':`<a class="btn btn-link-gray mt-2" href="/admin">العودة لإدارة العملاء</a>`));
-  $('#current').focus();bindPw('/api/admin/password',()=>{location.href='/admin'})},
+  authPage('صفحة المدير',forced?'اختر كلمة مرور جديدة':'تغيير كلمة المرور',forced?'هذا أول دخول لك. استبدل كلمة المرور المؤقتة بكلمة مرور لا يعرفها غيرك.':'',pwForm('',forced)+(forced?'':`<a class="btn btn-link-gray mt-2" href="/admin">العودة لإدارة العملاء</a>`));
+  ($('#current')||$('#new')).focus();bindPw('/api/admin/password',()=>{location.href='/admin'})},
  'client-login'(){
-  authPage(C.name,'الدخول إلى التقارير','أدخل كلمة المرور التي وصلتك مع رابط التقارير.',`<form id="f" class="f" novalidate>
-   ${ffld('password','كلمة المرور','password')}<div class="ferr"></div>
+  authPage(C.name,'تسجيل الدخول','',`<form id="f" class="f" novalidate>
+   ${ffld('email','البريد الإلكتروني','email',{ac:'username',en:true,dir:'ltr'})}${ffld('password','كلمة المرور','password')}<div class="ferr"></div>
    <button class="btn btn-primary" type="submit"><span class="tticon-user-in btn-icon ic" aria-hidden="true"></span>دخول</button></form>`);
-  $('#password').focus();const f=$('#f');
+  $('#email').focus();const f=$('#f');
   f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');busy(b,true);
-   const r=await post(`/${C.id}/api/login`,{password:$('#password').value});busy(b,false);
+   const r=await post(`/${C.id}/api/login`,{email:$('#email').value,password:$('#password').value});busy(b,false);
    if(!r.ok)return errs(f,r);location.href=r.next})},
  'client-password'(){
   authPage(C.name,P.forced?'اختر كلمة مرور جديدة':'تغيير كلمة المرور',P.forced?'هذا أول دخول لك. لحماية تقاريرك، استبدل كلمة المرور المؤقتة التي أرسلها المدير بكلمة مرور لا يعرفها غيرك.':'',pwForm('',P.forced)+(P.forced?'':`<a class="btn btn-link-gray mt-2" href="/${esc(C.id)}/report">العودة للتقارير</a>`));
-  $('#current').focus();bindPw(`/${C.id}/api/password`,r=>{location.href=r.next})},
+  ($('#current')||$('#new')).focus();bindPw(`/${C.id}/api/password`,r=>{location.href=r.next})},
  'client-connect'(){
   authPage(C.name,'ربط منصتك','أدخل مفتاح واجهة البيانات المفتوحة من إعدادات «مفاتيح API» في منصتك، لتُسحب بياناتك إلى التقارير.',`<form id="f" class="f" novalidate>
    ${ffld('platform','منصتك','text',{val:C.platform,ro:true,en:true,dir:'ltr',req:false,help:'يرتبط حسابك بهذه المنصة وحدها، ويحددها مدير اللوحة.'})}
@@ -219,6 +218,7 @@ async function load(){let r;try{r=await fetch('/admin/clients',{credentials:'sam
 const cnt=c=>{const n=(c.counts&&c.counts.funding_applications)||0,p=(c.counts&&c.counts.projects)||0,b=(c.counts&&c.counts.beneficiaries)||0;return `<span class="num">${b}</span> مستفيداً · <span class="num">${n}</span> طلباً · <span class="num">${p}</span> مشروعاً`};
 function badge(c){
  if(c.disabled)return'<span class="status status--gray">موقوف</span>';
+ if(!c.email)return'<span class="status status--warning">بلا بريد</span>';
  if(!c.has_password)return'<span class="status status--warning">بلا كلمة مرور</span>';
  if(c.must_change)return'<span class="status status--warning">لم يدخل بعد</span>';
  if(!c.linked)return'<span class="status status--info">بانتظار ربط منصته</span>';
@@ -229,7 +229,7 @@ function render(){const L=$('#list');
  L.innerHTML=`<div class="table-wrapper tw"><div class="table-header"><h2 class="table-title"><span class="tticon-building-office table-title-icon" aria-hidden="true"></span>قائمة العملاء <span class="number-badge num text-body-sm">${LIST.length}</span></h2>
   <span class="input-group"><span class="tticon-search input-group-text" aria-hidden="true"></span><input class="form-control" type="search" id="q" value="${esc(UIQ)}" placeholder="بحث بالاسم أو الرابط" aria-label="بحث في العملاء" autocomplete="off"></span></div>
   ${R.length?`<table class="table align-middle"><thead><tr><th scope="col">العميل</th><th scope="col">رابط التقارير</th><th scope="col">الحالة</th><th scope="col">آخر مزامنة</th><th scope="col">آخر دخول</th><th scope="col">الإجراءات</th></tr></thead><tbody>${R.map(c=>`<tr>
-  <td class="cl"><b>${esc(c.name)}</b><small class="en">${esc(c.platform.replace(/^https:\/\//,''))}</small></td>
+  <td class="cl"><b>${esc(c.name)}</b><small class="en">${c.email?esc(c.email):'<span class="text-warning">بلا بريد</span>'}</small><small class="en">${esc(c.platform.replace(/^https:\/\//,''))}</small></td>
   <td><div class="lnk"><code class="en">${esc(linkOf(c.id))}</code><button class="btn btn-sm btn-white btn-square" data-a="copy" data-id="${esc(c.id)}" aria-label="نسخ رابط ${esc(c.name)}" title="نسخ الرابط"><span class="tticon-copy btn-icon"></span></button></div></td>
   <td>${badge(c)}</td>
   <td class="text-body-sm">${c.synced_at?`<span class="dt">${esc(fmtDate(c.synced_at))}</span>`+`<div class="text-subdued">${cnt(c)}</div>`:'—'}</td>
@@ -251,9 +251,9 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){UIQ=e.target.value;q
 
 function dlg(title,body){$('#dlg-b').innerHTML=`<div class="dlg-h"><h2>${title}</h2><button class="btn btn-sm btn-square btn-white" data-a="close" aria-label="إغلاق"><span class="tticon-x btn-icon"></span></button></div>${body}`;const d=$('#dlg');if(!d.open)d.showModal();const f=d.querySelector('input:not([readonly])');f&&f.focus()}
 const close=()=>$('#dlg').close();
-const sendText=(c,pw)=>`مرحباً،\nتقارير منصة عطاء الخاصة بـ ${c.name} متاحة على الرابط:\n${linkOf(c.id)}\nكلمة المرور المؤقتة: ${pw}\nسيُطلب منك تغييرها عند أول دخول، ثم ربط منصتك بمفتاح واجهة البيانات المفتوحة.`;
-function showSend(c,pw,title){dlg(title,`<p class="text-body-md text-normal">أرسل للعميل الرابط وكلمة المرور. لن تظهر كلمة المرور مرة أخرى بعد إغلاق هذه النافذة.</p>
- <dl class="send"><dt>رابط التقارير</dt><dd class="en">${esc(linkOf(c.id))}</dd><dt>كلمة المرور المؤقتة</dt><dd class="en">${esc(pw)}</dd></dl>
+const sendText=(c,pw)=>`مرحباً،\nتقارير منصة عطاء الخاصة بـ ${c.name} متاحة على الرابط:\n${linkOf(c.id)}\nالبريد: ${c.email}\nكلمة المرور المؤقتة: ${pw}\nسيُطلب منك تغييرها عند أول دخول، ثم ربط منصتك بمفتاح واجهة البيانات المفتوحة.`;
+function showSend(c,pw,title){dlg(title,`<p class="text-body-md text-normal">أرسل للعميل الرابط والبريد وكلمة المرور. لن تظهر كلمة المرور مرة أخرى بعد إغلاق هذه النافذة.</p>
+ <dl class="send"><dt>رابط التقارير</dt><dd class="en">${esc(linkOf(c.id))}</dd><dt>البريد</dt><dd class="en">${esc(c.email)}</dd><dt>كلمة المرور المؤقتة</dt><dd class="en">${esc(pw)}</dd></dl>
  <div class="dlg-acts"><button class="btn btn-primary" data-a="copysend"><span class="tticon-copy btn-icon ic" aria-hidden="true"></span>نسخ الرسالة كاملة</button><button class="btn btn-white" data-a="close">تم</button></div>`);
  $('#dlg').dataset.send=sendText(c,pw)}
 function pwField(id){return fld(id,'كلمة المرور المؤقتة','text',{en:true,dir:'ltr',ac:'off',val:genPw(),help:pwHelp+' أُنشئت عشوائياً، ويمكنك تغييرها.'})}
@@ -270,24 +270,27 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
    ${fld('a-name','اسم العميل','text',{ph:'مثال: مؤسسة الخير'})}
    ${fld('a-id','معرّف الرابط','text',{en:true,dir:'ltr',ac:'off',ph:'alkhair',help:`حروف إنجليزية صغيرة وأرقام وشرطة. يصبح الرابط <span class="en" id="a-prev">${esc(location.origin)}/…/report</span>`})}
    ${fld('a-platform','رابط منصة العميل','text',{en:true,dir:'ltr',ac:'off',ph:'https://subsc000.grants.mytts.sa',help:'رابط المنصة كما يفتحه مستخدموها. يرتبط العميل بهذه المنصة وحدها.'})}
+   ${fld('a-email','بريد العميل','email',{en:true,dir:'ltr',ac:'off',ph:'name@example.org',help:'يدخل به العميل مع كلمة المرور.'})}
    ${pwField('a-password')}<div class="ferr"></div>
    <div class="dlg-acts"><button class="btn btn-primary" type="submit">إضافة العميل</button><button class="btn btn-white" type="button" data-a="close">إلغاء</button></div></form>`);
   const f=$('#fa');$('#a-id').addEventListener('input',e=>{$('#a-prev').textContent=`${location.origin}/${e.target.value||'…'}/report`});
   f.addEventListener('submit',async ev=>{ev.preventDefault();const s=f.querySelector('[type=submit]');busy(s,true);const pw=$('#a-password').value;
-   const r=await post('/api/admin/clients',{name:$('#a-name').value,id:$('#a-id').value,platform:$('#a-platform').value,password:pw});busy(s,false);
+   const r=await post('/api/admin/clients',{name:$('#a-name').value,id:$('#a-id').value,platform:$('#a-platform').value,email:$('#a-email').value,password:pw});busy(s,false);
    if(!r.ok)return errs(f,r);LIST.push(r.client);LIST.sort((x,y)=>x.id.localeCompare(y.id));render();showSend(r.client,pw,'أُضيف العميل')});return}
  if(!c)return;
+ if(a==='pw'&&!c.email){toast('أضف بريد العميل أولاً من «تعديل البيانات».','danger');return}
  if(a==='pw'){dlg(`كلمة مرور جديدة — ${esc(c.name)}`,`<form id="fp" class="f" novalidate data-p="p-"><p class="text-body-md text-normal mb-0">تُلغى كلمة المرور الحالية ويخرج العميل من جلسته، ويُطلب منه تغيير الجديدة عند دخوله.</p>${pwField('p-password')}<div class="ferr"></div>
    <div class="dlg-acts"><button class="btn btn-primary" type="submit">حفظ</button><button class="btn btn-white" type="button" data-a="close">إلغاء</button></div></form>`);
   const f=$('#fp');f.addEventListener('submit',async ev=>{ev.preventDefault();const s=f.querySelector('[type=submit]');busy(s,true);const pw=$('#p-password').value;
    const r=await post(`/api/admin/clients/${c.id}/password`,{password:pw});busy(s,false);if(!r.ok)return errs(f,r);
    Object.assign(c,r.client);render();showSend(c,pw,'كلمة المرور الجديدة')});return}
  if(a==='edit'){dlg(`تعديل — ${esc(c.name)}`,`<form id="fe" class="f" novalidate data-p="e-">${fld('e-name','اسم العميل','text',{val:c.name})}
+   ${fld('e-email','بريد العميل','email',{en:true,dir:'ltr',ac:'off',val:c.email,help:'يدخل به العميل. إن غيّرته يخرج العميل من جلسته.'})}
    ${fld('e-platform','رابط منصة العميل','text',{en:true,dir:'ltr',val:c.platform,help:'إن غيّرت المنصة فعلى العميل ربطها بمفتاح جديد من صفحة «ربط منصتك».'})}
    ${fld('e-id','معرّف الرابط','text',{en:true,dir:'ltr',val:c.id,ro:true,req:false,help:'لا يتغير بعد الإضافة، لأن العميل يستخدم الرابط.'})}<div class="ferr"></div>
    <div class="dlg-acts"><button class="btn btn-primary" type="submit">حفظ</button><button class="btn btn-white" type="button" data-a="close">إلغاء</button></div></form>`);
   const f=$('#fe');f.addEventListener('submit',async ev=>{ev.preventDefault();const s=f.querySelector('[type=submit]');busy(s,true);
-   const r=await post(`/api/admin/clients/${c.id}`,{name:$('#e-name').value,platform:$('#e-platform').value});busy(s,false);if(!r.ok)return errs(f,r);
+   const r=await post(`/api/admin/clients/${c.id}`,{name:$('#e-name').value,email:$('#e-email').value,platform:$('#e-platform').value});busy(s,false);if(!r.ok)return errs(f,r);
    Object.assign(c,r.client);render();close();toast('حُفظت التعديلات')});return}
  if(a==='toggle'){busy(b,true);const r=await post(`/api/admin/clients/${c.id}`,{disabled:!c.disabled});busy(b,false);
   if(!r.ok)return toast(r.error||'تعذّر التنفيذ','danger');Object.assign(c,r.client);render();toast(c.disabled?'أُوقف وصول العميل':'أُعيد تفعيل العميل');return}
