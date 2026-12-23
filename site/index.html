@@ -2869,7 +2869,6 @@ function tFinance(A){
  const byr=F.yr.filter(y=>y!=='none'),budY=byr.length===1?byr[0]:TODAY.slice(0,4);
  return `<div class="vstack gap-4">
  ${!Pay.length?(!anyFilter()?noneYetHTML('لا توجد دفعات بعد','تُنشأ الدفعات بعد اعتماد الطلب وتوقيع العقد، وتظهر هنا مع مبالغها ومواعيدها.'):emptyHTML('لا توجد دفعات ضمن الفلاتر الحالية','الدفعات تُنشأ بعد اعتماد الطلب وتوقيع العقد. جرّب توسيع الفلاتر.')):`
- <div class="alert alert-info" role="note">${ic('info-circle')}<div><strong class="d-block">نطاق التغطية: محفظة المنح في منصة عطاء</strong><p class="text-body-sm mb-0">الأرقام من بيانات المنح والدفعات في المنصة فقط. لا تُعرض أرصدة السيولة ولا المركز المالي للمؤسسة، لأن المنصة غير مربوطة بالنظام المحاسبي ولا بالبنك؛ وما يحتاج ربطاً يظهر مقفلاً برقم طلب التغيير.</p></div></div>
  ${(()=>{const FO=finOverview(A,P,Pay);return FO.kpiCard+`<div class="row g-4"><div class="col-xl-7">${FO.journey}</div><div class="col-xl-5">${FO.attn}</div></div>`})()}
  ${noDate?`<div class="alert alert-warning" role="status">${ic('warning-triangle')}<div><strong class="d-block">دفعات «تم الدفع» بلا تاريخ صرف: <span class="num">${fmt(noDate)}</span> من ${fmt(paid.length)}</strong><p class="text-body-sm">${noAny?`يُعتمد تاريخ التحويل بديلاً حين يتوفر؛ ${cnt(noAny,W_PAY)} بلا أي تاريخ ولا تظهر في الاتجاه الشهري.`:'يُعتمد تاريخ التحويل بديلاً في الاتجاه الشهري.'}</p></div></div>`:''}
  <div class="row g-4"><div class="col-xl-7">
