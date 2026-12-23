@@ -101,7 +101,6 @@
 .tabs-scroll{overflow-x:auto;scrollbar-width:thin;margin:8px 0 20px}
 .tabs-scroll .nav{flex-wrap:nowrap}
 .tabs-scroll .nav-link{display:inline-flex;align-items:center;gap:8px;min-height:48px}
-.bn-tabs{margin:0 0 12px;border-bottom:1px solid var(--tt-border-normal)}.bn-tabs .nav-link{min-height:40px;background:none;border:0;border-bottom:2px solid transparent;white-space:nowrap}
 
 /* statistics tweaks */
 .single-stats-widget__icon{display:grid;place-items:center}
@@ -2104,7 +2103,7 @@ function bnTiming(){const B=BENS.filter(b=>b.reged&&!b.imp),fa={};APPS.forEach(a
 /* توزيع الجهات المسجّلة: جدول واحد بتبويبات للخاصية (النوع، المنطقة، التصنيف…) بدل ثلاث بطاقات */
 const BN_TABS=[['t','النوع'],['reg','المنطقة'],['cat','التصنيف'],['sub','التصنيف الفرعي'],['sv','الجهة المشرفة'],['city','المدينة'],['yr','سنة التسجيل'],['st','حالة الحساب']];
 function bnRegDist(M){const d=metOf('bnreg','t',BN_TABS.map(x=>x[0])),lim=d==='city'||d==='sub'?12:0;
- const tabs=`<div class="tabs-scroll bn-tabs" data-pdf-hide><ul class="nav" role="group" aria-label="التوزيع حسب">${BN_TABS.map(([v,l])=>`<li class="nav-item"><button type="button" class="nav-link ${d===v?'active':''}" data-act="cmet" data-k="bnreg" data-v="${v}" aria-pressed="${d===v}">${l}</button></li>`).join('')}</ul></div>`;
+ const tabs=`<div class="xseg-scroll mb-3" data-pdf-hide><div class="btn-group xseg" role="group" aria-label="التوزيع حسب">${BN_TABS.map(([v,l])=>`<button type="button" class="btn btn-sm ${d===v?'btn-light-primary':'btn-white'}" data-act="cmet" data-k="bnreg" data-v="${v}" aria-pressed="${d===v}">${l}</button>`).join('')}</div></div>`;
  return card('توزيع الجهات المسجّلة',`كم جهة مسجّلة حسب ${BN_DIM[d][0]}، وكم منها نشط وتقدّم ومُوّل، ونصيبها من المعتمد. المظلل: ثلاث جهات نشطة أو أكثر لم تتقدّم أي منها.`,
   tabs+bnRegTable(M,d,lim)+(d==='reg'?xNote('المنطقة مقر الجهة، لا موقع التنفيذ.'):''))}
 function bnRegGap(){const ever=new Set(APPS.map(a=>a.b).filter(Boolean));PROJECTS.forEach(p=>p.b&&ever.add(p.b));
