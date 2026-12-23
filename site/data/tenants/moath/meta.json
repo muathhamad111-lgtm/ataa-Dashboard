@@ -1,10 +1,10 @@
 {
- "synced_at": "2026-12-23T12:13:33Z",
+ "synced_at": "2026-12-23T12:16:52Z",
  "source": "بيئة التطوير — moath.app.dev.grants.pd.tts.live",
  "tenant_id": "moath",
  "entity_name": "نسخة moath — بيئة التطوير",
  "counts": {
-  "beneficiaries": 7,
+  "beneficiaries": 8,
   "funding_periods": 0,
   "funding_applications": 0,
   "projects": 0
@@ -22,5 +22,5 @@
   "projects.read"
  ],
  "api_calls": 4,
- "duration_seconds": 2.0
+ "duration_seconds": 1.9
 }
