@@ -1699,7 +1699,7 @@ function migrateReqLayout(ly){try{let s=JSON.stringify(ly);const s0=s;
 const RQ_SEC_OF={wf_age:'age',wf_oldest:'age',wf_on_dec:'age',wf_rej_stage:'decision',wf_proc_trend:'journey',wf_skip:'journey',wf_status:'journey',wf_sup:'journey',wf_amtb:'amounts',wf_items_rate:'amounts'};
 const rqSecOf=r=>RQ_SEC_OF[r.id]||(String(r.id).startsWith('per_')?'periods':'journey');
 const rqTag=(k,h)=>h.replace(/<section class="card/g,`<section data-sec="${k}" class="card`).replace(/<div class="locked"/g,`<div data-sec="${k}" class="locked"`);
-const rqHead=(k,icn,t,d)=>`<div class="secdiv" data-fixed data-sec-head="${k}" id="sec-req-${k}"><h2 class="secdiv__t text-heading-sm text-loud">${ic(icn)}${t}</h2><p class="text-body-sm text-subdued mb-0">${d}</p></div>`;
+const rqHead=(k,icn,t,d)=>`<div class="secdiv" data-fixed data-sec-head="${k}" id="sec-req-${k}"><h2 class="secdiv__t text-heading-sm text-loud">${ic(icn)}${t}</h2></div>`;
 const RQ_STG=['receiving','reviewing','approving','other'],RQ_STC=['var(--tt-aqua-200)','var(--tt-aqua-100)','var(--tt-secondary-100)','var(--tt-neutral-200)'];
 const RQT=[['all','الكل'],['study','قيد الدراسة'],['over','تجاوزت زمن الخدمة'],['edit','بانتظار المستفيد'],['ok','معتمدة'],['rej','مرفوضة'],['closed','مغلقة']];
 const rqTabOf=k=>k==='r_all'?'all':k.startsWith('r_s_')?'study':k.startsWith('r_rej')?'rej':k.slice(2);
@@ -1786,7 +1786,7 @@ function tRequests(A){
  </div>`}
 /* ---------- «المستفيدين»: recipients of grants (entities and individuals) and, as far as the API allows, the end beneficiaries ----------
    counting units are never added together: a recipient entity, a recipient individual and the targeted end beneficiaries are different units */
-const secHead=(pre,k,icn,t,d)=>`<div class="secdiv" data-fixed data-sec-head="${k}" id="sec-${pre}-${k}"><h2 class="secdiv__t text-heading-sm text-loud">${ic(icn)}${t}</h2><p class="text-body-sm text-subdued mb-0">${d}</p></div>`;
+const secHead=(pre,k,icn,t,d)=>`<div class="secdiv" data-fixed data-sec-head="${k}" id="sec-${pre}-${k}"><h2 class="secdiv__t text-heading-sm text-loud">${ic(icn)}${t}</h2></div>`;
 const BN_SEC_OF={ben_per_org:'b_hist',ben_orgs_bt:'b_org',ben_rej_bt:'b_eq',ben_wait_list:'b_risk',ben_paid_b:'b_org',cp_appr_lic:'b_risk',cp_inactive:'b_risk',cp_board:'b_risk'};
 const bnSecOf=r=>BN_SEC_OF[r.id]||'b_risk';
 const medOf=xs=>{const v=xs.filter(x=>x!=null&&isFinite(x)).sort((a,b)=>a-b),n=v.length;return n?(n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2):null};
@@ -2130,7 +2130,6 @@ function bnRegOnly(A){const none=noDataYet();
 function bnLayout(A,X){
  const M=bnAgg(A),ppl=bnPeople(A,M),h=bnHist(A,M),eq=bnEquity(A,M),T=(k,s)=>rqTag(k,s),H=(k,i,t,d)=>secHead('ben',k,i,t,d);
  return `<div class="vstack gap-4">
- <div class="alert alert-info" role="status">${ic('info-circle')}<div><strong class="d-block">من المستفيد في هذا التقرير؟</strong><p class="text-body-sm mb-0">«المتلقي» جهة أو فرد حصل على منحة من المؤسسة، وبياناته موثقة في المنصة. «المستفيد النهائي» من يخدمه المشروع، والمتوفر عنه عدده المستهدف كما تُدخله الجهة (مجمّع وغير فريد). لا تُجمع الفئتان في رقم واحد.</p></div></div>
  ${bnRegSection(A,M)}
  ${H('b_rcp','hand-heart','المتلقون للمنح','من حصل على منحة ضمن الفلاتر: المؤشرات الرئيسية، والموجز، وما يحتاج انتباهاً.')}
  ${T('b_rcp',bnKpis(A,M)+bnBrief(A,M)+`<div class="row g-4"><div class="col-xl-7">${bnAttn(A,M)}</div><div class="col-xl-5">${bnUnits(A,M)}</div></div>`)}
@@ -3669,7 +3668,7 @@ function mxScorecard(A){
    return{cls:stb?'is-att':'',c:[esc(BEN[o.b]?BEN[o.b].name:o.b),`<span class="num">${fmt(o.n)} / ${fmt(o.nA)}</span>`,esc(sar(o.appr)),fmt(P.length),P.length?pctS(avg(P.map(p=>p.cr))/100):'—',stb?`<b class="tone-danger num">${fmt(stb)}</b>`:'0',late?`<span class="num tone-warning">${fmt(late)}</span>`:'0',fin?fmt(fin):'0',lic(o.b)]}}))
   :miniEmpty('لا توجد جهات بمنح معتمدة ضمن الفلاتر.'))}
 function geoSection(A){const g=tGeo(A).trim().replace(/^<div class="vstack[^"]*">/,'').replace(/<\/div>$/,'');
- return `<div class="secdiv" data-fixed data-sec-head="geo" id="sec-geo"><h2 class="secdiv__t text-heading-sm text-loud">${ic('earth')}الجغرافيا والقطاعات</h2><p class="text-body-sm text-subdued mb-0">أين تذهب الطلبات والمنح: المناطق والمدن، وتصنيف الجهات ومجالاتها، والجهات المشرفة، وأنواع الجهات.</p></div>`+g+execCards('geo',A)+moreCards('geo',A)}
+ return `<div class="secdiv" data-fixed data-sec-head="geo" id="sec-geo"><h2 class="secdiv__t text-heading-sm text-loud">${ic('earth')}الجغرافيا والقطاعات</h2></div>`+g+execCards('geo',A)+moreCards('geo',A)}
 const withGeo=(st,tab,A)=>{if(tab!=='overview'||!st||!st.classList||!st.classList.contains('vstack')||!A.length)return;
  const n0=st.children.length;st.insertAdjacentHTML('beforeend',geoSection(A));appendCat(st,'geo');
  [...st.children].slice(n0+1).forEach(ch=>{ch.dataset.sec='geo';ch.querySelectorAll('.card,section,.locked').forEach(x=>x.dataset.sec='geo')})};
