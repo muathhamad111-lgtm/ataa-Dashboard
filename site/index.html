@@ -2847,7 +2847,6 @@ function tFinance(A){
  const apprA=A.reduce((x,a)=>x+(a.ok?a.appr:0),0)+P.filter(p=>!p.app).reduce((x,p)=>x+p.appr,0);
  const paid=Pay.filter(p=>p.st==='paid'), paidAmt=paid.reduce((x,p)=>x+p.amount,0);
  const due=Pay.filter(p=>DUE.includes(p.st)), dueAmt=due.reduce((x,p)=>x+p.amount,0);
- const noDate=paid.filter(p=>!p.paidAt).length, noAny=paid.filter(p=>!p.pd).length;
  const byS=Object.keys(L.pay).map(k=>{const xs=Pay.filter(p=>p.st===k);return{id:k,n:xs.length,amt:xs.reduce((x,p)=>x+p.amount,0)}});
  const totAmt=byS.reduce((x,s)=>x+s.amt,0)||1,pmet=metOf('paysts','amt',['amt','n']),dmet=metOf('paydue','n',['n','amt']);
  const segCol={paid:'var(--tt-green-100)',well_deserved:'var(--ch-2)',waiting_approval:'var(--tt-yellow-50)',waiting_support_letter:'var(--tt-yellow-50)',waiting_arrest:'var(--tt-yellow-50)',new:'var(--ch-5)',canceled:'var(--tt-neutral-200)',rejected:'var(--tt-red-100)'};
@@ -2870,7 +2869,6 @@ function tFinance(A){
  return `<div class="vstack gap-4">
  ${!Pay.length?(!anyFilter()?noneYetHTML('لا توجد دفعات بعد','تُنشأ الدفعات بعد اعتماد الطلب وتوقيع العقد، وتظهر هنا مع مبالغها ومواعيدها.'):emptyHTML('لا توجد دفعات ضمن الفلاتر الحالية','الدفعات تُنشأ بعد اعتماد الطلب وتوقيع العقد. جرّب توسيع الفلاتر.')):`
  ${(()=>{const FO=finOverview(A,P,Pay);return FO.kpiCard+`<div class="row g-4"><div class="col-xl-7">${FO.journey}</div><div class="col-xl-5">${FO.attn}</div></div>`})()}
- ${noDate?`<div class="alert alert-warning" role="status">${ic('warning-triangle')}<div><strong class="d-block">دفعات «تم الدفع» بلا تاريخ صرف: <span class="num">${fmt(noDate)}</span> من ${fmt(paid.length)}</strong><p class="text-body-sm">${noAny?`يُعتمد تاريخ التحويل بديلاً حين يتوفر؛ ${cnt(noAny,W_PAY)} بلا أي تاريخ ولا تظهر في الاتجاه الشهري.`:'يُعتمد تاريخ التحويل بديلاً في الاتجاه الشهري.'}</p></div></div>`:''}
  <div class="row g-4"><div class="col-xl-7">
  ${card('الدفعات حسب الحالة',`الطول حسب ${pmet==='n'?'عدد الدفعات':'المبلغ'}. اضغط حالة لتصفية التقارير بها.`,`<div class="sbar" aria-hidden="true">${byS.filter(s=>s.amt).map(s=>`<span style="width:${s.amt/totAmt*100}%;background:${segCol[s.id]}"></span>`).join('')}</div>
   ${vizWrap({t:'cat',k:'pay',part:true,dn:'الحالة',mn:pmet==='n'?'عدد الدفعات':'المبلغ',ft:pmet==='n'?fmt(byS.reduce((x,s)=>x+s.n,0)):sar(byS.reduce((x,s)=>x+s.amt,0)),items:byS.filter(s=>s.n).map(s=>({id:s.id,l:L.pay[s.id],v:pmet==='n'?s.n:s.amt,f:pmet==='n'?fmt(s.n):sar(s.amt),sub:pmet==='n'?sar(s.amt):cnt(s.n,W_PAY)}))},'hbar')}`,mSeg('paysts',pmet,[['amt','المبلغ'],['n','العدد']]))}
