@@ -1283,7 +1283,8 @@ function normalize(raw){
   const a=inherit({kind:'a',key:String(r.id),id:r.application_number||('#'+r.id),title:r.project_title||'طلب بلا عنوان',p:ensurePeriod(r.period),d:rDate(r.created_at),
    req:num(r.requested_amount),apprRaw:num(r.approved_amount),at:ENUM.at[r.funding_application_type]?r.funding_application_type:'project',impl:ENUM.impl[r.implementation_type]?r.implementation_type:'external',
    st:ENUM.st[r.status]?r.status:'pending',sup:ENUM.sup[r.support_status]?r.support_status:'pending',benc:num(r.beneficiaries_count),proj:null,pays:[],score:num(r.average_criteria_score),pamt:r.project_amount!=null?num(r.project_amount):null,dur:num(r.project_duration)>0?num(r.project_duration):null,imp:!!+r.is_imported,rc:(r.reason_closing||'').trim()||null,rcN:!!r.has_note_closing,clAt:rDate(r.closed_at),dt:r.created_at||null,acct:r.is_account_holder_matched==null?null:!!r.is_account_holder_matched,pub:!!r.is_project_public_benefit,fb:!!r.beneficiary_feedback_enabled,
-   items:(r.product_items||[]).map(i=>({name:i.name||'صنف غير مسمى',q:num(i.quantity),amt:num(i.amount),aq:num(i.approved_quantity),aa:num(i.approved_amount)})),
+   prd:r.funding_application_type==='product'&&r.product_id!=null?'pr'+r.product_id:'none',
+   items:(r.product_items||[]).map(i=>({name:i.name||'صنف غير مسمى',q:num(i.quantity),amt:num(i.amount),aq:num(i.approved_quantity),aa:num(i.approved_amount),cu:!!+i.is_custom_item})),
    inds:(r.indicators||[]).map(i=>({id:String(i.id),name:i.name||'مؤشر غير مسمى',type:i.indicator_type,av:num(i.approved_value),rv:num(i.requested_value)}))},bid);
   if(bid&&!ben[bid]&&r.beneficiary.name){a.bname=r.beneficiary.name}
   /* stages: several steps can share a stage_type; aggregate per type */
@@ -1327,6 +1328,13 @@ function normalize(raw){
  /* labels: entity-specific dimensions come from the data; «غير محدد» always exists */
  const L2={...ENUM,pstate:PSTATE,p:{...Object.fromEntries(per.map(p=>[p.id,p.n])),none:'غير محدد'}};
  ['reg','cat','sv','sub'].forEach(k=>{L2[k]={...lab[k],none:'غير محدد'}});
+ /* المنتج: الواجهة تعطي رقمه فقط (طلب التغيير 4)، وعنوان طلب المنتج هو اسم المنتج، فيُؤخذ الاسم الأكثر تكراراً؛ وعند تشابه اسمين يُميَّزان بالفترة ثم بالرقم */
+ {const g={};apps.forEach(a=>{if(a.prd==='none')return;const o=g[a.prd]||(g[a.prd]={t:{},p:{}});o.t[a.title]=(o.t[a.title]||0)+1;o.p[a.p]=(o.p[a.p]||0)+1});
+  const top=m=>Object.entries(m).sort((x,y)=>y[1]-x[1])[0][0],nm={};Object.entries(g).forEach(([id,o])=>nm[id]=top(o.t));
+  const dup=v=>Object.values(nm).filter(x=>x===v).length>1;
+  Object.keys(nm).forEach(id=>{if(dup(nm[id])){const pp=top(g[id].p);nm[id]+=` — ${(perMap[pp]||{}).n||'بلا فترة'}`}});
+  Object.keys(nm).forEach(id=>{if(dup(nm[id]))nm[id]+=` (#${id.slice(2)})`});
+  L2.prd={...nm,none:'ليست طلبات منتجات'}}
  /* outlier guard: requests above the 99th percentile */
  const sorted=apps.map(a=>a.req).sort((x,y)=>x-y);
  /* linear interpolation (the standard definition): the threshold falls between two requests, so no real request can tie with it */
@@ -1363,9 +1371,9 @@ async function loadReal(onProg){
  return{meta,...Object.fromEntries(parts)}}
 
 /* ---------- filter state ---------- */
-const KEYS=['p','st','reg','yr','stg','pst','sup','pay','cat','sv','bt','b','at','impl'];
-const ADV=['yr','stg','pst','sup','pay','cat','sv','bt','b','at','impl'];
-const DEF={yr:'السنة',p:'فترة المنح',st:'حالة الطلب',reg:'المنطقة',stg:'المرحلة الحالية',pst:'حالة المشروع',sup:'حالة الدعم',pay:'حالة الدفعة',cat:'التصنيف / المجال',sv:'الجهة المشرفة',bt:'نوع الجهة المتقدمة',b:'المتقدم',at:'نوع الطلب',impl:'نوع التنفيذ'};
+const KEYS=['p','st','reg','yr','stg','pst','sup','pay','cat','sv','bt','b','at','prd','impl'];
+const ADV=['yr','stg','pst','sup','pay','cat','sv','bt','b','at','prd','impl'];
+const DEF={prd:'المنتج',yr:'السنة',p:'فترة المنح',st:'حالة الطلب',reg:'المنطقة',stg:'المرحلة الحالية',pst:'حالة المشروع',sup:'حالة الدعم',pay:'حالة الدفعة',cat:'التصنيف / المجال',sv:'الجهة المشرفة',bt:'نوع الجهة المتقدمة',b:'المتقدم',at:'نوع الطلب',impl:'نوع التنفيذ'};
 const blank=()=>{const o={from:'',to:'',amin:'',amax:'',out:false};KEYS.forEach(k=>o[k]=[]);return o};
 let F=blank();
 const LSKEY='ataa-reports-filters-v2';
@@ -1376,7 +1384,7 @@ function val(x,k){
  if(x.kind==='pay'){if(k==='pay')return x.st;const par=x.app||x.proj;return par?val(par,k):null}
  if(k==='pay')return x.pays.map(p=>p.st);
  if(k==='yr')return x.d?String(x.d).slice(0,4):'none';
- if(x.kind==='p'){if(k==='pst')return x.pst;if(k==='st'||k==='stg'||k==='sup')return x.app?val(x.app,k):null;return x[k]}
+ if(x.kind==='p'){if(k==='pst')return x.pst;if(k==='prd')return x.app?x.app.prd:'none';if(k==='st'||k==='stg'||k==='sup')return x.app?val(x.app,k):null;return x[k]}
  if(k==='pst')return x.proj?x.proj.pst:null;if(k==='stg'){const c=STAGE_ORDER.filter(t=>x.S&&x.S[t]&&x.S[t].cur);return c.length?c:['done']}return x[k]}
 function match(x,f,skip){
  for(const k of KEYS){if(k===skip)continue;const v=f[k];if(!v.length)continue;const xv=val(x,k);
@@ -1434,7 +1442,7 @@ function buildOpts(){
   if(k==='yr')o=Object.keys(L.yr).filter(v=>v!=='none').sort().reverse().map(v=>[v,L.yr[v],c[v]||0]).concat(c.none?[['none',L.yr.none,c.none]]:[]);
   else if(k==='p')o=PERIODS.slice().reverse().filter(p=>c[p.id]||p.state!=='ended').map(p=>[p.id,p.n,c[p.id]||0]).concat(c.none?[['none',L.p.none,c.none]]:[]);
   else if(k==='b')o=Object.keys(L.b).filter(v=>c[v]).sort((x,y)=>c[y]-c[x]||L.b[x].localeCompare(L.b[y],'ar')).map(v=>[v,L.b[v],c[v]]);
-  else if(['reg','cat','sv','bt'].includes(k))o=Object.keys(L[k]).filter(v=>v!=='none'&&c[v]).sort((x,y)=>c[y]-c[x]).map(v=>[v,L[k][v],c[v]]).concat([['none',L[k].none,c.none||0]]);
+  else if(['reg','cat','sv','bt','prd'].includes(k))o=Object.keys(L[k]).filter(v=>v!=='none'&&c[v]).sort((x,y)=>c[y]-c[x]).map(v=>[v,L[k][v],c[v]]).concat([['none',L[k].none,c.none||0]]);
   else o=Object.keys(L[k]).map(v=>[v,L[k][v],c[v]||0]);
   OPTS[k]=o})}
 const optsOf=k=>OPTS[k]||[];
@@ -1700,6 +1708,30 @@ function drawTrend(el){
   if(read)read.textContent=`${MONTHS[o.m-1]} ${o.y}: ${el.dataset.money?sar(o[keyA]||0):fmt(o[keyA]||0)} ${la} · ${el.dataset.money?sar(o[keyB]||0):fmt(o[keyB]||0)} ${lb}`});
  svg.addEventListener('pointerleave',()=>{if(read)read.textContent='مرّر على الرسم لعرض قيم كل شهر.'});
 }
+/* ---- الطلبات والمنح حسب المنتج: حجم الطلب والمنح لكل منتج ---- */
+const PRD_SORT=[['n','الطلبات'],['appr','المعتمد'],['req','المطلوب'],['rate','معدل القبول']];
+function prodHTML(A){
+ const P=A.filter(a=>a.prd!=='none'),T='الطلبات والمنح حسب المنتج',need=xNeed([4,37],'قائمة المنتجات المتاحة في كل فترة وسعتها (الكمية أو الميزانية المخصصة لكل منتج) غير متوفرة، فتظهر هنا المنتجات التي وصلتها طلبات فقط، وأسماؤها من عناوين الطلبات.');
+ if(!P.length)return card(T,'حجم الطلب والمنح لكل منتج.',miniEmpty('لا توجد طلبات منتجات ضمن الفلاتر.')+need);
+ const m={};P.forEach(a=>{const o=m[a.prd]||(m[a.prd]={id:a.prd,n:0,ok:0,rej:0,req:0,appr:0,reqA:0,orgs:new Set(),it:new Set(),ni:0});
+  o.n++;o.req+=a.req;if(a.b)o.orgs.add(a.b);if(a.ok){o.ok++;o.appr+=a.appr;o.reqA+=a.req}if(a.rej)o.rej++;a.items.forEach(i=>{o.it.add(i.name);o.ni++})});
+ const rows=Object.values(m);rows.forEach(o=>o.rate=o.ok+o.rej?o.ok/(o.ok+o.rej):null);
+ const met=metOf('prdsort','n',PRD_SORT.map(x=>x[0]));
+ rows.sort((a,b)=>(met==='rate'?(b.rate??-1)-(a.rate??-1):b[met]-a[met])||b.n-a.n);
+ const tAppr=sumBy(rows,o=>o.appr),tOk=sumBy(rows,o=>o.ok),allApprA=sumBy(A,a=>a.ok?a.appr:0),its=P.flatMap(a=>a.items),cu=its.filter(i=>i.cu).length,names=new Set(its.map(i=>i.name));
+ const kpis=statsWidget([
+  {n:fmt(rows.length),l:lbl('منتجات وصلتها طلبات'),sub:`بمتوسط ${fmt(P.length/rows.length)} طلب للمنتج`},
+  {n:fmt(P.length),l:lbl('طلبات المنتجات'),sub:`${pctS(P.length/A.length)} من كل الطلبات`},
+  {n:esc(sar(tAppr)),l:lbl('المعتمد للمنتجات'),sub:`${cnt(tOk,W_APPS)} معتمدة${allApprA?` · ${pctS(tAppr/allApprA)} من المعتمد`:''}`},
+  {n:fmt(names.size),l:lbl('أصناف مختلفة مطلوبة'),sub:its.length?`${pctS(cu/its.length)} منها أصناف أضافتها الجهة`:''}]);
+ const LIM=10,vis=UI.prdAll||UI.pdf?rows:rows.slice(0,LIM),mx=Math.max(...rows.map(o=>o.appr),1);
+ const tr=o=>{const on=F.prd.includes(o.id),sh=tAppr?o.appr/tAppr:0;return `<tr class="${on?'is-sel':''}">
+  <td><button type="button" class="linkbtn" data-act="filter" data-k="prd" data-v="${o.id}" aria-pressed="${on}">${esc(L.prd[o.id]||o.id)}</button><span class="sub">${cnt(o.it.size,['صنف واحد','صنفان','أصناف','صنفاً'])} مختلفة</span></td>
+  <td class="num">${fmt(o.n)}</td><td class="num">${fmt(o.orgs.size)}</td><td class="num">${fmt(o.ok)}</td><td class="num">${o.rate==null?'—':pctS(o.rate)}</td>
+  <td class="num text-nowrap">${esc(sar(o.req))}</td><td class="num text-nowrap">${esc(sar(o.appr))}${o.reqA?`<span class="sub">${pctS(o.appr/o.reqA)} من مطلوب المعتمدة</span>`:''}</td>
+  <td><div class="cap"><div class="meter"><span style="width:${(100*o.appr/mx).toFixed(1)}%"></span></div><small class="num">${pctS(sh,1)}</small></div></td></tr>`};
+ const table=xMore({total:rows.length,lim:Math.min(LIM,rows.length),open:UI.prdAll,act:'prdall',unit:['منتج واحد','منتجين','منتجات','منتجاً'],inner:`<div class="table-wrapper"><div class="overflow-auto xmore__scroll"><table class="table align-middle"><thead><tr><th scope="col">المنتج</th><th scope="col">الطلبات</th><th scope="col">الجهات المتقدمة</th><th scope="col">المعتمدة</th><th scope="col">معدل القبول</th><th scope="col">المطلوب</th><th scope="col">المعتمد</th><th scope="col">الحصة من المعتمد</th></tr></thead><tbody>${vis.map(tr).join('')}</tbody></table></div></div>`});
+ return card(T,'حجم الطلب والمنح لكل منتج. اضغط منتجاً لتصفية التقرير كله به، ومنه «أكثر الأصناف طلباً».',kpis+`<div class="mt-3">${table}</div>`+need,UI.pdf?'':mSeg('prdsort',met,PRD_SORT,'الترتيب حسب'))}
 function itemsHTML(A){
  const m={};A.forEach(a=>a.items.forEach(i=>{const o=m[i.name]||(m[i.name]={name:i.name,q:0,amt:0,aq:0,aa:0,n:0});o.q+=i.q;o.amt+=i.amt;o.aq+=i.aq;o.aa+=i.aa;o.n++}));
  const met=metOf('items','q',['q','amt']),list=Object.values(m).sort((a,b)=>met==='amt'?b.amt-a.amt||b.q-a.q:b.q-a.q||b.amt-a.amt).slice(0,8);
@@ -1734,7 +1766,7 @@ function migrateReqLayout(ly){try{let s=JSON.stringify(ly);const s0=s;
  Object.entries(o.copies||{}).forEach(([id,c])=>{if(id.startsWith('periods:')&&c&&c.f==='overview'){c.f='periods';c.t=(c.t||[]).filter(t=>t!=='periods');if(!c.t.length)delete o.copies[id]}});
  return o}catch(e){return ly}}
 /* catalog reports of this tab: each joins its own section */
-const RQ_SEC_OF={wf_age:'age',wf_oldest:'age',wf_on_dec:'age',wf_rej_stage:'decision',wf_proc_trend:'journey',wf_skip:'journey',wf_status:'journey',wf_sup:'journey',wf_amtb:'amounts',wf_items_rate:'amounts'};
+const RQ_SEC_OF={wf_age:'age',wf_oldest:'age',wf_on_dec:'age',wf_rej_stage:'decision',wf_proc_trend:'journey',wf_skip:'journey',wf_status:'journey',wf_sup:'journey',wf_amtb:'amounts',wf_items_rate:'products'};
 const rqSecOf=r=>RQ_SEC_OF[r.id]||(String(r.id).startsWith('per_')?'periods':'journey');
 const rqTag=(k,h)=>h.replace(/<section class="card/g,`<section data-sec="${k}" class="card`).replace(/<div class="locked"/g,`<div data-sec="${k}" class="locked"`);
 const rqHead=(k,icn,t,d)=>`<div class="secdiv" data-fixed data-sec-head="${k}" id="sec-req-${k}"><h2 class="secdiv__t text-heading-sm text-loud">${ic(icn)}${t}</h2></div>`;
@@ -1815,8 +1847,10 @@ function tRequests(A){
  ${rqTag('age',mxEta(A))}
  ${rqHead('decision','check-circle','القرار وجودته','معدلات القبول والرفض، وأين تُرفض الطلبات، وأسباب الإغلاق، واتساق القرار مع درجة التقييم.')}
  ${rqTag('decision',p.rejCard+mxCloseReasons(A)+mxApprovals(A)+mxScore(A))}
- ${rqHead('amounts','money-receive','المبالغ','المطلوب مقابل المعتمد ونسبة التخفيض، والأصناف، ومآل المعتمد بعد الاعتماد.')}
- ${rqTag('amounts',p.okCard+itemsHTML(A))}
+ ${rqHead('amounts','money-receive','المبالغ','المطلوب مقابل المعتمد ونسبة التخفيض، ومآل المعتمد بعد الاعتماد.')}
+ ${rqTag('amounts',p.okCard)}
+ ${rqHead('products','shopping-bag','المنتجات','حجم الطلب والمنح لكل منتج، والأصناف المطلوبة فيه.')}
+ ${rqTag('products',prodHTML(A)+itemsHTML(A))}
  ${rqHead('periods','calendar','فترات المنح','أداء كل فترة وخطها الزمني وسعتها، وسلوك التقديم فيها.')}
  ${rqTag('periods',per+mxCap()+mxAnnounce(A)+mxLastDays(A)+`<div class="row g-4"><div class="col-xl-6">${mxPeakDay(A)}</div><div class="col-xl-6">${mxPeakHour(A)}</div></div>`)}
  ${rqHead('list','doc','جدول الطلبات وما ينتظر الربط','كل طلب ومرحلته الجارية ومدة انتظاره، ثم ما يحتاج بيانات غير متوفرة بعد.')}
@@ -4364,6 +4398,7 @@ const DEFS={
  'أين تتوقف الطلبات؟':['عدد الطلبات الجارية الآن في كل مرحلة.','عدّ الطلبات التي مرحلتها الحالية «جارية» أو «بانتظار القرار»، مع متوسط الأيام من بدء المرحلة حتى اليوم.'],
  'زمن المعالجة حسب المرحلة':['متوسط مدة كل مرحلة مكتملة.','لكل مرحلة اكتملت: الأيام من بدئها إلى اكتمالها، ثم المتوسط لكل نوع مرحلة. المراحل الجارية أو المرفوضة لا تدخل.'],
  'الاتجاه الشهري':['عدد الطلبات المقدّمة والمعتمدة في كل شهر.','المقدّمة تُعدّ في شهر تاريخ إنشاء الطلب، والمعتمدة في شهر اكتمال مرحلة الاعتماد، بتوقيت الرياض. مع «المبالغ»: المبلغ المطلوب للمقدّمة والمبلغ المعتمد للمعتمدة.'],
+ 'الطلبات والمنح حسب المنتج':['حجم الطلب والمنح لكل منتج: الطلبات والجهات والمعتمد ومعدل القبول والأصناف.','تُجمع طلبات «منتج» حسب رقم المنتج (product_id)، واسمه هو عنوان الطلب الأكثر تكراراً فيه. لكل منتج: عدد الطلبات، والجهات المتقدمة المميزة، والمعتمدة (بحالة دعم معتمدة)، ومعدل القبول = المعتمدة ÷ (المعتمدة + المرفوضة)، والمطلوب = مجموع المبالغ المطلوبة، والمعتمد = مجموع المبالغ المعتمدة للطلبات المعتمدة، ونسبته من مطلوب الطلبات المعتمدة، والحصة من المعتمد = معتمد المنتج ÷ معتمد كل المنتجات، والأصناف المختلفة = أسماء الأصناف المميزة في طلباته. «أصناف أضافتها الجهة» = الأصناف المخصّصة (is_custom_item) ÷ كل الأصناف المطلوبة. يُحسب ضمن الفلاتر. لا تتوفر قائمة المنتجات المتاحة ولا سعتها، فتظهر المنتجات التي وصلتها طلبات فقط (طلبا التغيير 4 و37).'],
  'أكثر الأصناف طلباً':['الأصناف الأكثر طلباً في طلبات المنتجات.','لكل صنف: جمع الكمية والمبلغ المطلوبين والمعتمدين في كل الطلبات، ثم الترتيب حسب الكمية المطلوبة أو المبلغ المطلوب حسب الاختيار. تُعرض أعلى 8 أصناف.'],
  'المؤشرات الاستراتيجية':['المؤشرات الأكثر ارتباطاً بالطلبات.','لكل مؤشر: عدد الطلبات المرتبطة به ضمن الفلاتر. تُعرض أعلى 6 مؤشرات.'],
  'أداء فترات المنح':['مقارنة فترات المنح في الطلبات والمبالغ والرفض والزمن.','لكل فترة: عدد طلباتها مقابل سعتها، والمطلوب والمعتمد، ومعدل الرفض (المرفوضة ÷ المحسومة)، ومتوسط زمن المعالجة. السعة عدد طلبات لا مبلغ.'],
@@ -4889,6 +4924,7 @@ Object.assign(WMAP.finance,{"التمويل المشترك ومضاعف الدع
  G('finance',['إجمالي المصروف','الدفعات حسب الحالة','دفعات مستحقة لم تُصرف','الصرف عبر الزمن','التدفقات النقدية: المتوقع والفعلي','منحنى الصرف بعد الاعتماد','من الاعتماد إلى أول دفعة']);
  G('geo',['حسب التصنيف أو المجال'])}
 RQ_MOVED.forEach(k=>{const kk=Object.keys(WMAP.overview).find(x=>wslug(x)===wslug(k));if(kk)WMAP.periods[kk]=WMAP.overview[kk]});
+WMAP.periods['الطلبات والمنح حسب المنتج']=['@grants','@ceo','@reviewer','@board','@impact'];
 Object.assign(WMAP.periods,{'المؤشرات الرئيسية':['@grants','@ceo','@reviewer','@board'],'مركز انتباه الطلبات':['@grants','@reviewer','@ceo'],'جدول الطلبات':['@grants','@reviewer','@relations'],'أسباب الرفض والاعتذار — بانتظار البيانات':['@grants','@ceo','@relations','@board'],'قمع المبادرات والمنافسات — بانتظار البيانات':['@grants','@ceo']});
 Object.assign(WMAP.beneficiaries,{'الجهات المسجّلة في المنصة':['@grants','@ceo','@relations','@board','@data'],'من التسجيل إلى الدعم':['@grants','@ceo','@relations','@board','@impact'],'الجهات المسجّلة حسب علاقتها بالمنح':['@grants','@ceo','@relations','@board'],'من التسجيل إلى أول طلب وأول منحة':['@grants','@relations','@ceo'],'توزيع الجهات المسجّلة':['@grants','@ceo','@relations','@board','@impact','@data'],'جهات مؤهلة لم تتقدّم بعد':['@relations','@grants'],'حسابات بانتظار التفعيل':['@grants','@data','@relations'],'التسجيل في المنصة سنة بسنة':['@ceo','@board','@relations']});
 Object.assign(WMAP.beneficiaries,{'موجز المستفيدين الشهري':['@ceo','@board','@grants','@relations','@impact'],'عدالة الوصول حسب مجال الدعم':['@grants','@ceo','@board'],'مراجعة السجلات المشتبه بتكرارها':['@grants','@compliance','@data'],'الفئة المستهدفة كما تكتبها الجهة':['@impact','@grants'],'مؤشرات المستفيدين الرئيسية':['@grants','@ceo','@relations','@impact','@board'],'مركز انتباه المستفيدين':['@grants','@relations','@compliance','@ceo'],'وحدات العد وموثوقيتها':['@impact','@ceo','@board','@data'],'المتلقون حسب الشكل النظامي':['@grants','@relations','@ceo'],'مؤشرات الجهات المتلقية':['@grants','@relations','@pmo'],'الأفراد المتلقون للمنح مباشرة':['@grants','@relations'],'المستفيدون النهائيون المستهدفون':['@impact','@ceo','@board'],'التغطية الجغرافية حسب مقر المتلقي':['@ceo','@grants','@impact','@board'],'المتلقون حسب عدد المنح':['@grants','@relations','@ceo'],'المتلقون الجدد والعائدون حسب السنة':['@grants','@relations','@ceo','@board'],'منحنى لورنز ومؤشر جيني':['@ceo','@cfo','@board','@grants'],'فرص الوصول حسب فئة المتقدم':['@grants','@ceo','@board'],'سجل المتلقين':['كل متقدم أو متلقٍّ ضمن الفلاتر وعلاقته بالمؤسسة.','«أول علاقة» سنة أول طلب. «المصروف» بتعريف المالية: تم الدفع، أو بانتظار سند القبض، أو بانتظار اعتماده. «تحتاج انتباهاً» = ترخيص منتهٍ، أو مشروع متعثر، أو حالة الجهة موقوفة أو مرفوضة.']});
@@ -5337,6 +5373,7 @@ document.addEventListener('click',e=>{
   case 'rfx':{if(v==='all'){UI.riskLv=null;UI.riskSig=[];UI.riskQ=''}else if(v==='lv')UI.riskLv=null;else if(v==='q')UI.riskQ='';else if(v==='sig')UI.riskSig=[];else if(v.startsWith('sig:'))UI.riskSig=(UI.riskSig||[]).filter(x=>x!==v.slice(4));UI.riskAll=false;closePops();rerender(v==='q'?'#rq':'.rsk');break}
   case 'riskall':xMoreToggle('riskAll','riskall');break;
   case 'perall':xMoreToggle('perAll','perall');break;
+  case 'prdall':xMoreToggle('prdAll','prdall');break;
   case 'smore':xMoreToggle('soonAll','smore');break;
   case 'tlg':UI.tlG=v;rerender(`[data-act="tlg"][data-v="${v}"]`);break;
   case 'tlr':UI.tlR=v;rerender(`[data-act="tlr"][data-v="${v}"]`);break;
