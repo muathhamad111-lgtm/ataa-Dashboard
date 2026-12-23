@@ -1330,7 +1330,7 @@ const filtered=()=>APPS.filter(a=>match(a,F));
 const filteredP=()=>PROJECTS.filter(p=>match(p,F));
 const filteredPay=()=>PAYS.filter(p=>match(p,F));
 const activeN=keys=>keys.reduce((n,k)=>n+F[k].length,0);
-const advCount=()=>activeN(ADV)+((F.amin!==''||F.amax!=='')?1:0);
+const advCount=()=>activeN(ADV)+((F.amin!==''||F.amax!=='')?1:0)+(F.out&&OUTLIERS?1:0);
 const anyFilter=()=>activeN(KEYS)+(F.from||F.to?1:0)+(F.amin!==''||F.amax!==''?1:0)>0;
 
 function sums(A){let req=0,appr=0,reqA=0,nA=0,nR=0,ben=0,pt=0,pn=0;const orgs=new Set();
@@ -1526,7 +1526,6 @@ function tOverview(A){
   ['clock-dashed-fill','info','متوسط زمن المعالجة',s.proc==null?'—':fmt(s.proc)+' يوماً',(k=>k?`من بدء الاستقبال إلى اكتمال الاعتماد (${cnt(k,W_APPS)})`:'من بدء الاستقبال إلى اكتمال الاعتماد · لم يكتمل اعتماد أي طلب بعد')(A.filter(a=>a.proc!=null).length)],
   ['trend-up','success','المشاريع قيد التنفيذ',fmt(act),stb?`أُغلق متعثراً: ${fmt(stb)}`:'لا مشاريع متعثرة']];
  return `<div class="vstack gap-4">
- ${outlierBar()}
  <section class="card" aria-labelledby="hero-l"><div class="card__body"><div class="row g-4 align-items-center">
   <div class="col-xl-4"><p class="text-body-md text-normal mb-1" id="hero-l">إجمالي المبالغ المعتمدة</p><p class="hero__num mb-1"><span class="text-en-display-md num">${hn}</span> <span class="text-heading-sm text-normal">${hu}</span></p><p class="text-body-sm text-subdued mb-0">${s.nA?`لـ ${cnt(s.nA,W_APPS)} من ${cnt(new Set(A.filter(a=>a.ok&&a.b).map(a=>a.b)).size,W_ORG)}`:'لا طلبات معتمدة بعد'}</p></div>
   <div class="col-xl-8">${statsWidget([{n:esc(sar(s.req)),l:lbl('المبالغ المطلوبة'),sub:'في كل الطلبات ضمن الفلاتر',cls:'col-12 col-md-4'},{n:pctS(s.req?s.appr/s.req:0),l:lbl('نسبة الاعتماد المالي'),sub:`المعتمدة نالت ${pctS(s.reqA?s.appr/s.reqA:null)} مما طلبته`,cls:'col-12 col-md-4'},{n:chgN,l:lbl('المعتمد مقارنة بالفترة السابقة'),sub:chg.replace(/<[^>]+>/g,''),cls:'col-12 col-md-4'}])}</div>
@@ -1747,7 +1746,6 @@ function tRequests(A){
  const lockWhy=xLocked('rqwhy','أسباب الرفض والاعتذار — بانتظار البيانات','أكثر أسباب الرفض والاعتذار تكراراً حسب المرحلة ونوع الطلب ونوع الجهة. الواجهة لا تعطي سبب الرفض أو الاعتذار.',13,['أكثر سبب للرفض','الرفض لأسباب إجرائية','الرفض لأسباب فنية','الاعتذار لعدم توفر الموازنة']);
  const lockInit=xLocked('rqinit','قمع المبادرات والمنافسات — بانتظار البيانات','مراحل المبادرات والمنافسات قبل اعتمادها، ونسب التحويل بينها. لا تظهر في نقطة طلبات المنح.',6,['المبادرات المقدّمة','المنافسات المعلنة','المتأهلون','المعتمد منها']);
  return `<div class="vstack gap-4">
- ${outlierBar()}
  ${rqKpis(A)}
  <div class="row g-4"><div class="col-xl-7">${funnelHTML(A,st)}</div><div class="col-xl-5">${rqAttn(A)}</div></div>
  ${rqHead('journey','clock-dashed-fill','رحلة الطلب','أين تتوقف الطلبات، وكم تستغرق كل مرحلة، ومدى الالتزام بزمن الخدمة، وقدرة الفرق على مواكبة الوارد.')}
@@ -3756,6 +3754,9 @@ function openAdv(){
  $('#adv-body').innerHTML=`<div class="d-grid gap-3">${ADV.map(advSel).join('')}
  <fieldset class="adv-f"><legend class="form-label float-none mb-2">نطاق المبلغ المعتمد (ر.س)</legend><div class="d-flex flex-wrap gap-2 mb-2">${[['0','250000','حتى 250 ألف'],['250000','1000000','250 ألف – مليون'],['1000000','','أكثر من مليون']].map(([a,b,l])=>`<button type="button" class="btn btn-sm btn-white" data-act="amt" data-a="${a}" data-b="${b}">${l}</button>`).join('')}</div>
  <div class="row g-2"><div class="col-6"><label class="form-label" for="d-amin">من</label><input class="form-control num" type="number" id="d-amin" inputmode="numeric" min="0" step="5000" placeholder="0"></div><div class="col-6"><label class="form-label" for="d-amax">إلى</label><input class="form-control num" type="number" id="d-amax" inputmode="numeric" min="0" step="5000" placeholder="بلا حد"></div></div><div class="form-text">يقتصر هذا الفلتر على الطلبات والمشاريع ذات المبلغ المعتمد.</div></fieldset></div>`;
+ if(OUTLIERS)$('#adv-body .d-grid').insertAdjacentHTML('beforeend',`<fieldset class="adv-f"><legend class="form-label float-none mb-2">القيم الشاذة</legend>
+ <div class="form-check form-switch m-0 d-flex align-items-center gap-2" style="min-height:44px"><input class="form-check-input m-0" type="checkbox" role="switch" id="x-out" ${F.out?'checked':''}><label class="form-check-label" for="x-out">تضمين القيم الشاذة (<span class="num">${fmt(OUTLIERS)}</span>)</label></div>
+ <p class="text-body-sm text-subdued mb-0 mt-1">طلبات يتجاوز مبلغها المطلوب المئين 99 (<span class="num">${esc(sar(P99))}</span>). تُستبعد افتراضياً حتى لا تشوّه المجاميع والمتوسطات.</p></fieldset>`);
  $('#adv-foot').innerHTML=`<span id="dcount" class="grow text-body-sm" aria-live="polite"></span><button type="button" class="btn btn-link-primary" data-act="clearadv">مسح المتقدمة</button><button type="button" class="btn btn-primary" data-act="advclose">عرض النتائج</button>`;
  const o=$('#adv');o.hidden=false;$('#adv-bd').hidden=false;document.body.classList.add('modal-open');
  o.classList.add('show');setTimeout(()=>$('#adv .offcanvas-close-btn').focus(),0);
@@ -4734,12 +4735,13 @@ Object.assign(WMAP.beneficiaries,{'الجهات المسجّلة في المنص
 Object.assign(WMAP.beneficiaries,{'موجز المستفيدين الشهري':['@ceo','@board','@grants','@relations','@impact'],'عدالة الوصول حسب مجال الدعم':['@grants','@ceo','@board'],'مراجعة السجلات المشتبه بتكرارها':['@grants','@compliance','@data'],'الفئة المستهدفة كما تكتبها الجهة':['@impact','@grants'],'مؤشرات المستفيدين الرئيسية':['@grants','@ceo','@relations','@impact','@board'],'مركز انتباه المستفيدين':['@grants','@relations','@compliance','@ceo'],'وحدات العد وموثوقيتها':['@impact','@ceo','@board','@data'],'المتلقون حسب الشكل النظامي':['@grants','@relations','@ceo'],'مؤشرات الجهات المتلقية':['@grants','@relations','@pmo'],'الأفراد المتلقون للمنح مباشرة':['@grants','@relations'],'المستفيدون النهائيون المستهدفون':['@impact','@ceo','@board'],'التغطية الجغرافية حسب مقر المتلقي':['@ceo','@grants','@impact','@board'],'المتلقون حسب عدد المنح':['@grants','@relations','@ceo'],'المتلقون الجدد والعائدون حسب السنة':['@grants','@relations','@ceo','@board'],'منحنى لورنز ومؤشر جيني':['@ceo','@cfo','@board','@grants'],'فرص الوصول حسب فئة المتقدم':['@grants','@ceo','@board'],'سجل المتلقين':['كل متقدم أو متلقٍّ ضمن الفلاتر وعلاقته بالمؤسسة.','«أول علاقة» سنة أول طلب. «المصروف» بتعريف المالية: تم الدفع، أو بانتظار سند القبض، أو بانتظار اعتماده. «تحتاج انتباهاً» = ترخيص منتهٍ، أو مشروع متعثر، أو حالة الجهة موقوفة أو مرفوضة.']});
 Object.assign(WMAP.overview,WMAP.geo);
 const WSET={};Object.entries(WMAP).forEach(([tab,m])=>Object.entries(m).forEach(([k,v])=>{WSET[tab+':'+wslug(k)]=v}));
-const PERSONA=()=>CAT&&LY().persona&&CAT.personas.some(p=>p.id===LY().persona)?LY().persona:'';
+/* «عرض التقارير» أُزيل من الواجهة: تظهر كل التقارير دائماً */
+const PERSONA=()=>'';
 const persOf=id=>CAT&&CAT.personas.find(p=>p.id===id);
 const CATR=()=>CAT?Object.fromEntries(CAT.reports.map(r=>[r.id,r])):{};
 function wForPersona(wid,per){if(!per||wid.startsWith('mine:'))return true;if(wid.startsWith('cat:')){const r=CATR()[wid.slice(4).split('#')[0]];return!r||r.personas.includes(per)}const ids=WSET[wid];if(!ids)return true;const R=CATR();return ids.some(i=>i==='@'+per||(R[i]&&R[i].personas.includes(per)))}
 function tabHasPersona(tab,per){if(!per||tab==='mine')return true;return Object.keys(WMAP[tab]||{}).some(k=>wForPersona(tab+':'+wslug(k),per))||catFor(tab).some(r=>r.personas.includes(per))||(tab==='overview'&&catFor('geo').some(r=>r.personas.includes(per)))}
-function renderPersona(){const box=$('#persona');if(!box)return;if(!CAT){box.hidden=true;return}box.hidden=false;const per=PERSONA(),P=persOf(per);
+function renderPersona(){const box=$('#persona');if(!box)return;if(!CAT||true){box.hidden=true;return}box.hidden=false;const per=PERSONA(),P=persOf(per);
  const sel=$('#persona-sel');if(sel&&!sel.options.length)sel.innerHTML=`<option value="">كل التقارير (الافتراضي)</option>`+CAT.personas.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
  if(sel)sel.value=per;
  $('#persona-desc').innerHTML=P?`${esc(P.desc)} <button type="button" class="btn btn-link-primary btn-sm" data-act="persona" data-v="">عرض كل التقارير</button>`:'تظهر كل التقارير للجميع. اختر دورك لترى ما يخصّه فقط، ويُحفظ اختيارك لحسابك.'}
