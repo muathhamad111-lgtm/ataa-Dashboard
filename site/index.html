@@ -1328,13 +1328,14 @@ function normalize(raw){
  /* labels: entity-specific dimensions come from the data; «غير محدد» always exists */
  const L2={...ENUM,pstate:PSTATE,p:{...Object.fromEntries(per.map(p=>[p.id,p.n])),none:'غير محدد'}};
  ['reg','cat','sv','sub'].forEach(k=>{L2[k]={...lab[k],none:'غير محدد'}});
- /* المنتج: الواجهة تعطي رقمه فقط (طلب التغيير 4)، وعنوان طلب المنتج هو اسم المنتج، فيُؤخذ الاسم الأكثر تكراراً؛ وعند تشابه اسمين يُميَّزان بالفترة ثم بالرقم */
- {const g={};apps.forEach(a=>{if(a.prd==='none')return;const o=g[a.prd]||(g[a.prd]={t:{},p:{}});o.t[a.title]=(o.t[a.title]||0)+1;o.p[a.p]=(o.p[a.p]||0)+1});
-  const top=m=>Object.entries(m).sort((x,y)=>y[1]-x[1])[0][0],nm={};Object.entries(g).forEach(([id,o])=>nm[id]=top(o.t));
-  const dup=v=>Object.values(nm).filter(x=>x===v).length>1;
-  Object.keys(nm).forEach(id=>{if(dup(nm[id])){const pp=top(g[id].p);nm[id]+=` — ${(perMap[pp]||{}).n||'بلا فترة'}`}});
-  Object.keys(nm).forEach(id=>{if(dup(nm[id]))nm[id]+=` (#${id.slice(2)})`});
-  L2.prd={...nm,none:'ليست طلبات منتجات'}}
+ /* المنتج: المنتجات موحّدة وتُختار لكل فترة، وقد يتكرر المنتج نفسه في فترة أخرى برقم مختلف (product_id)، والواجهة لا تعطي اسمه (طلب التغيير 4).
+    عنوان طلب المنتج هو اسم المنتج، فيُسمّى كل رقم بعنوانه الأكثر تكراراً، وتُجمع الأرقام ذات الاسم الواحد في منتج واحد عبر الفترات؛ ومفتاحه أصغر رقم فيه */
+ {const g={};apps.forEach(a=>{if(a.prd==='none')return;const t=g[a.prd]||(g[a.prd]={});t[a.title]=(t[a.title]||0)+1});
+  const nk=x=>String(x||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim();
+  const grp={};Object.entries(g).forEach(([id,t])=>{const top=Object.entries(t).sort((x,y)=>y[1]-x[1])[0],k=nk(top[0]),o=grp[k]||(grp[k]={ids:[],names:{}});o.ids.push(id);o.names[top[0]]=(o.names[top[0]]||0)+top[1]});
+  const canon={},lab={};Object.values(grp).forEach(o=>{const key='pr'+Math.min(...o.ids.map(i=>+i.slice(2)));o.ids.forEach(i=>canon[i]=key);lab[key]=Object.entries(o.names).sort((x,y)=>y[1]-x[1])[0][0]});
+  apps.forEach(a=>{if(a.prd!=='none')a.prd=canon[a.prd]||a.prd});
+  L2.prd={...lab,none:'بلا منتج'}}
  /* outlier guard: requests above the 99th percentile */
  const sorted=apps.map(a=>a.req).sort((x,y)=>x-y);
  /* linear interpolation (the standard definition): the threshold falls between two requests, so no real request can tie with it */
@@ -1713,7 +1714,7 @@ const PRD_SORT=[['n','الطلبات'],['appr','المعتمد'],['req','الم�
 function prodHTML(A){
  const P=A.filter(a=>a.prd!=='none'),T='الطلبات والمنح حسب المنتج',need=xNeed([4,37],'قائمة المنتجات المتاحة في كل فترة وسعتها (الكمية أو الميزانية المخصصة لكل منتج) غير متوفرة، فتظهر هنا المنتجات التي وصلتها طلبات فقط، وأسماؤها من عناوين الطلبات.');
  if(!P.length)return card(T,'حجم الطلب والمنح لكل منتج.',miniEmpty('لا توجد طلبات منتجات ضمن الفلاتر.')+need);
- const m={};P.forEach(a=>{const o=m[a.prd]||(m[a.prd]={id:a.prd,n:0,ok:0,rej:0,req:0,appr:0,reqA:0,orgs:new Set(),it:new Set(),ni:0});
+ const m={};P.forEach(a=>{const o=m[a.prd]||(m[a.prd]={id:a.prd,n:0,ok:0,rej:0,req:0,appr:0,reqA:0,orgs:new Set(),it:new Set(),per:new Set(),ni:0});o.per.add(a.p);
   o.n++;o.req+=a.req;if(a.b)o.orgs.add(a.b);if(a.ok){o.ok++;o.appr+=a.appr;o.reqA+=a.req}if(a.rej)o.rej++;a.items.forEach(i=>{o.it.add(i.name);o.ni++})});
  const rows=Object.values(m);rows.forEach(o=>o.rate=o.ok+o.rej?o.ok/(o.ok+o.rej):null);
  const met=metOf('prdsort','n',PRD_SORT.map(x=>x[0]));
@@ -1722,11 +1723,11 @@ function prodHTML(A){
  const kpis=statsWidget([
   {n:fmt(rows.length),l:lbl('منتجات وصلتها طلبات'),sub:`بمتوسط ${fmt(P.length/rows.length)} طلب للمنتج`},
   {n:fmt(P.length),l:lbl('طلبات المنتجات'),sub:`${pctS(P.length/A.length)} من كل الطلبات`},
-  {n:esc(sar(tAppr)),l:lbl('المعتمد للمنتجات'),sub:`${cnt(tOk,W_APPS)} معتمدة${allApprA?` · ${pctS(tAppr/allApprA)} من المعتمد`:''}`},
+  {n:esc(sar(tAppr)),l:lbl('المعتمد للمنتجات'),sub:`الطلبات المعتمدة: ${fmt(tOk)}${allApprA?` · ${pctS(tAppr/allApprA)} من المعتمد`:''}`},
   {n:fmt(names.size),l:lbl('أصناف مختلفة مطلوبة'),sub:its.length?`${pctS(cu/its.length)} منها أصناف أضافتها الجهة`:''}]);
  const LIM=10,vis=UI.prdAll||UI.pdf?rows:rows.slice(0,LIM),mx=Math.max(...rows.map(o=>o.appr),1);
  const tr=o=>{const on=F.prd.includes(o.id),sh=tAppr?o.appr/tAppr:0;return `<tr class="${on?'is-sel':''}">
-  <td><button type="button" class="linkbtn" data-act="filter" data-k="prd" data-v="${o.id}" aria-pressed="${on}">${esc(L.prd[o.id]||o.id)}</button><span class="sub">${cnt(o.it.size,['صنف واحد','صنفان','أصناف','صنفاً'])} مختلفة</span></td>
+  <td><button type="button" class="linkbtn" data-act="filter" data-k="prd" data-v="${o.id}" aria-pressed="${on}">${esc(L.prd[o.id]||o.id)}</button><span class="sub">طلبات في ${cnt(o.per.size,['فترة واحدة','فترتين','فترات','فترة'])} · الأصناف المختلفة: ${fmt(o.it.size)}</span></td>
   <td class="num">${fmt(o.n)}</td><td class="num">${fmt(o.orgs.size)}</td><td class="num">${fmt(o.ok)}</td><td class="num">${o.rate==null?'—':pctS(o.rate)}</td>
   <td class="num text-nowrap">${esc(sar(o.req))}</td><td class="num text-nowrap">${esc(sar(o.appr))}${o.reqA?`<span class="sub">${pctS(o.appr/o.reqA)} من مطلوب المعتمدة</span>`:''}</td>
   <td><div class="cap"><div class="meter"><span style="width:${(100*o.appr/mx).toFixed(1)}%"></span></div><small class="num">${pctS(sh,1)}</small></div></td></tr>`};
@@ -4256,6 +4257,7 @@ const DIM={
  prj:{n:'المشروع',ds:['projects','pays'],list:1,key:x=>x.kind==='p'?x.key:(x.proj||(x.app&&x.app.proj)||{}).key||null,lab:(id,r)=>{const p=r[0]&&(r[0].kind==='p'?r[0]:r[0].proj||(r[0].app&&r[0].app.proj));return p?`${p.id} · ${p.title}`:id}},
  task:{n:'مرحلة المشروع',ds:['projects'],list:1,only:1,keys:p=>p.tasks.map((t,i)=>p.key+'|'+i),lab:(id,r)=>{const[pk,i]=id.split('|');const p=r.find(x=>x.key===pk);const t=p&&p.tasks[+i];return t?`${p.title} · ${t.title} (${dAr(t.e)})`:id}},
  stt:{n:'نوع المرحلة',ds:['apps'],only:1,ord:STAGE_ORDER,keys:a=>STAGE_ORDER.filter(t=>a.S&&a.S[t]),lab:id=>ENUM.stg[id]},
+ prd:{n:'المنتج',ds:['apps','projects','pays']},
  item:{n:'الصنف',ds:['apps'],only:1,keys:a=>[...new Set(a.items.map(i=>i.name))],lab:id=>id},
  ind:{n:'المؤشر',ds:['apps'],only:1,keys:a=>[...new Set(a.inds.map(i=>i.name))],lab:id=>id},
  amtb:{n:'شريحة المبلغ المطلوب',ds:['apps'],ord:['b1','b2','b3','b4','b5'],key:a=>a.req>0?bucket(a.req,[5e4,2.5e5,1e6,5e6],['b1','b2','b3','b4','b5']):null,lab:id=>({b1:'أقل من 50 ألف',b2:'50–250 ألفاً',b3:'250 ألفاً – مليون',b4:'1–5 ملايين',b5:'أكثر من 5 ملايين'})[id]},
@@ -4267,7 +4269,7 @@ function dsRows(ds,skip){
  if(ds==='tasks'){const lim=TODAY;return PROJECTS.filter(x=>match(x,F,skip)).flatMap(p=>{if(isGone(p))return[];let c=0;return p.tasks.map(t=>{c+=t.w;return c>p.cr&&t.e>=lim?{kind:'task',e:t.e,amt:t.w/100*p.appr,proj:p,p:p.p,reg:p.reg,cat:p.cat,sv:p.sv,bt:p.bt,at:p.at,impl:p.impl,b:p.b,pst:p.pst}:null}).filter(Boolean)})}
  return(ds==='apps'?APPS:ds==='projects'?PROJECTS:PAYS).filter(x=>match(x,F,skip))}
 const dimKeys=(x,dim)=>{const D=DIM[dim];if(D.keys)return D.keys(x);if(D.key){const k=D.key(x);return[k==null?'none':String(k)]}let v=x.kind==='task'?x[dim]:val(x,dim);if(!Array.isArray(v))v=[v];return v.length?v.map(z=>z==null?'none':String(z)):['none']};
-const dimLab=(dim,id,rows)=>{if(id==='none')return 'غير محدد';const D=DIM[dim];if(D.lab)return D.lab(id,rows)||id;return(L[dim]&&L[dim][id])||id};
+const dimLab=(dim,id,rows)=>{if(id==='none')return dim==='prd'?L.prd.none:'غير محدد';const D=DIM[dim];if(D.lab)return D.lab(id,rows)||id;return(L[dim]&&L[dim][id])||id};
 const SEGD=['cat','reg','sv','bt','at','impl','p','pst','st','sup','city'];
 const segParse=s=>{if(!s||!s.seg)return null;const i=s.seg.indexOf('=');return i>0&&DIM[s.seg.slice(0,i)]?{k:s.seg.slice(0,i),v:s.seg.slice(i+1)}:null};
 const segRows=(r,s)=>{const g=segParse(s);return g?r.filter(x=>dimKeys(x,g.k).includes(g.v)):r};
@@ -4398,7 +4400,7 @@ const DEFS={
  'أين تتوقف الطلبات؟':['عدد الطلبات الجارية الآن في كل مرحلة.','عدّ الطلبات التي مرحلتها الحالية «جارية» أو «بانتظار القرار»، مع متوسط الأيام من بدء المرحلة حتى اليوم.'],
  'زمن المعالجة حسب المرحلة':['متوسط مدة كل مرحلة مكتملة.','لكل مرحلة اكتملت: الأيام من بدئها إلى اكتمالها، ثم المتوسط لكل نوع مرحلة. المراحل الجارية أو المرفوضة لا تدخل.'],
  'الاتجاه الشهري':['عدد الطلبات المقدّمة والمعتمدة في كل شهر.','المقدّمة تُعدّ في شهر تاريخ إنشاء الطلب، والمعتمدة في شهر اكتمال مرحلة الاعتماد، بتوقيت الرياض. مع «المبالغ»: المبلغ المطلوب للمقدّمة والمبلغ المعتمد للمعتمدة.'],
- 'الطلبات والمنح حسب المنتج':['حجم الطلب والمنح لكل منتج: الطلبات والجهات والمعتمد ومعدل القبول والأصناف.','تُجمع طلبات «منتج» حسب رقم المنتج (product_id)، واسمه هو عنوان الطلب الأكثر تكراراً فيه. لكل منتج: عدد الطلبات، والجهات المتقدمة المميزة، والمعتمدة (بحالة دعم معتمدة)، ومعدل القبول = المعتمدة ÷ (المعتمدة + المرفوضة)، والمطلوب = مجموع المبالغ المطلوبة، والمعتمد = مجموع المبالغ المعتمدة للطلبات المعتمدة، ونسبته من مطلوب الطلبات المعتمدة، والحصة من المعتمد = معتمد المنتج ÷ معتمد كل المنتجات، والأصناف المختلفة = أسماء الأصناف المميزة في طلباته. «أصناف أضافتها الجهة» = الأصناف المخصّصة (is_custom_item) ÷ كل الأصناف المطلوبة. يُحسب ضمن الفلاتر. لا تتوفر قائمة المنتجات المتاحة ولا سعتها، فتظهر المنتجات التي وصلتها طلبات فقط (طلبا التغيير 4 و37).'],
+ 'الطلبات والمنح حسب المنتج':['حجم الطلب والمنح لكل منتج: الطلبات والجهات والمعتمد ومعدل القبول والأصناف.','المنتجات موحّدة، وقد يتكرر المنتج نفسه في أكثر من فترة برقم مختلف (product_id)؛ فتُسمّى كل طلبات رقم بعنوانها الأكثر تكراراً (عنوان طلب المنتج هو اسمه)، وتُجمع الأرقام ذات الاسم الواحد في منتج واحد عبر الفترات. لكل منتج: عدد الفترات التي وصلته فيها طلبات (لا كل الفترات التي طُرح فيها)، عدد الطلبات، والجهات المتقدمة المميزة، والمعتمدة (بحالة دعم معتمدة)، ومعدل القبول = المعتمدة ÷ (المعتمدة + المرفوضة)، والمطلوب = مجموع المبالغ المطلوبة، والمعتمد = مجموع المبالغ المعتمدة للطلبات المعتمدة، ونسبته من مطلوب الطلبات المعتمدة، والحصة من المعتمد = معتمد المنتج ÷ معتمد كل المنتجات، والأصناف المختلفة = أسماء الأصناف المميزة في طلباته. «أصناف أضافتها الجهة» = الأصناف المخصّصة (is_custom_item) ÷ كل الأصناف المطلوبة. يُحسب ضمن الفلاتر. لا تتوفر قائمة المنتجات المتاحة ولا سعتها، فتظهر المنتجات التي وصلتها طلبات فقط (طلبا التغيير 4 و37).'],
  'أكثر الأصناف طلباً':['الأصناف الأكثر طلباً في طلبات المنتجات.','لكل صنف: جمع الكمية والمبلغ المطلوبين والمعتمدين في كل الطلبات، ثم الترتيب حسب الكمية المطلوبة أو المبلغ المطلوب حسب الاختيار. تُعرض أعلى 8 أصناف.'],
  'المؤشرات الاستراتيجية':['المؤشرات الأكثر ارتباطاً بالطلبات.','لكل مؤشر: عدد الطلبات المرتبطة به ضمن الفلاتر. تُعرض أعلى 6 مؤشرات.'],
  'أداء فترات المنح':['مقارنة فترات المنح في الطلبات والمبالغ والرفض والزمن.','لكل فترة: عدد طلباتها مقابل سعتها، والمطلوب والمعتمد، ومعدل الرفض (المرفوضة ÷ المحسومة)، ومتوسط زمن المعالجة. السعة عدد طلبات لا مبلغ.'],
