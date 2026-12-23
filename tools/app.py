@@ -350,7 +350,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def cookie(self, name, value, path, ttl):
-        attrs = f"{name}={value}; Path={path}; HttpOnly; SameSite=Lax; Max-Age={ttl}"
+        # بلا Max-Age عند الدخول: تنتهي الجلسة بإغلاق المتصفح، ومدة الرمز نفسه حدٌّ أعلى
+        attrs = f"{name}={value}; Path={path}; HttpOnly; SameSite=Lax" + ("" if ttl else "; Max-Age=0")
         return ("Set-Cookie", attrs + ("; Secure" if self.secure() else ""))
 
     def not_found(self):

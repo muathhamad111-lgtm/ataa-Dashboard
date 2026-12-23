@@ -413,6 +413,9 @@ html:not([data-client]) #acct-client{display:none}
 body[data-role="admin"] [data-entity]{display:none!important}
 body:not([data-role="admin"]) [data-admin-only]{display:none!important}
 .acct{position:relative;display:flex;align-items:center}
+.acct__out{margin-inline-start:8px}
+html:not([data-client]) #btn-logout{display:none}
+@media (max-width:600px){.acct__out .acct__label{display:none}}
 .acct__btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font:inherit;cursor:pointer}
 .acct__btn:hover,.acct__btn[aria-expanded="true"]{background:rgba(255,255,255,.22)}
 .acct__btn .ic{font-size:22px}
@@ -928,6 +931,7 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
      <button type="button" class="acct__item" role="menuitemradio" data-act="role" data-v="admin" aria-checked="false"><span class="tticon-shield-user-fill ic" aria-hidden="true"></span>فريق TTS</button>
     </div>
    </div>
+   <button type="button" class="acct__btn acct__out" id="btn-logout" data-act="logout-now" aria-label="تسجيل الخروج" data-bs-toggle="tooltip" data-bs-title="تسجيل الخروج"><span class="tticon-arrow-left ic" aria-hidden="true"></span><span class="acct__label">تسجيل الخروج</span></button>
    </div>
   </div>
  </div>
@@ -5094,7 +5098,8 @@ document.addEventListener('click',e=>{
   case 'sb-close':e.preventDefault();sbClose(true);break;
   case 'toast-x':t.closest('.tt-toast-list__item').remove();break;
   case 'refresh':refreshNow(t);break;
-  case 'client-logout':fetch('/'+CLIENT.id+'/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).finally(()=>{location.href='/'+CLIENT.id+'/login'});break;
+  case 'logout-now':
+  case 'client-logout':if(CLIENT&&CLIENT.viewer==='admin'){fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).finally(()=>{location.href='/admin'});break}fetch('/'+CLIENT.id+'/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).finally(()=>{location.href='/'+CLIENT.id+'/login'});break;
   case 'link-off':linkOff();break;
   case 'tenant':switchTenant(v);break;
   case 'export-open':openExport();break;
