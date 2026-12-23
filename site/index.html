@@ -291,6 +291,52 @@ button.hbar:hover{background:var(--tt-bg-hover)}
 .kmap__h{display:block;font-size:14px;color:var(--tt-text-loud);margin-bottom:2px}
 .kmap__r{display:flex;justify-content:space-between;gap:16px;color:var(--tt-text-normal)}
 .kmap__r b{color:var(--tt-text-loud);white-space:nowrap}
+.kreg{transition:fill .7s cubic-bezier(.2,.8,.2,1),fill-opacity .7s cubic-bezier(.2,.8,.2,1),opacity .3s ease,stroke-width .2s}
+.kmap.is-focus .kreg:not(.is-hov){opacity:.35}
+.kreg.is-sel{stroke:var(--tt-primary-300);stroke-width:2.6}
+.kfx__r{fill:none;stroke:var(--tt-primary-300);stroke-width:2;pointer-events:none}
+.kmap__tip.is-in{animation:kmTip .26s cubic-bezier(.2,1.4,.4,1)}
+@keyframes kmTip{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
+.kmap__hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kmap__rk{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--tt-bg-hover);color:var(--tt-primary-300);white-space:nowrap}
+.kmap__big{font-size:22px;font-weight:700;color:var(--tt-text-loud);line-height:1.25}
+.kmap__dl{font-size:12px;color:var(--tt-text-subdued)}
+.kmap__g{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;border-top:1px solid var(--tt-border-normal);padding-top:6px;margin-top:4px}
+.kmap__c{border-top:1px solid var(--tt-border-normal);padding-top:6px;margin-top:2px}
+.kleg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tt-text-subdued);max-width:440px;margin:10px auto 0}
+.kleg__bar{position:relative;flex:1;height:8px;border-radius:4px;background:linear-gradient(to left,color-mix(in srgb,var(--ch-1) 14%,#fff),var(--ch-1))}
+.kleg__bar--div{background:linear-gradient(to left,var(--tt-red-100),var(--tt-bg-hover) 50%,var(--ch-2))}
+.kleg__mk{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--tt-text-loud);inset-inline-start:0;opacity:0;transition:inset-inline-start .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.kmlist{display:grid;gap:2px}
+.kmrow{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;padding:7px 10px;border-radius:8px;text-align:start;font:inherit;color:var(--tt-text-normal);cursor:pointer;transition:background .2s}
+.kmrow:hover,.kmrow.is-hov,.kmrow:focus-visible{background:var(--tt-bg-hover);outline:0}
+.kmrow[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--tt-primary-300)}
+.kmrow__n{font-size:13px;color:var(--tt-text-loud);white-space:nowrap}
+.kmrow__v{font-size:13px;white-space:nowrap;text-align:end;color:var(--tt-text-loud)}
+.kmrow__v small{font-size:11px}
+.kmbar{display:block;height:8px;border-radius:4px;background:var(--tt-bg-hover);overflow:hidden}
+.kmbar i{display:block;height:100%;border-radius:4px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.kmdiv{position:relative;display:block;height:8px;border-radius:4px;background:var(--tt-bg-hover)}
+.kmdiv::after{content:'';position:absolute;inset-inline-start:50%;top:-3px;bottom:-3px;width:1px;background:var(--tt-text-subdued)}
+.kmdiv i{position:absolute;top:0;bottom:0;border-radius:4px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.kmpanel{animation:kmIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes kmIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.kmk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kmk div{background:var(--tt-bg-hover);border-radius:10px;padding:10px 12px}
+.kmk span{display:block;font-size:12px;color:var(--tt-text-subdued)}
+.kmk b{display:block;font-size:18px;color:var(--tt-text-loud)}
+.kmkey{display:inline-flex;gap:6px;align-items:center;margin-inline-start:8px;font-size:11px}
+.kmkey i{display:inline-block;width:10px;height:8px;border-radius:2px}
+.kmcmp{display:grid;grid-template-columns:76px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:12px;margin-top:8px}
+.kmcmp .kmbar+.kmbar{margin-top:3px}
+.kmcmp>span:last-child{text-align:end}
+.kmtr{display:flex;align-items:stretch;gap:6px;height:92px}
+.kmtr span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0}
+.kmtr b{font-size:11px;font-weight:500;color:var(--tt-text-normal)}
+.kmtr i{display:block;width:100%;max-height:56px;background:var(--ch-1);border-radius:4px 4px 0 0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.kmtr small{font-size:11px;color:var(--tt-text-subdued);white-space:nowrap}
+.kmtime{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.kreg,.kmbar i,.kmdiv i,.kmtr i,.kleg__mk{transition:none}.kmpanel,.kmap__tip.is-in{animation:none}}
 .tmap{direction:ltr;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(66px,auto);gap:6px}
 .tile{position:relative;overflow:hidden;background:var(--tt-bg-white);direction:rtl;font:inherit;border:1px solid var(--tt-border-normal);border-radius:var(--radius-item);padding:8px;text-align:start;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:2px;color:var(--tt-text-loud)}
 .tile span,.tile b{position:relative}
@@ -1501,7 +1547,7 @@ function renderTab(){
  chartRO.disconnect();
  const p=$('#tabpanel');
  if(MODE==='loading')return;
- const A=filtered();
+ const A=filtered();kmCapture();
  const regOnly=UI.tab==='beneficiaries'&&!A.length&&BENS.length>0;
  if(regOnly)p.innerHTML=bnRegOnly(A);
  else if(noDataYet()&&UI.tab!=='mine')p.innerHTML=newClientHTML();
@@ -2201,37 +2247,148 @@ const KSA={"w":600,"h":489,"r":[{"n":"الشرقية","d":"M297.1,139L299,140.4L
 const GEO_M={appr:['المبالغ المعتمدة','المعتمد',v=>sar(v),tileV],count:['عدد الطلبات','الطلبات',v=>cnt(v,W_APPS),fmt],orgs:['الجهات المدعومة','الجهات',v=>cnt(v,W_ORG),fmt],ben:['المستفيدون المستهدفون','المستفيدون',v=>cnt(v,W_BEN),fmt],np:['المشاريع','المشاريع',v=>cnt(v,W_PROJ),fmt],pc:['المعتمد لكل ألف نسمة','لكل ألف نسمة',v=>sar(v),tileV]};
 function geoVals(A){const P=filteredP(),R={};Object.keys(L.reg).forEach(id=>{const a=A.filter(x=>x.reg===id),ok=a.filter(x=>x.ok);
  R[id]={appr:sumBy(ok,x=>x.appr),count:a.length,orgs:new Set(ok.map(x=>x.b).filter(Boolean)).size,ben:sumBy(ok,x=>x.benc),np:P.filter(x=>x.reg===id).length,rej:a.filter(x=>x.rej&&!x.ok).length,nok:ok.length};const pop=id!=='none'&&typeof popOf==='function'?popOf(id):null;R[id].pc=pop?R[id].appr/pop*1000:0});return R}
-function kmapHTML(R,met){
- const idBy={};Object.entries(L.reg).forEach(([id,n])=>{if(id!=='none')idBy[regShort(n)]=id});
- const mx=Math.max(1,...Object.entries(R).filter(([k])=>k!=='none').map(([,v])=>v[met])),OP=[0,.2,.38,.58,.82];
- const sum=(n,id)=>{const v=id&&R[id];return esc(JSON.stringify(v?{n,appr:sar(v.appr),count:fmt(v.count),orgs:fmt(v.orgs),ben:fmt(v.ben),np:fmt(v.np),pc:v.pc?sar(v.pc):'—',rate:v.nok+v.rej?pctS(v.nok/(v.nok+v.rej)):'—'}:{n,none:1}))};
- const paths=KSA.r.map(r=>{const id=idBy[r.n],v=id?R[id][met]:0,t=v?Math.min(4,1+Math.floor(v/mx*3.999)):0;
-  return id?`<path class="kreg" d="${r.d}" data-t="${t}" fill-opacity="${t?OP[t]:1}" tabindex="0" role="button" data-act="filter" data-k="reg" data-v="${id}" aria-pressed="${F.reg.includes(id)}" aria-label="${esc(r.n)}: ${esc(GEO_M[met][2](v))}. اضغط لتصفية التقارير بها" data-sum="${sum(r.n,id)}" data-cx="${r.c[0]}" data-cy="${r.c[1]}"/>`
-  :`<path class="kreg kreg--na" d="${r.d}" data-t="0" tabindex="0" role="img" aria-label="${esc(r.n)}: لا جهات من هذه المنطقة" data-sum="${sum(r.n,null)}" data-cx="${r.c[0]}" data-cy="${r.c[1]}"/>`}).join('');
- const labs=KSA.r.map(r=>{const id=idBy[r.n],v=id?R[id][met]:0;return v&&r.n!=='الباحة'?`<text class="kmap__v num" x="${r.c[0]}" y="${r.c[1]+4}" text-anchor="middle">${esc(GEO_M[met][3](v))}</text>`:''}).join('');
- return `<div class="kmap"><svg viewBox="0 0 ${KSA.w} ${KSA.h}" role="group" aria-label="خريطة مناطق المملكة حسب ${GEO_M[met][0]}">${paths}${labs}</svg><div class="kmap__tip" hidden aria-hidden="true"></div></div>
- <div class="ramp mt-2"><span>أقل</span>${OP.map((o,t)=>`<i style="background:${t?`var(--ch-1);opacity:${o}`:'var(--tt-bg-hover)'}"></i>`).join('')}<span>أعلى</span></div>
- <p class="text-body-sm text-subdued mb-0 mt-2" style="font-size:11px">حدود المناطق: geoBoundaries من بيانات © مساهمي OpenStreetMap (ODbL).</p>`}
+/* ---- خريطة المناطق: أربعة أوضاع (الخريطة الحرارية، تفاصيل المنطقة، المقارنة الزمنية، فجوة الطلب والتمويل) ----
+   الرسم يُعاد لبطاقة الخريطة وحدها عند تغيير الوضع أو المقياس أو المنطقة أو الفترة، ويُحرَّك من القيم السابقة إلى الجديدة */
+const KM={A:[],M:null,prev:null,rows:null,seen:false,timer:null,io:null,ripple:null,tip:null,tipId:null,raf:0,cx:0,cy:0,tx:0,ty:0};
+const KM_MODES=[['heat','الخريطة الحرارية'],['drill','تفاصيل المنطقة'],['time','المقارنة الزمنية'],['gap','فجوة الطلب والتمويل']];
+const KM_MET=[['appr','المعتمد'],['count','الطلبات'],['orgs','الجهات'],['ben','المستفيدون'],['np','المشاريع']];
+const kmRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const kmMode=()=>UI.pdf?'heat':(KM_MODES.some(m=>m[0]===UI.geoMode)?UI.geoMode:'heat');
+const kmMet=()=>KM_MET.some(m=>m[0]===UI.geoMetric)?UI.geoMetric:'appr';
+const kmPP=v=>`\u2066${v>0?'+':v<0?'−':''}${Math.abs(v*100).toFixed(1)}\u2069 نقطة`;
+const KM_FK={sar:v=>sar(v),fmt:v=>fmt(v),pct:v=>pctS(v)};
+function kmIdBy(){const m={};Object.entries(L.reg).forEach(([id,n])=>{if(id!=='none')m[regShort(n)]=id});return m}
+/* الفترات: سنوية إن غطّت البيانات 3 سنوات فأكثر، وإلا ربع سنوية؛ آخر 8 فترات */
+function kmBuckets(A){const ds=A.map(a=>a.d).filter(Boolean);if(!ds.length)return[];const ys=[...new Set(ds.map(d=>d.slice(0,4)))].sort();
+ if(ys.length>=3)return ys.slice(-8).map(y=>({k:y,l:y,f:d=>!!d&&d.slice(0,4)===y}));
+ const q=d=>d.slice(0,4)+'-'+(Math.floor((+d.slice(5,7)-1)/3)+1);
+ return [...new Set(ds.map(q))].sort().slice(-8).map(k=>({k,l:`الربع ${k.slice(-1)} ${k.slice(0,4)}`,f:d=>!!d&&q(d)===k}))}
+function kmCities(A,id){const c={};A.forEach(a=>{if(a.reg!==id||!a.ok||!a.b)return;const b=BEN[a.b],n=b&&b.city;if(n)c[n]=(c[n]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
+function kmModel(A){
+ const mode=kmMode(),met=kmMet(),R=geoVals(A),idBy=kmIdBy(),ids=KSA.r.map(r=>idBy[r.n]).filter(Boolean);
+ const tot={count:sumBy(ids,id=>R[id].count),appr:sumBy(ids,id=>R[id].appr)};
+ const M={mode,met,R,idBy,ids,tot,v:{}};
+ if(mode==='time'){const tm=met==='count'?'count':'appr';M.tm=tm;M.B=kmBuckets(A);
+  UI.geoT=clamp(UI.geoT==null?M.B.length-1:UI.geoT,0,Math.max(0,M.B.length-1));
+  M.TV=M.B.map(b=>{const o={};ids.forEach(id=>{const a=A.filter(x=>x.reg===id&&b.f(x.d));o[id]=tm==='count'?a.length:sumBy(a.filter(x=>x.ok),x=>x.appr)});return o});
+  const cur=M.TV[UI.geoT]||{};M.prv=M.TV[UI.geoT-1]||null;ids.forEach(id=>M.v[id]=cur[id]||0);
+  M.max=Math.max(1,...M.TV.flatMap(o=>Object.values(o)));M.f=tm==='count'?v=>cnt(v,W_APPS):v=>sar(v);M.short=tm==='count'?fmt:tileV;M.fk=tm==='count'?'fmt':'sar';
+  M.lab=`${tm==='count'?'الطلبات المقدّمة':'المعتمد'} في ${M.B[UI.geoT]?M.B[UI.geoT].l:'—'}`}
+ else if(mode==='gap'){ids.forEach(id=>{const r=R[id];r.sA=tot.count?r.count/tot.count:0;r.sF=tot.appr?r.appr/tot.appr:0;M.v[id]=r.sF-r.sA});
+  M.max=Math.max(.0001,...ids.map(id=>Math.abs(M.v[id])));M.f=kmPP;M.short=kmPP;M.fk=null;M.lab='فرق حصة التمويل عن حصة الطلبات'}
+ else{ids.forEach(id=>M.v[id]=R[id][met]||0);M.max=Math.max(1,...ids.map(id=>M.v[id]));M.f=GEO_M[met][2];M.short=GEO_M[met][3];M.fk=met==='appr'||met==='pc'?'sar':'fmt';M.lab=GEO_M[met][0]}
+ M.rank=ids.filter(id=>mode==='gap'?R[id].count||R[id].appr:M.v[id]).sort((a,b)=>M.v[b]-M.v[a]);
+ const act=ids.filter(id=>R[id].count||M.v[id]);M.avg=act.length?sumBy(act,id=>M.v[id])/act.length:0;
+ return M}
+function kmPaint(M,id){const v=M.v[id]||0;
+ if(M.mode==='gap'){if(!M.R[id].count&&!M.R[id].appr)return{f:'var(--tt-bg-hover)',o:'1'};const t=Math.abs(v)/M.max;return{f:v<0?'var(--tt-red-100)':'var(--ch-2)',o:(.15+.85*t).toFixed(3)}}
+ return v>0?{f:'var(--ch-1)',o:(.12+.88*v/M.max).toFixed(3)}:{f:'var(--tt-bg-hover)',o:'1'}}
+function kmTools(){const mode=kmMode(),met=kmMet();
+ return xSeg('geomode',mode,KM_MODES,'وضع الخريطة')+(mode==='heat'||mode==='drill'?xSeg('geomet',met,KM_MET,'المقياس'):mode==='time'?xSeg('geomet',met==='count'?'count':'appr',[['appr','المعتمد'],['count','الطلبات']],'المقياس'):'')}
+function kmDelta(M,id){const v=M.v[id]||0,R=M.R[id];
+ if(M.mode==='gap')return `حصتها من الطلبات ${pctS(R.sA,1)} ومن التمويل ${pctS(R.sF,1)}`;
+ if(M.mode==='time'){if(!M.prv)return 'أول فترة في المدة';const p=M.prv[id]||0;return p?`${v>=p?'↑':'↓'} ${pctS(Math.abs(v-p)/p)} عن ${M.B[UI.geoT-1].l}`:v?`جديدة مقارنة بـ${M.B[UI.geoT-1].l}`:'—'}
+ if(!M.avg||!v)return '';const d=(v-M.avg)/M.avg;return `${d>=0?'أعلى':'أقل'} من متوسط المناطق بـ ${pctS(Math.abs(d))}`}
+function kmSide(A,M){const mode=M.mode,R=M.R,prevW=id=>KM.rows&&KM.rows[id]&&KM.rows[id].w;
+ if(mode==='drill'){const id=M.ids.includes(UI.geoSel)&&(R[UI.geoSel].count||R[UI.geoSel].np)?UI.geoSel:M.rank[0];if(!id)return miniEmpty('لا طلبات بمنطقة محددة ضمن الفلاتر.');UI.geoSel=id;
+  const r=R[id],act=M.ids.filter(x=>R[x].count),avg=k=>act.length?sumBy(act,x=>R[x][k])/act.length:0,rate=x=>R[x].nok+R[x].rej?R[x].nok/(R[x].nok+R[x].rej):0,avgRate=act.length?sumBy(act,rate)/act.length:0;
+  const cmp=(l,a,b,f)=>{const mx=Math.max(a,b,1e-9)*1.08;return `<div class="kmcmp"><span>${l}</span><div><div class="kmbar"><i style="width:0;background:var(--ch-1)" data-w="${(100*a/mx).toFixed(1)}%"></i></div><div class="kmbar"><i style="width:0;background:var(--tt-neutral-300)" data-w="${(100*b/mx).toFixed(1)}%"></i></div></div><span class="num">${esc(f(a))}<small class="d-block text-subdued">${esc(f(b))}</small></span></div>`};
+  const B=kmBuckets(A),tv=B.map(b=>A.filter(x=>x.reg===id&&b.f(x.d)).length),tmx=Math.max(1,...tv),cities=kmCities(A,id),on=F.reg.includes(id),rk=M.rank.indexOf(id)+1;
+  return `<div class="kmpanel"><div class="d-flex justify-content-between align-items-baseline gap-2 mb-3"><h3 class="text-heading-sm text-loud mb-0">${esc(L.reg[id])}</h3>${rk?`<span class="kmap__rk num">#${rk} من ${M.rank.length}</span>`:''}</div>
+  <div class="kmk">${[['appr','المعتمد','sar',r.appr],['count','الطلبات','fmt',r.count],['rate','معدل القبول','pct',rate(id)],['orgs','الجهات المدعومة','fmt',r.orgs]].map(([k,l,fk,v])=>`<div><span>${l}</span><b class="num" data-cu="${v}" data-fk="${fk}">${esc(KM_FK[fk](0))}</b></div>`).join('')}</div>
+  <p class="text-body-sm text-subdued mt-3 mb-1">مقارنة بمتوسط المناطق <span class="kmkey"><i style="background:var(--ch-1)"></i>المنطقة <i style="background:var(--tt-neutral-300)"></i>المتوسط</span></p>
+  ${cmp('الطلبات',r.count,avg('count'),fmt)}${cmp('المعتمد',r.appr,avg('appr'),v=>tileV(v))}${cmp('معدل القبول',rate(id),avgRate,v=>pctS(v))}
+  ${B.length>1?`<p class="text-body-sm text-subdued mt-3 mb-1">الطلبات في آخر ${cnt(B.length,['فترة','فترتين','فترات','فترة'])}</p><div class="kmtr" role="img" aria-label="${esc(B.map((b,i)=>`${b.l}: ${tv[i]}`).join('، '))}">${B.map((b,i)=>`<span><b class="num">${fmt(tv[i])}</b><i style="height:0" data-h="${(100*tv[i]/tmx).toFixed(1)}%"></i><small>${esc(b.l.replace('الربع ','ر'))}</small></span>`).join('')}</div>`:''}
+  ${cities.length?`<p class="text-body-sm text-subdued mt-3 mb-1">أكثر المدن طلبات معتمدة</p><div class="d-flex flex-wrap gap-2">${cities.map(c=>`<span class="status status--gray status--without-dot">${esc(c)}</span>`).join('')}</div>`:''}
+  <button type="button" class="btn btn-sm ${on?'btn-white':'btn-light-primary'} w-100 mt-3" data-act="filter" data-k="reg" data-v="${id}" aria-pressed="${on}">${ic('filter-light','btn-icon')}${on?'إلغاء تصفية التقرير بهذه المنطقة':'تصفية التقرير كله بهذه المنطقة'}</button></div>`}
+ const ids=mode==='gap'?M.rank.slice().sort((a,b)=>M.v[a]-M.v[b]):M.rank;
+ if(!ids.length)return miniEmpty(mode==='time'?'لا طلبات بمنطقة محددة في هذه الفترة.':'لا طلبات بمنطقة محددة ضمن الفلاتر.');
+ const head=mode==='gap'?`<p class="text-body-sm text-subdued mb-2">الأحمر: حصة المنطقة من التمويل أقل من حصتها من الطلبات، والملوّن الآخر العكس. مرتبة من الأكبر نقصاً.</p>`:mode==='time'?`<p class="text-body-sm text-subdued mb-2">${esc(M.lab)}${M.prv?`، والتغيّر عن ${esc(M.B[UI.geoT-1].l)}`:''}.</p>`:'';
+ return head+`<div class="kmlist">${ids.map(id=>{const v=M.v[id],on=F.reg.includes(id),pw=prevW(id);
+  let bar,val;
+  if(mode==='gap'){const w=(50*Math.abs(v)/M.max).toFixed(1)+'%';bar=`<span class="kmdiv"><i style="${v<0?'inset-inline-end':'inset-inline-start'}:50%;width:${pw||0};background:${v<0?'var(--tt-red-100)':'var(--ch-2)'}" data-w="${w}"></i></span>`;val=`<span class="kmrow__v num">${esc(kmPP(v))}<small class="d-block text-subdued">طلبات ${pctS(M.R[id].sA,1)} · تمويل ${pctS(M.R[id].sF,1)}</small></span>`}
+  else{const w=(100*v/M.max).toFixed(1)+'%';bar=`<span class="kmbar"><i style="width:${pw||0};background:var(--ch-1)" data-w="${w}"></i></span>`;
+   const ch=mode==='time'&&M.prv?(()=>{const p=M.prv[id]||0;if(!p)return v?'<small class="d-block text-success">جديدة</small>':'';const d=(v-p)/p;return `<small class="d-block ${d>=0?'text-success':'text-danger'}">${d>=0?'↑':'↓'} ${pctS(Math.abs(d))}</small>`})():'';
+   val=`<span class="kmrow__v num">${esc(M.short(v))}${ch}</span>`}
+  return `<button type="button" class="kmrow" data-rid="${id}" data-act="filter" data-k="reg" data-v="${id}" aria-pressed="${on}" aria-label="${esc(regShort(L.reg[id]))}: ${esc(M.f(v))}. اضغط لتصفية التقرير بها"><span class="kmrow__n">${esc(regShort(L.reg[id]))}</span>${bar}${val}</button>`}).join('')}</div>`}
+function kmBody(A){KM.A=A;const M=kmModel(A),mode=M.mode;KM.M=M;
+ const paths=KSA.r.map(r=>{const id=M.idBy[r.n];
+  if(!id)return `<path class="kreg kreg--na" d="${r.d}" style="fill:var(--tt-bg-hover)" tabindex="0" role="img" aria-label="${esc(r.n)}: لا جهات من هذه المنطقة" data-sum="${esc(JSON.stringify({n:r.n,none:1}))}" data-cx="${r.c[0]}" data-cy="${r.c[1]}"/>`;
+  const p=kmPaint(M,id),pv=!UI.pdf&&KM.prev&&KM.prev[id],R=M.R[id],rk=M.rank.indexOf(id)+1;
+  const sum={id,n:r.n,rk:rk||0,of:M.rank.length,lab:M.lab,raw:M.v[id]||0,main:M.f(M.v[id]||0),dl:kmDelta(M,id),
+   rows:[['المعتمد',sar(R.appr)],['الطلبات',fmt(R.count)],['الجهات المدعومة',fmt(R.orgs)],['معدل القبول',R.nok+R.rej?pctS(R.nok/(R.nok+R.rej)):'—']],c:kmCities(A,id)};
+  const act=mode==='drill'?`data-act="geosel" data-v="${id}" aria-pressed="${UI.geoSel===id}" aria-label="${esc(r.n)}: ${esc(M.f(M.v[id]||0))}. اضغط لعرض تفاصيلها"`:`data-act="filter" data-k="reg" data-v="${id}" aria-pressed="${F.reg.includes(id)}" aria-label="${esc(r.n)}: ${esc(M.f(M.v[id]||0))}. اضغط لتصفية التقارير بها"`;
+  return `<path class="kreg${mode==='drill'&&UI.geoSel===id?' is-sel':''}" d="${r.d}" data-rid="${id}" data-fill="${p.f}" data-op="${p.o}" style="fill:${pv?pv.f:p.f};fill-opacity:${pv?pv.o:p.o}" tabindex="0" role="button" ${act} data-sum="${esc(JSON.stringify(sum))}" data-cx="${r.c[0]}" data-cy="${r.c[1]}"/>`}).join('');
+ const labs=mode==='gap'?'':KSA.r.map(r=>{const id=M.idBy[r.n],v=id?M.v[id]:0;return v&&r.n!=='الباحة'?`<text class="kmap__v num" x="${r.c[0]}" y="${r.c[1]+4}" text-anchor="middle">${esc(M.short(v))}</text>`:''}).join('');
+ const leg=mode==='gap'?`<div class="kleg"><span>تمويل أقل من الطلب</span><i class="kleg__bar kleg__bar--div"><b class="kleg__mk"></b></i><span>تمويل أعلى من الطلب</span></div>`
+  :`<div class="kleg"><span class="num">${esc(M.short(0))}</span><i class="kleg__bar"><b class="kleg__mk"></b></i><span class="num">${esc(M.short(M.max))}</span></div>`;
+ const timeCtl=mode==='time'?(M.B.length?`<div class="kmtime" data-pdf-hide><button type="button" class="btn btn-sm ${KM.timer?'btn-light-primary':'btn-white'}" data-act="geoplay">${KM.timer?'إيقاف':'تشغيل الفترات'}</button><div class="xseg-scroll">${xSeg('geot',String(UI.geoT),M.B.map((b,i)=>[String(i),b.l]),'الفترة')}</div></div>`:''):'';
+ const unk=M.R.none?M.R.none.count:0;
+ return `${timeCtl}<div class="row g-4 align-items-start"><div class="col-xl-7"><div class="kmap" data-mode="${mode}"><svg viewBox="0 0 ${KSA.w} ${KSA.h}" role="group" aria-label="خريطة مناطق المملكة: ${esc(M.lab)}. ${esc(M.rank.slice(0,3).map(id=>`${regShort(L.reg[id])} ${M.f(M.v[id])}`).join('، '))}">${paths}${labs}<g class="kfx"></g></svg><div class="kmap__tip" hidden aria-hidden="true"></div></div>${leg}
+ <p class="text-body-sm text-subdued mb-0 mt-2" style="font-size:11px">حدود المناطق: geoBoundaries من بيانات © مساهمي OpenStreetMap (ODbL).</p></div>
+ <div class="col-xl-5">${kmSide(A,M)}</div></div>${unk?`<p class="text-body-sm text-subdued mb-0 mt-3">${cnt(unk,W_APPS)} من جهات بلا منطقة في سجلها لا تظهر على الخريطة.</p>`:''}${xNeed(19,'تقييم الجهات حسب المنطقة، وتقييم الجهات للمؤسسة.')}`}
+/* يحفظ الألوان ومواضع الصفوف قبل إعادة الرسم لتتحرك منها إلى القيم الجديدة */
+function kmCapture(){const box=document.querySelector('.kmap');if(!box){KM.prev=null;KM.rows=null;return}
+ KM.prev={};box.querySelectorAll('.kreg[data-rid]').forEach(p=>{KM.prev[p.dataset.rid]={f:p.style.fill,o:p.style.fillOpacity}});
+ KM.rows={};document.querySelectorAll('.kmrow[data-rid]').forEach(r=>{const i=r.querySelector('.kmbar i,.kmdiv i');KM.rows[r.dataset.rid]={y:r.getBoundingClientRect().top,w:i?i.style.width:null}})}
+function kmCount(el,from=0){const to=+el.dataset.cu,f=KM_FK[el.dataset.fk]||(v=>fmt(v));if(kmRM()||!isFinite(to)){el.textContent=f(to);return}
+ const t0=performance.now(),ms=700,step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function kmRipple(svg,id){const p=svg.querySelector(`.kreg[data-rid="${id}"]`),g=svg.querySelector('.kfx');if(!p||!g||kmRM())return;
+ const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',p.dataset.cx);c.setAttribute('cy',p.dataset.cy);c.setAttribute('r','6');c.setAttribute('class','kfx__r');g.append(c);
+ c.animate([{r:6,opacity:.9},{r:46,opacity:0}],{duration:750,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>c.remove()}
+function kmAfter(root){const box=root&&root.querySelector&&root.querySelector('.kmap');if(!box){KM.prev=null;KM.rows=null;return}
+ const rm=kmRM(),svg=box.querySelector('svg'),paths=[...svg.querySelectorAll('.kreg[data-rid]')],card=box.closest('.card');
+ if(KM.rows&&!rm)card.querySelectorAll('.kmrow[data-rid]').forEach(r=>{const o=KM.rows[r.dataset.rid];if(!o)return;const d=o.y-r.getBoundingClientRect().top;if(Math.abs(d)>1)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})});
+ const go=()=>{const order=KM.M?KM.M.rank:[];paths.forEach(p=>{const i=order.indexOf(p.dataset.rid);p.style.transitionDelay=rm?'0ms':`${Math.max(0,i)*45}ms`;p.style.fill=p.dataset.fill;p.style.fillOpacity=p.dataset.op});
+  card.querySelectorAll('[data-w]').forEach(i=>i.style.width=i.dataset.w);card.querySelectorAll('[data-h]').forEach(i=>i.style.height=i.dataset.h);card.querySelectorAll('[data-cu]').forEach(el=>kmCount(el));
+  if(KM.ripple){kmRipple(svg,KM.ripple);KM.ripple=null}};
+ if(!KM.seen&&!rm){paths.forEach(p=>{p.style.transition='none';p.style.fillOpacity='0'});void svg.getBoundingClientRect();paths.forEach(p=>p.style.transition='');
+  KM.io&&KM.io.disconnect();KM.io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;KM.io.disconnect();KM.seen=true;
+   const col=getComputedStyle(document.documentElement).getPropertyValue('--tt-primary-100').trim()||'#c2185b';
+   paths.forEach((p,i)=>{const n=p.getTotalLength();p.animate([{strokeDasharray:`${n}`,strokeDashoffset:`${n}`,stroke:col,strokeWidth:1.6},{strokeDasharray:`${n}`,strokeDashoffset:'0',stroke:col,strokeWidth:1.6}],{duration:950,delay:i*65,easing:'cubic-bezier(.6,0,.2,1)'})});
+   setTimeout(go,650)},{threshold:.2});KM.io.observe(svg)}
+ else{KM.seen=true;requestAnimationFrame(()=>requestAnimationFrame(go))}
+ KM.prev=null;KM.rows=null}
+function kmStop(){if(KM.timer){clearInterval(KM.timer);KM.timer=null}}
+function kmRefresh(focusSel){const box=document.querySelector('.kmap'),card=box&&box.closest('.card');if(!card){kmStop();renderTab();return}
+ kmHideAll();kmCapture();card.querySelector('.card__body').innerHTML=kmBody(KM.A);const t=card.querySelector('.kmtools');if(t)t.innerHTML=kmTools();
+ kmAfter(card);if(focusSel){const f=card.querySelector(focusSel);f&&f.focus({preventScroll:true})}}
+function kmPlay(){if(KM.timer){kmStop();kmRefresh('[data-act="geoplay"]');return}
+ const n=kmBuckets(KM.A).length;if(n<2)return;if(UI.geoT>=n-1)UI.geoT=0;
+ KM.timer=setInterval(()=>{if(!document.querySelector('.kmap[data-mode="time"]')){kmStop();return}if(UI.geoT>=n-1){kmStop();kmRefresh();return}UI.geoT++;kmRefresh()},kmRM()?1600:1300);kmRefresh('[data-act="geoplay"]')}
+/* البطاقة العائمة: تتبع المؤشر بانزلاق، ورقمها الرئيسي يتصاعد، وتُخفت بقية المناطق ويُبرز صفها في القائمة */
+function kmGlide(tip){KM.cx+=(KM.tx-KM.cx)*.24;KM.cy+=(KM.ty-KM.cy)*.24;tip.style.left=KM.cx+'px';tip.style.top=KM.cy+'px';KM.raf=Math.abs(KM.tx-KM.cx)+Math.abs(KM.ty-KM.cy)>.5?requestAnimationFrame(()=>kmGlide(tip)):0}
 function kmapTip(el,ev){const box=el.closest('.kmap'),tip=box&&box.querySelector('.kmap__tip');if(!tip)return;let d={};try{d=JSON.parse(el.dataset.sum||'{}')}catch(e){}
- tip.replaceChildren();const h=document.createElement('b');h.className='kmap__h';h.textContent=d.n||'';tip.append(h);
- const rows=d.none?[['','لا جهات متقدمة من هذه المنطقة']]:[['المعتمد',d.appr],['الطلبات',d.count],['الجهات المدعومة',d.orgs],['المستفيدون',d.ben],['المشاريع',d.np],['لكل ألف نسمة',d.pc],['معدل القبول',d.rate],['تقييم الجهات','بانتظار الطلب 19']];
- rows.forEach(([k,v])=>{const r=document.createElement('div');r.className='kmap__r';const a=document.createElement('span');a.textContent=k;const b=document.createElement('b');b.className='num';b.textContent=v;r.append(a,b);tip.append(r)});
- tip.hidden=false;const bb=box.getBoundingClientRect();let x,y;
+ const M=KM.M,fresh=KM.tipId!==(d.id||d.n);
+ if(fresh){KM.tipId=d.id||d.n;tip.replaceChildren();
+  const h=document.createElement('div');h.className='kmap__hd';const n=document.createElement('b');n.className='kmap__h';n.textContent=d.n||'';h.append(n);
+  if(d.rk){const r=document.createElement('span');r.className='kmap__rk num';r.textContent=`#${d.rk} من ${d.of}`;h.append(r)}tip.append(h);
+  if(d.none){const p=document.createElement('div');p.className='kmap__dl';p.textContent='لا جهات متقدمة من هذه المنطقة';tip.append(p)}
+  else{const l=document.createElement('div');l.className='kmap__dl';l.textContent=d.lab||'';const big=document.createElement('div');big.className='kmap__big num';big.textContent=d.main||'';tip.append(l,big);
+   if(d.dl){const x=document.createElement('div');x.className='kmap__dl';x.textContent=d.dl;tip.append(x)}
+   const g=document.createElement('div');g.className='kmap__g';(d.rows||[]).forEach(([k,v])=>{const r=document.createElement('div');r.className='kmap__r';const a=document.createElement('span');a.textContent=k;const b=document.createElement('b');b.className='num';b.textContent=v;r.append(a,b);g.append(r)});tip.append(g);
+   if(d.c&&d.c.length){const c=document.createElement('div');c.className='kmap__dl kmap__c';c.textContent='أكثر المدن: '+d.c.join('، ');tip.append(c)}
+   if(M&&M.fk&&M.f&&!kmRM()){const to=+d.raw,f=M.f,t0=performance.now(),step=()=>{const k=Math.min(1,(performance.now()-t0)/550),e=1-Math.pow(1-k,3);big.textContent=f(to*e);if(k<1&&KM.tipId===d.id)requestAnimationFrame(step);else big.textContent=d.main};requestAnimationFrame(step)}}}
+ const wasHidden=tip.hidden;tip.hidden=false;if(wasHidden){tip.classList.remove('is-in');void tip.offsetWidth;tip.classList.add('is-in')}
+ const bb=box.getBoundingClientRect();let x,y;
  if(ev&&ev.clientX!=null){x=ev.clientX-bb.left;y=ev.clientY-bb.top}else{const svg=box.querySelector('svg'),sb=svg.getBoundingClientRect(),k=sb.width/KSA.w;x=sb.left-bb.left+(+el.dataset.cx)*k;y=sb.top-bb.top+(+el.dataset.cy)*k}
- const tw=tip.offsetWidth,th=tip.offsetHeight;let left=x+14,top=y+14;if(left+tw>bb.width)left=x-tw-14;if(left<0)left=Math.max(0,bb.width-tw);if(top+th>bb.height)top=Math.max(0,y-th-14);
- tip.style.left=left+'px';tip.style.top=top+'px';box.querySelectorAll('.kreg.is-hov').forEach(p=>p.classList.remove('is-hov'));el.classList.add('is-hov')}
-function kmapHide(box){if(!box)return;const tip=box.querySelector('.kmap__tip');if(tip)tip.hidden=true;box.querySelectorAll('.kreg.is-hov').forEach(p=>p.classList.remove('is-hov'))}
+ const tw=tip.offsetWidth,th=tip.offsetHeight;let left=x+16,top=y+16;if(left+tw>bb.width)left=x-tw-16;if(left<0)left=Math.max(0,bb.width-tw);if(top+th>bb.height)top=Math.max(0,y-th-16);
+ KM.tx=left;KM.ty=top;if(wasHidden||kmRM()){KM.cx=left;KM.cy=top;tip.style.left=left+'px';tip.style.top=top+'px'}else if(!KM.raf)KM.raf=requestAnimationFrame(()=>kmGlide(tip));
+ box.classList.add('is-focus');box.querySelectorAll('.kreg.is-hov').forEach(p=>p.classList.remove('is-hov'));el.classList.add('is-hov');
+ const card=box.closest('.card');if(card){card.querySelectorAll('.kmrow.is-hov').forEach(r=>r.classList.remove('is-hov'));if(d.id){const r=card.querySelector(`.kmrow[data-rid="${d.id}"]`);r&&r.classList.add('is-hov')}
+  const mk=card.querySelector('.kleg__mk');if(mk&&M&&d.id){const t=M.mode==='gap'?(M.v[d.id]/M.max+1)/2:(M.v[d.id]||0)/M.max;mk.style.insetInlineStart=`calc(${(Math.max(0,Math.min(1,t))*100).toFixed(1)}% - 1.5px)`;mk.style.opacity=1}}}
+function kmapHide(box){if(!box)return;const tip=box.querySelector('.kmap__tip');if(tip)tip.hidden=true;KM.tipId=null;box.classList.remove('is-focus');box.querySelectorAll('.kreg.is-hov').forEach(p=>p.classList.remove('is-hov'));
+ const card=box.closest('.card');if(card){card.querySelectorAll('.kmrow.is-hov').forEach(r=>r.classList.remove('is-hov'));const mk=card.querySelector('.kleg__mk');if(mk)mk.style.opacity=0}}
+function kmHideAll(){document.querySelectorAll('.kmap').forEach(kmapHide)}
+const kmRowPath=r=>{const c=r.closest('.card'),b=c&&c.querySelector('.kmap');return b&&b.querySelector(`.kreg[data-rid="${r.dataset.rid}"]`)};
 document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.kreg');if(el){kmapTip(el,e);return}const b=e.target.closest&&e.target.closest('.kmap');if(b)kmapHide(b)});
-document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('.kmap');if(b&&!b.contains(e.relatedTarget))kmapHide(b)});
-document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('.kreg');if(el)kmapTip(el)});
-document.addEventListener('focusout',e=>{const el=e.target.closest&&e.target.closest('.kreg');if(el)kmapHide(el.closest('.kmap'))});
-document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.kreg[data-act]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('.kmap');if(b&&!b.contains(e.relatedTarget))kmapHide(b);const r=e.target.closest&&e.target.closest('.kmrow');if(r&&!r.contains(e.relatedTarget)){const p=kmRowPath(r);if(p)kmapHide(p.closest('.kmap'))}});
+document.addEventListener('pointerover',e=>{const r=e.target.closest&&e.target.closest('.kmrow');if(!r)return;const p=kmRowPath(r);if(p)kmapTip(p)});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.kreg[data-rid],.kmrow[data-rid]');if(el)KM.ripple=el.dataset.rid});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('.kreg');if(el){kmapTip(el);return}const r=e.target.closest&&e.target.closest('.kmrow');if(r){const p=kmRowPath(r);if(p)kmapTip(p)}});
+document.addEventListener('focusout',e=>{const el=e.target.closest&&e.target.closest('.kreg,.kmrow');if(!el)return;const b=el.matches('.kreg')?el.closest('.kmap'):(kmRowPath(el)||{closest:()=>null}).closest('.kmap');if(b)kmapHide(b)});
+document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.kreg[data-act]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();KM.ripple=el.dataset.rid;el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 function tGeo(A){
- const met=GEO_M[UI.geoMetric]?UI.geoMetric:'appr',fv=GEO_M[met][2],R=geoVals(A);
- const byR=Object.fromEntries(Object.entries(R).map(([id,v])=>[id,v[met]])),cntR=Object.fromEntries(Object.entries(R).map(([id,v])=>[id,v.count]));
- const subOf=id=>Object.keys(GEO_M).filter(k=>k!==met).map(k=>k==='appr'?'المعتمد '+sar(R[id].appr):k==='pc'?(R[id].pc?'لكل ألف نسمة '+sar(R[id].pc):''):`${GEO_M[k][1]} ${fmt(R[id][k])}`).filter(Boolean).join(' · ');
- const ranked=Object.keys(L.reg).filter(k=>k!=='none'&&(R[k].count||R[k].np)).map(id=>({id,v:byR[id]||0,sub:subOf(id)})).sort((a,b)=>b.v-a.v);
- const unk=cntR.none||0;
  const withNone=(arr,k,sub)=>{const has=arr.some(x=>x.id==='none');return has?arr:arr.concat([{id:'none',v:0,sub}])};
  const cmet=metOf('geocat','appr',['appr','n','nA']),smet=metOf('geosv','appr',['appr','n','nA']);
  const byDim=(k,mt)=>{const src=mt==='n'?A:A.filter(a=>a.ok),f=mt==='appr'?a=>a.appr:()=>1;return withNone(topBy(src,k,f).map(x=>({...x,sub:mt==='appr'?`${cnt(A.filter(a=>a[k]===x.id).length,W_APPS)} · ${fmt(A.filter(a=>a[k]===x.id&&a.ok).length)} معتمد`:`${sar(sumBy(A.filter(a=>a[k]===x.id&&a.ok),a=>a.appr))} معتمد`})),k,mt==='appr'?'0 معتمد':'0 طلب')};
@@ -2242,10 +2399,7 @@ function tGeo(A){
  const btTot=btT.reduce((x,b)=>x+b.n,0)||1;
  const btCol=['var(--ch-1)','var(--ch-2)','var(--ch-3)','var(--ch-4)','var(--ch-5)'];
  return `<div class="vstack gap-4">
- ${card('التوزيع على مناطق المملكة',`${GEO_M[met][0]} لكل منطقة، وتحت كل منطقة بقية المقاييس. مرّر على منطقة لعرض ملخصها، واضغطها لتصفية التقارير بها. المناطق الرمادية بلا جهات متقدمة.${unk?` ${cnt(unk,W_APPS)} من جهات بلا منطقة تظهر تحت «غير محدد».`:''}`,
- `<div class="row g-4"><div class="col-xl-6">${kmapHTML(R,met)}</div>
- <div class="col-xl-6">${hbars(ranked.concat(unk||R.none.np?[{id:'none',v:byR.none||0,sub:subOf('none')}]:[]),'reg',fv)}</div></div>${xNeed(19,'تقييم الجهات حسب المنطقة، وتقييم الجهات للمؤسسة.')}`,
- `<div class="ctools" data-pdf-hide>${xSeg('geomet',met,[['appr','المعتمد'],['count','الطلبات'],['orgs','الجهات'],['ben','المستفيدون'],['np','المشاريع'],['pc','لكل ألف نسمة']],'المقياس')}</div>`)}
+ ${card('التوزيع على مناطق المملكة','مرّر على منطقة لعرض ملخصها، واختر الوضع والمقياس من الأعلى.',kmBody(A),UI.pdf?'':`<div class="ctools kmtools" data-pdf-hide>${kmTools()}</div>`)}
  <div class="row g-4"><div class="col-xl-6">
  ${card('حسب التصنيف أو المجال',`${mL[cmet]}. ${pctS(shareNone('cat'))} من الجهات المتقدمة بلا تصنيف في السجل، فتظهر تحت «غير محدد».`,hbars(byC,'cat',mFv(cmet)),mSeg('geocat',cmet,mO))}
  </div><div class="col-xl-6">
@@ -4221,7 +4375,7 @@ const DEFS={
  'المؤشرات الاستراتيجية':['المؤشرات الأكثر ارتباطاً بالطلبات.','لكل مؤشر: عدد الطلبات المرتبطة به ضمن الفلاتر. تُعرض أعلى 6 مؤشرات.'],
  'أداء فترات المنح':['مقارنة فترات المنح في الطلبات والمبالغ والرفض والزمن.','لكل فترة: عدد طلباتها مقابل سعتها، والمطلوب والمعتمد، ومعدل الرفض (المرفوضة ÷ المحسومة)، ومتوسط زمن المعالجة. السعة عدد طلبات لا مبلغ.'],
  'الخط الزمني للفترات':['مواعيد فترات المنح على خط زمني.','كل شريط يمتد من تاريخ بدء الفترة إلى نهايتها. المفتوحة بلون أساسي، والقادمة بإطار متقطع، وتُخفى المنتهية التي بلا طلبات.'],
- 'التوزيع على مناطق المملكة':['توزيع المبالغ المعتمدة أو عدد الطلبات على المناطق.','المنطقة مأخوذة من سجل الجهة المتقدمة، لا من موقع تنفيذ المشروع. وتشتد درجة اللون مع ارتفاع القيمة.'],
+ 'التوزيع على مناطق المملكة':['المناطق بأربعة أوضاع: الخريطة الحرارية، وتفاصيل المنطقة، والمقارنة الزمنية، وفجوة الطلب والتمويل.','المنطقة من سجل الجهة المتقدمة، لا موقع تنفيذ المشروع، وكل الأوضاع ضمن الفلاتر. الخريطة الحرارية: يشتد اللون مع ارتفاع المقياس المختار. تفاصيل المنطقة: المعتمد والطلبات ومعدل القبول (المعتمدة ÷ المحسومة) والجهات المدعومة، ومقارنتها بمتوسط المناطق التي لها طلبات، والطلبات في كل فترة، وأكثر المدن طلبات معتمدة. المقارنة الزمنية: الطلبات المقدّمة أو المعتمد حسب تاريخ تقديم الطلب، في فترات سنوية إن غطّت البيانات 3 سنوات فأكثر وإلا ربع سنوية (آخر 8 فترات)، بمقياس لون واحد لكل الفترات، والتغيّر عن الفترة السابقة. فجوة الطلب والتمويل: حصة المنطقة من المبالغ المعتمدة ناقص حصتها من الطلبات المقدّمة، بالنقاط المئوية؛ السالب يعني أنها تنال أقل مما تطلب.'],
  'حسب التصنيف أو المجال':['المبالغ المعتمدة حسب تصنيف الجهة.','جمع المعتمد للطلبات حسب تصنيف جهتها في السجل. الجهة بلا تصنيف تظهر تحت «غير محدد».'],
  'حسب الجهة المشرفة':['المبالغ المعتمدة حسب الجهة المشرفة على الجهة المتقدمة.','جمع المعتمد للطلبات حسب الجهة المشرفة المسجّلة لجهتها. الجهة بلا جهة مشرفة تظهر تحت «غير محدد».'],
  'مزيج أنواع الجهات المتقدمة':['توزيع الجهات المتقدمة حسب نوعها.','عدّ الجهات المختلفة المتقدمة ضمن الفلاتر لكل نوع، ونسبتها من الإجمالي.'],
@@ -4446,6 +4600,7 @@ function widgetize(stack,tab,pdf){
  [...grid.querySelectorAll('[data-sec-head]')].forEach(hd=>{const k=hd.dataset.secHead,d=[...grid.children].find(w=>w.contains(hd)),f=d&&[...grid.children].find(w=>w!==d&&!w.hidden&&!w.dataset.fixed&&(w.matches(`[data-sec="${k}"]`)||w.querySelector(`[data-sec="${k}"]`)));if(!d)return;if(f)grid.insertBefore(d,f);else d.hidden=true});
  if(!pdf){addDefs(grid);shortSubs(grid)}
  stack.replaceChildren(grid);
+ if(!pdf)kmAfter(grid);
  if(!pdf&&!UI.cust&&nh){const n=document.createElement('p');n.className='w-note text-body-sm text-subdued';n.setAttribute('data-pdf-hide','');
   const per=PERSONA(),byRole=per?order.filter(id=>!wForPersona(id,per)).length:0;
   n.innerHTML=byRole?`${cnt(byRole,['بطاقة واحدة','بطاقتان','بطاقات','بطاقة'])} لا تخص «${esc(persOf(per).name)}»${nh>byRole?` و${cnt(nh-byRole,['واحدة','اثنتان','مخفية','مخفية'])} حسب تخصيصك`:''}. <button type="button" class="btn btn-link-primary btn-sm" data-act="persona" data-v="">عرض كل التقارير</button>`:`${nh===def.length?'أخفيت كل بطاقات هذا القسم.':cnt(nh,['بطاقة واحدة مخفية','بطاقتان مخفيتان','بطاقات مخفية','بطاقة مخفية'])+' في هذا القسم حسب تخصيصك.'} <button type="button" class="btn btn-link-primary btn-sm" data-act="cust-open">إظهارها من التخصيص</button>`;stack.appendChild(n)}}
@@ -5116,7 +5271,11 @@ document.addEventListener('click',e=>{
  case 'secgo':{const g=document.getElementById(v);g&&g.scrollIntoView({behavior:'smooth',block:'start'});break}
  case 'pltab':if(plFor){plShow(plFor,v);const b=plPop.querySelector(`[data-act="pltab"][data-v="${v}"]`);b&&b.focus()}break;
   case 'execdim':UI.execDim=v;rerender(`[data-act="execdim"][data-v="${v}"]`);break;
-  case 'geomet':UI.geoMetric=v;renderTab();$(`[data-act="geomet"][data-v="${v}"]`).focus();break;
+  case 'geomet':UI.geoMetric=v;kmRefresh(`[data-act="geomet"][data-v="${v}"]`);break;
+  case 'geomode':kmStop();UI.geoMode=v;kmRefresh(`[data-act="geomode"][data-v="${v}"]`);break;
+  case 'geosel':UI.geoSel=v;kmRefresh();break;
+  case 'geot':kmStop();UI.geoT=+v;kmRefresh(`[data-act="geot"][data-v="${v}"]`);break;
+  case 'geoplay':kmPlay();break;
   case 'gantt-all':xMoreToggle('ganttAll','gantt-all');break;
   case 'period':{e.stopPropagation();openPeriod(t.dataset.id);break}
   case 'ptoggle':{const id=t.dataset.id;toggleF('p',id);openPeriod(id);break}
