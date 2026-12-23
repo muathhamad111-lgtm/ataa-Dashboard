@@ -17,9 +17,27 @@ body{min-height:100vh;background:var(--tt-bg-normal)}
 .ic{font-size:20px;line-height:1}
 .split{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--tt-bg-white)}
 .split__brand{position:relative;overflow:hidden;display:grid;place-items:center;padding:40px;color:#fff;background:radial-gradient(120% 90% at 50% 40%,#5d3696 0%,var(--tt-header-primary-500) 45%,#2a1450 100%)}
-.split__brand::before,.split__brand::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14);inset-inline-start:50%;top:50%;transform:translate(50%,-50%)}
-.split__brand::before{width:420px;height:420px;box-shadow:0 0 120px rgba(212,8,140,.22) inset}
-.split__brand::after{width:640px;height:640px;border-color:rgba(255,255,255,.07)}
+.split__brand{--mx:50%;--my:45%;--tx:0px;--ty:0px}
+.fx{position:absolute;inset:0;pointer-events:none}
+.fx__spot{position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(212,8,140,.28),transparent 62%);transition:background-position .2s}
+.fx__c{position:absolute;left:50%;top:50%;border-radius:50%;translate:calc(-50% + var(--tx)) calc(-50% + var(--ty));transition:translate .6s cubic-bezier(.2,.7,.2,1)}
+.fx__halo{width:440px;height:440px;background:radial-gradient(circle,rgba(212,8,140,.34) 0%,rgba(212,8,140,.12) 42%,transparent 70%);animation:fx-breathe 5s ease-in-out infinite}
+.fx__ring{width:420px;height:420px;border:1px solid rgba(255,255,255,.16);animation:fx-orbit 26s linear infinite}
+.fx__ring--far{width:640px;height:640px;border:1px dashed rgba(255,255,255,.10);animation-duration:70s;animation-direction:reverse}
+.fx__ring i{position:absolute;width:10px;height:10px;border-radius:50%;top:-5px;left:calc(50% - 5px);background:#f7a823;box-shadow:0 0 14px 3px rgba(247,168,35,.6)}
+.fx__ring i:nth-child(2){top:auto;bottom:-4px;width:8px;height:8px;background:#ff5cbf;box-shadow:0 0 14px 3px rgba(255,92,191,.6)}
+.fx__ring--far i{background:#fff;width:6px;height:6px;top:-3px;left:calc(50% - 3px);box-shadow:0 0 10px 2px rgba(255,255,255,.5)}
+.fx__sheen{position:absolute;inset:-20% -60%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.07) 50%,transparent 58%);animation:fx-sheen 7s ease-in-out infinite}
+.fx__dot{position:absolute;bottom:-12px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);animation:fx-rise linear infinite}
+.fx__dot:nth-child(odd){background:rgba(247,168,35,.7)}
+@keyframes fx-breathe{0%,100%{opacity:.6;scale:.92}50%{opacity:1;scale:1.06}}
+@keyframes fx-orbit{to{rotate:1turn}}
+@keyframes fx-sheen{0%{transform:translateX(-35%)}60%,100%{transform:translateX(35%)}}
+@keyframes fx-rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-110vh);opacity:0}}
+@keyframes fx-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.split__logo{animation:fx-float 6s ease-in-out infinite}
+.split__brand-in{transition:translate .6s cubic-bezier(.2,.7,.2,1);translate:calc(var(--tx,0px) * -.4) calc(var(--ty,0px) * -.4)}
+@media (prefers-reduced-motion:reduce){.fx *,.split__logo{animation:none!important;transition:none!important}}
 .split__brand-in{position:relative;z-index:1;display:grid;justify-items:center;gap:14px;text-align:center}
 .split__logo{width:136px;height:136px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 18px 48px rgba(20,6,45,.35)}
 .split__logo img{width:84px;height:auto}
@@ -35,7 +53,7 @@ body{min-height:100vh;background:var(--tt-bg-normal)}
 .eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:8px;background:none;color:var(--tt-text-subdued);display:grid;place-items:center;font-size:20px;cursor:pointer;z-index:5}
 .eye:hover{background:var(--tt-bg-pressed);color:var(--tt-text-loud)}
 .split__panel .btn-primary[type=submit]{width:100%;min-height:50px;font-size:16px;justify-content:center}
-@media (max-width:900px){.split{grid-template-columns:1fr;grid-template-rows:auto 1fr}.split__brand{padding:28px 20px}.split__brand::before{width:260px;height:260px}.split__brand::after{width:420px;height:420px}.split__logo{width:84px;height:84px}.split__logo img{width:52px}.split__brand-in b{font-size:22px}.split__form{place-items:start center;padding:32px 20px}}
+@media (max-width:900px){.split{grid-template-columns:1fr;grid-template-rows:auto 1fr}.split__brand{padding:28px 20px}.fx__halo,.fx__ring{width:260px;height:260px}.fx__ring--far{width:420px;height:420px}.split__logo{width:84px;height:84px}.split__logo img{width:52px}.split__brand-in b{font-size:22px}.split__form{place-items:start center;padding:32px 20px}}
 .card__body{padding:24px}
 .f{display:grid;gap:16px}
 .form-text{color:var(--tt-text-subdued);font-size:13px;margin-top:6px}
@@ -111,8 +129,13 @@ const fmtDate=s=>{if(!s)return'—';try{return new Intl.DateTimeFormat('ar-SA-u-
 
 /* ---------- auth pages ---------- */
 function authPage(sub,title,desc,body){document.title=title+' — لوحة تقارير عطاء';
- $('#app').innerHTML=`<div class="split"><aside class="split__brand"><div class="split__brand-in"><span class="split__logo"><img src="/img/ataa-icon.svg" alt=""></span><b>لوحة تقارير عطاء</b>${sub?`<span>${esc(sub)}</span>`:''}</div></aside>
- <section class="split__form"><div class="split__panel"><h1>${title}</h1>${desc?`<p class="lead">${desc}</p>`:'<div class="mb-4"></div>'}${body}</div></section></div>`}
+ $('#app').innerHTML=`<div class="split"><aside class="split__brand" id="brand"><div class="fx" aria-hidden="true"><span class="fx__spot"></span><span class="fx__sheen"></span><span class="fx__c fx__halo"></span><span class="fx__c fx__ring"><i></i><i></i></span><span class="fx__c fx__ring fx__ring--far"><i></i></span><span class="fx__dot" style="left:12%;animation-duration:14s;animation-delay:-2s"></span><span class="fx__dot" style="left:26%;animation-duration:18s;animation-delay:-9s"></span><span class="fx__dot" style="left:41%;animation-duration:12s;animation-delay:-5s"></span><span class="fx__dot" style="left:58%;animation-duration:16s;animation-delay:-1s"></span><span class="fx__dot" style="left:72%;animation-duration:20s;animation-delay:-12s"></span><span class="fx__dot" style="left:86%;animation-duration:13s;animation-delay:-7s"></span><span class="fx__dot" style="left:34%;animation-duration:22s;animation-delay:-15s"></span><span class="fx__dot" style="left:64%;animation-duration:15s;animation-delay:-4s"></span></div><div class="split__brand-in"><span class="split__logo"><img src="/img/ataa-icon.svg" alt=""></span><b>لوحة تقارير عطاء</b>${sub?`<span>${esc(sub)}</span>`:''}</div></aside>
+ <section class="split__form"><div class="split__panel"><h1>${title}</h1>${desc?`<p class="lead">${desc}</p>`:'<div class="mb-4"></div>'}${body}</div></section></div>`;fxBind()}
+function fxBind(){const b=$('#brand');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  b.style.setProperty('--mx',(x*100).toFixed(1)+'%');b.style.setProperty('--my',(y*100).toFixed(1)+'%');
+  b.style.setProperty('--tx',((x-.5)*28).toFixed(1)+'px');b.style.setProperty('--ty',((y-.5)*28).toFixed(1)+'px')});
+ b.addEventListener('pointerleave',()=>{['--mx','--my','--tx','--ty'].forEach(k=>b.style.removeProperty(k))})}
 function pwForm(prefix,forced){return `<form id="f" class="f" novalidate data-p="${prefix}">
  ${forced?`<div class="alert alert-warning mb-0"><span class="tticon-lock ic" aria-hidden="true"></span><div>كلمة المرور الحالية مؤقتة. اختر كلمة مرور جديدة لتتابع.</div></div>`:''}
  ${ffld(prefix+'current',forced?'كلمة المرور المؤقتة':'كلمة المرور الحالية','password')}
@@ -126,7 +149,7 @@ function bindPw(url,done){const f=$('#f');f.addEventListener('submit',async e=>{
 
 const pages={
  'admin-login'(){
-  authPage('صفحة المدير','تسجيل الدخول',P.ready?'إدارة العملاء وروابط تقاريرهم.':'',P.ready?`<form id="f" class="f" novalidate>
+  authPage('صفحة المدير','تسجيل الدخول','',P.ready?`<form id="f" class="f" novalidate>
    ${ffld('email','البريد الإلكتروني','email',{ac:'username',en:true,dir:'ltr'})}${ffld('password','كلمة المرور','password')}
    <div class="ferr"></div><button class="btn btn-primary" type="submit"><span class="tticon-user-in btn-icon ic" aria-hidden="true"></span>دخول</button></form>`
    :`<div class="alert alert-warning mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>لم يُنشأ حساب المدير على الخادم بعد.</div></div>`);
