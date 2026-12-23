@@ -1287,7 +1287,7 @@ function normalize(raw){
   takePays(r.financial_payments,pr,'proj');
   return pr});
  const pays=[...payById.values()];
- pays.forEach(p=>{if(p.app)p.app.pays.push(p);if(p.proj)p.proj.pays.push(p);const par=p.app||p.proj;p.d=par?par.d:null;p.appr=par?par.appr:0;p.pd=p.paidAt||p.transAt;p.title=p.title||'دفعة'});
+ pays.forEach(p=>{if(p.app)p.app.pays.push(p);if(p.proj)p.proj.pays.push(p);const par=p.app||p.proj;p.d=par?par.d:null;p.appr=par?par.appr:0;p.pd=p.transAt||p.paidAt;p.title=p.title||'دفعة'});
  /* labels: entity-specific dimensions come from the data; «غير محدد» always exists */
  const L2={...ENUM,pstate:PSTATE,p:{...Object.fromEntries(per.map(p=>[p.id,p.n])),none:'غير محدد'}};
  ['reg','cat','sv','sub'].forEach(k=>{L2[k]={...lab[k],none:'غير محدد'}});
@@ -2869,12 +2869,12 @@ function tFinance(A){
  ${card('الدفعات حسب الحالة',`الطول حسب ${pmet==='n'?'عدد الدفعات':'المبلغ'}. «بانتظار إجراء»: مستحقة لم تُحوَّل، أو محوّلة تنتظر خطاب الدعم أو سند القبض أو اعتماده. اضغط حالة لتصفية التقارير بها.`,statsWidget([{n:fmt(due.length),l:lbl('عدد الدفعات بانتظار إجراء'),cls:'col-6'},{n:esc(sar(dueAmt)),l:lbl('مبلغ الدفعات بانتظار إجراء'),cls:'col-6'}])+`<div class="sbar mt-3" aria-hidden="true">${byS.filter(s=>s.amt).map(s=>`<span style="width:${s.amt/totAmt*100}%;background:${segCol[s.id]}"></span>`).join('')}</div>
   ${vizWrap({t:'cat',k:'pay',part:true,dn:'الحالة',mn:pmet==='n'?'عدد الدفعات':'المبلغ',ft:pmet==='n'?fmt(byS.reduce((x,s)=>x+s.n,0)):sar(byS.reduce((x,s)=>x+s.amt,0)),items:byS.filter(s=>s.n).map(s=>({id:s.id,l:L.pay[s.id],v:pmet==='n'?s.n:s.amt,f:pmet==='n'?fmt(s.n):sar(s.amt),sub:(pmet==='n'?sar(s.amt):cnt(s.n,W_PAY))+(DUE.includes(s.id)?' · بانتظار إجراء':'')}))},'hbar')}`,mSeg('paysts',pmet,[['amt','المبلغ'],['n','العدد']]))}
  </div><div class="col-xl-7">
- ${card('الصرف عبر الزمن',`المبالغ المصروفة حسب تاريخ الصرف، أو تاريخ التحويل عند غيابه (بتوقيت الرياض)، ${F.from||F.to?`ضمن فلتر التاريخ: ${rangeText()}`:'لكامل المدة المتاحة'}، مجمّعة ${GRAN_N[gran]}${UI.payGran==='auto'?' تلقائياً حسب طول المدة':''}. الإجمالي ${sar(winAmt)} في ${cnt(inWin.length,W_PAY)}. فلتر التاريخ هنا يُطبَّق على تاريخ الصرف.`,series.length?vizWrap(sd,'combo'):miniEmpty(F.from||F.to?'لا توجد دفعات مصروفة ضمن فلتر التاريخ المحدد.':'لا توجد دفعات مصروفة بتاريخ ضمن الفلاتر.'),granBtns)}
+ ${card('الصرف عبر الزمن',`المبالغ المصروفة حسب تاريخ تحويلها (بتوقيت الرياض)، ${F.from||F.to?`ضمن فلتر التاريخ: ${rangeText()}`:'لكامل المدة المتاحة'}، مجمّعة ${GRAN_N[gran]}${UI.payGran==='auto'?' تلقائياً حسب طول المدة':''}. الإجمالي ${sar(winAmt)} في ${cnt(inWin.length,W_PAY)}. فلتر التاريخ هنا يُطبَّق على تاريخ التحويل.`,series.length?vizWrap(sd,'combo'):miniEmpty(F.from||F.to?'لا توجد دفعات مصروفة ضمن فلتر التاريخ المحدد.':'لا توجد دفعات مصروفة بتاريخ ضمن الفلاتر.'),granBtns)}
  </div></div>
  ${(()=>{const FX=finCtx(A,P,Pay);return finProjRisk(P)+`<div class="row g-4"><div class="col-xl-5">${finYears(FX)}</div><div class="col-xl-7">${finControls(FX)}</div></div>`})()}
  ${finLocked()}
  ${card('جدول الدفعات','المستحقة أولاً، ثم الأحدث صرفاً.',`<div class="table-wrapper"><div class="overflow-auto"><table class="table align-middle"><thead><tr><th scope="col">رقم الطلب</th><th scope="col">المشروع</th><th scope="col">الدفعة</th><th scope="col">المبلغ</th><th scope="col">الحالة</th><th scope="col">تاريخ الصرف</th></tr></thead><tbody>
- ${rows.map(p=>{const par=p.proj||p.app;return `<tr ${p.proj?`data-act="proj" data-id="${p.proj.key}"`:''}><td class="num">${esc(p.app?p.app.id:(p.proj&&p.proj.appNo)||'—')}</td><td>${p.proj?`<button type="button" class="linkbtn" data-act="proj" data-id="${p.proj.key}">${esc(p.proj.title)}</button>`:esc(par?par.title:'—')}</td><td>${esc(p.title)}</td><td class="num">${esc(sar(p.amount))}</td><td>${pill('pay',p.st)}</td><td class="num">${p.paidAt?dAr(p.paidAt):p.transAt?`${dAr(p.transAt)}<span class="sub">تاريخ التحويل</span>`:'—'}</td></tr>`}).join('')}
+ ${rows.map(p=>{const par=p.proj||p.app;return `<tr ${p.proj?`data-act="proj" data-id="${p.proj.key}"`:''}><td class="num">${esc(p.app?p.app.id:(p.proj&&p.proj.appNo)||'—')}</td><td>${p.proj?`<button type="button" class="linkbtn" data-act="proj" data-id="${p.proj.key}">${esc(p.proj.title)}</button>`:esc(par?par.title:'—')}</td><td>${esc(p.title)}</td><td class="num">${esc(sar(p.amount))}</td><td>${pill('pay',p.st)}</td><td class="num">${p.transAt?dAr(p.transAt):p.paidAt?`${dAr(p.paidAt)}<span class="sub">تاريخ الإغلاق</span>`:'—'}</td></tr>`}).join('')}
  </tbody></table></div></div>
  ${psFoot('pay',UI.pdf?`أول ${fmt(rows.length)} من ${fmt(Pay.length)}`:`يُعرض <b class="num">${fmt((UI.payPage-1)*PZ+1)}–${fmt((UI.payPage-1)*PZ+rows.length)}</b> من <span class="num">${fmt(Pay.length)}</span>`,sorted.length,PZ,UI.pdf?'':pagerHTML(sorted.length,UI.payPage,'paypage','صفحات جدول الدفعات',PZ))}`)}`}
  <div class="locked"><div class="locked__preview" inert aria-hidden="true"><div class="row g-3">${['التقارير الدورية المتأخرة','التقارير المعتمدة','متوسط درجة التقييم','مشاريع بلا تقييم'].map(l=>`<div class="col-sm-6 col-xl-3"><section class="single-stats-widget"><span class="single-stats-widget__icon">${ic('doc-charts')}</span><div class="single-stats-widget__content"><span class="single-stats-widget__number">—</span><span class="single-stats-widget__label">${l}</span></div></section></div>`).join('')}</div></div>
@@ -3281,7 +3281,7 @@ const EXDEFS={
  'قيمة الطلبات المعتمدة':['إجمالي المبالغ المعتمدة.','مجموع المبلغ المعتمد للطلبات المعتمدة ضمن الفلاتر، ومقابله ما طلبته هذه الطلبات.'],
  'متوسط مدة دراسة المعتمدة':['كم استغرقت دراسة الطلب حتى اعتماده.','متوسط الأيام من بدء مرحلة الاستقبال حتى اكتمال مرحلة الاعتماد، للطلبات التي يتوفر فيها التاريخان.'],
  'المفاصل الحساسة حسب المنطقة':['المناطق التي يضغط فيها الطلب أو يطول فيها الانتظار، والمناطق بلا طلبات.','لكل منطقة الجهة المتقدمة: عدد الطلبات وحصتها، والجارية الآن، ومتوسط أيام انتظار الجارية في مرحلتها الحالية. «طلب مرتفع»: 5 طلبات فأكثر وحصة ضعف متوسط حصص المناطق التي فيها طلبات. «انتظار أطول من المعتاد»: 3 طلبات جارية فأكثر ومتوسط انتظار يزيد 25% على المتوسط العام.'],
- 'التدفقات النقدية: المتوقع والفعلي':['الصرف الذي تم، والصرف المتوقع في الفترات القادمة.','الفعلي: الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، بتاريخ صرفها أو تحويلها عند غيابه. المتوقع: الدفعات غير المصروفة وغير الملغاة، في موعد نهاية مرحلتها المقابلة في خطة المشروع؛ والمستحقة الآن أو المتأخرة تُحسب في الفترة الحالية.'],
+ 'التدفقات النقدية: المتوقع والفعلي':['الصرف الذي تم، والصرف المتوقع في الفترات القادمة.','الفعلي: الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، بتاريخ تحويلها (تاريخ الصرف). المتوقع: الدفعات غير المصروفة وغير الملغاة، في موعد نهاية مرحلتها المقابلة في خطة المشروع؛ والمستحقة الآن أو المتأخرة تُحسب في الفترة الحالية.'],
  'المصروف فعلياً':['ما صرفته المالية في النطاق المختار.','مجموع الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، ولها تاريخ صرف أو تحويل.'],
  'المتوقع صرفه':['ما ينتظر الصرف من الدفعات.','مجموع الدفعات غير المصروفة وغير الملغاة أو المرفوضة، التي أمكن تقدير موعدها.'],
  'مستحق أو متأخر عن موعده':['دفعات حان صرفها ولم تُصرف.','مجموع الدفعات بحالة مستحقة أو بانتظار إجراء، والدفعات الجديدة التي انتهت مرحلتها المقابلة في خطة المشروع ولم تُصرف.'],
@@ -4001,7 +4001,7 @@ function dateWindow(rows,dateF){const ds=rows.map(dateF).filter(Boolean).sort();
 /* ---- report catalog: what the builder (and AI) may combine ---- */
 const sumBy=(r,f)=>r.reduce((s,x)=>s+(f(x)||0),0);
 const DSN={apps:'طلبات المنح',projects:'المشاريع',pays:'الدفعات',tasks:'مراحل المشاريع المتبقية'},DSW={apps:W_APPS,projects:W_PROJ,pays:W_PAY,tasks:['مرحلة واحدة','مرحلتان','مراحل','مرحلة']};
-const DATEF={apps:a=>a.d,projects:p=>p.d,pays:p=>p.pd,tasks:t=>t.e},DATEN={apps:'تاريخ التقديم',projects:'تاريخ تقديم الطلب',pays:'تاريخ الصرف (أو التحويل)',tasks:'موعد المرحلة'};
+const DATEF={apps:a=>a.d,projects:p=>p.d,pays:p=>p.pd,tasks:t=>t.e},DATEN={apps:'تاريخ التقديم',projects:'تاريخ تقديم الطلب',pays:'تاريخ التحويل',tasks:'موعد المرحلة'};
 const paidOf=x=>sumBy(x.pays||[],y=>isSpent(y)?y.amount:0);
 const benOf=x=>{const b=x.b||(x.app&&x.app.b)||(x.proj&&x.proj.b);return b?BEN[b]:null};
 const orgSet=r=>new Set(r.map(a=>a.b).filter(Boolean));
@@ -4061,7 +4061,7 @@ const MET={
  pay_amt:{ds:'pays',n:'مبالغ الدفعات بكل حالاتها',u:'money',add:1,agg:r=>sumBy(r,p=>p.amount)},
  paid_amt:{ds:'pays',n:'المبالغ المصروفة',u:'money',add:1,agg:r=>sumBy(r,p=>isSpent(p)?p.amount:0)},
  due_amt:{ds:'pays',n:'المستحق غير المصروف',u:'money',add:1,agg:r=>sumBy(r,p=>DUE.includes(p.st)?p.amount:0)},
- paid_nodate:{ds:'pays',n:'دفعات «تم الدفع» بلا تاريخ صرف',u:'count',add:1,agg:r=>r.filter(p=>p.st==='paid'&&!p.paidAt).length},
+ paid_nodate:{ds:'pays',n:'دفعات «تم الدفع» بلا تاريخ تحويل',u:'count',add:1,agg:r=>r.filter(p=>p.st==='paid'&&!p.transAt).length},
  paid_norcpt:{ds:'pays',n:'دفعات «تم الدفع» بلا سند قبض',u:'count',add:1,agg:r=>r.filter(p=>p.st==='paid'&&!p.rcptAt).length},
  pay_cycle:{ds:'pays',n:'متوسط زمن الصرف',u:'days',add:0,agg:r=>{const v=r.filter(p=>p.st==='paid'&&p.created&&p.pd).map(p=>days(p.created,p.pd)).filter(x=>x!=null&&x>=0);return v.length?avg(v):null}}};
 const UFMT={count:v=>v==null?'—':fmt(v),money:v=>v==null?'—':sar(v),pct:v=>pctS(v),pct100:v=>v==null?'—':v.toFixed(0)+'%',days:v=>daysS(v),dec:v=>v==null?'—':v.toFixed(1),pctpt:v=>v==null?'—':(v>0?'+':'')+(v*100).toFixed(0)+' نقطة'};
@@ -4103,7 +4103,7 @@ function pairSpec(s,M,fv,rowsOf){
   const{lo,hi}=dateWindow([...pa,...pbd],q=>q.d),inW=q=>(!lo||q.d>=lo)&&(!hi||q.d<=hi),g=s.gran&&s.gran!=='auto'?s.gran:autoGran(lo,hi),ag=rr=>sumBy(rr,q=>q.v);
   const sa=lo&&hi?timeSeries(pa.filter(inW),q=>q.d,ag,lo,hi,g,true,fv):[],sb=lo&&hi?timeSeries(pbd.filter(inW),q=>q.d,ag,lo,hi,g,true,fv):[];
   const items=sa.map((o,i)=>({...o,v2:sb[i].v,f2:sb[i].f,c2:sb[i].c,cf2:sb[i].cf}));
-  return{...base,t:'time',items:items.some(i=>i.v||i.v2)?items:[],dn:'الفترة',g,n:r.length,dateN:'موعد المرحلة للمخطط وتاريخ الصرف للفعلي',miss:pb.length-pbd.length,missN:'دفعة مصروفة بلا تاريخ صرف',aria:`${A.n} و${B.n} ${GRAN_N[g]} على ${items.length} فترة`}}
+  return{...base,t:'time',items:items.some(i=>i.v||i.v2)?items:[],dn:'الفترة',g,n:r.length,dateN:'موعد المرحلة للمخطط وتاريخ التحويل للفعلي',miss:pb.length-pbd.length,missN:'دفعة مصروفة بلا تاريخ تحويل',aria:`${A.n} و${B.n} ${GRAN_N[g]} على ${items.length} فترة`}}
  const D=DIM[s.dim],r=rowsOf(),groups={};r.forEach(x=>dimKeys(x,s.dim).forEach(z=>{(groups[z]=groups[z]||[]).push(x)}));if(D.skipNone)delete groups.none;
  let items=Object.entries(groups).map(([id,gr])=>{const a=tot(gr,A),b=tot(gr,B);return{id,l:dimLab(s.dim,id,gr),v:a,v2:b,f:fv(a),f2:fv(b),sub:`${cnt(gr.length,DSW[M.ds])} · الصرف من المخطط ${a?pctS(b/a):'—'}`}}).filter(i=>i.v||i.v2);
  if(D.ord)items.sort((x,y)=>(D.ord.indexOf(x.id)+1||99)-(D.ord.indexOf(y.id)+1||99));else items.sort((x,y)=>(y.v+y.v2)-(x.v+x.v2));
@@ -4199,9 +4199,9 @@ const MD={
  pay_amt:['مجموع مبالغ الدفعات بكل حالاتها.','جمع مبالغ الدفعات، مصروفة أو مستحقة أو ملغاة.'],
  paid_amt:['مجموع ما صُرف فعلاً.','جمع مبالغ الدفعات المصروفة (تم الدفع، أو بانتظار سند القبض أو اعتماده).'],
  due_amt:['مبالغ دفعات مستحقة لم تُصرف بعد.','جمع الدفعات بحالات: مستحقة، وبانتظار الاعتماد، وبانتظار خطاب الدعم، وبانتظار سند القبض.'],
- paid_nodate:['دفعات «تم الدفع» لم يُسجَّل تاريخ صرفها.','عدّ الدفعات بحالة «تم الدفع» التي حقل تاريخ الصرف فيها فارغ.'],
+ paid_nodate:['دفعات «تم الدفع» لم يُسجَّل تاريخ تحويلها.','عدّ الدفعات بحالة «تم الدفع» التي حقل تاريخ التحويل فيها فارغ.'],
  paid_norcpt:['دفعات «تم الدفع» بلا سند قبض.','عدّ الدفعات بحالة «تم الدفع» التي حقل تاريخ سند القبض فيها فارغ.'],
- pay_cycle:['متوسط الأيام من إنشاء الدفعة حتى صرفها.','للدفعات المصروفة: الأيام من تاريخ إنشائها إلى تاريخ صرفها (أو تحويلها عند غيابه)، ثم المتوسط.']};
+ pay_cycle:['متوسط الأيام من إنشاء الدفعة حتى صرفها.','للدفعات المصروفة: الأيام من تاريخ إنشائها إلى تاريخ تحويلها (تاريخ الصرف)، ثم المتوسط.']};
 const DEFS={
  ...EXDEFS,...MXDEFS,
  'إجمالي المبالغ المعتمدة':MD.apps_appr,
@@ -4304,8 +4304,8 @@ const DEFS={
  'المتبقي':['المعتمد الذي لم يُصرف بعد.','المعتمد ناقص إجمالي المصروف.'],
  'الدفعات حسب الحالة':['توزيع الدفعات ومبالغها حسب حالتها.','جمع مبالغ الدفعات وعددها لكل حالة، وطول الشريط حسب المبلغ أو العدد حسب الاختيار.'],
  'دفعات مستحقة لم تُصرف':MD.due_amt,
- 'الصرف عبر الزمن':['المبالغ المصروفة في كل فترة زمنية، مع المجموع التراكمي.','جمع الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، حسب تاريخ صرفها أو تاريخ تحويلها عند غيابه، بتوقيت الرياض. فلتر التاريخ في هذا الرسم يُطبَّق على تاريخ الصرف.'],
- 'جدول الدفعات':['قائمة الدفعات مع حالتها ومبالغها وتواريخها.','تُرتَّب المستحقة أولاً، ثم الأحدث صرفاً.'],
+ 'الصرف عبر الزمن':['المبالغ المصروفة في كل فترة زمنية، مع المجموع التراكمي.','جمع الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، حسب تاريخ تحويلها، وهو تاريخ الصرف، بتوقيت الرياض. فلتر التاريخ في هذا الرسم يُطبَّق على تاريخ التحويل.'],
+ 'جدول الدفعات':['قائمة الدفعات مع حالتها ومبالغها وتواريخها.','تُرتَّب المستحقة أولاً، ثم الأحدث صرفاً. تاريخ الصرف هو تاريخ التحويل؛ وإن لم يُسجَّل يُعرض تاريخ إغلاق الدفعة مع الإشارة إليه.'],
  'التقارير الدورية والتقييم — قريباً':['تقارير ستُتاح حين توفّر واجهة البيانات حقولها.','لا تُحسب الآن: التقارير الدورية ونتائج التقييم غير متاحة في واجهة البيانات الحالية.']};
 /* definitions added or revised in round C (they override the earlier ones of the same name) */
 Object.assign(DEFS,{
@@ -4721,7 +4721,7 @@ const WMAP={overview:{'إجمالي المبالغ المعتمدة':['ov_appr',
  geo:{'التوزيع على مناطق المملكة':['geo_reg','geo_reg_n'],'حسب التصنيف أو المجال':['geo_cat'],'حسب الجهة المشرفة':['geo_sv'],'مزيج أنواع الجهات المتقدمة':['geo_bt']},
  portfolio:{'المؤشرات الرئيسية':['pf_status','pf_cr_avg','pf_stb_amt','@ceo','@grants','@cfo','@pmo','@board'],'صحة المشاريع':['@pmo','@pm','@ceo','@grants','@board'],'توزيع نسب الإنجاز':['pf_crb','pf_cr_avg'],'التنفيذ الخارجي والداخلي':['pf_at','pf_impl'],'مواعيد المراحل':['pf_late','pf_soon','@pmo','@pm'],'جدول المشاريع':['pf_table']},
  beneficiaries:{'أعلى جهات بالمبلغ المعتمد':['ben_top','ben_top_share'],'الجهات المتكررة الدعم':['ben_repeat'],'الجهات حسب الحالة':['ben_status','ben_wait'],'تراخيص منتهية أو تنتهي خلال يوماً':['ben_lic','cp_lic_exp','cp_lic_soon'],'جودة بيانات الجهات':['cp_dq','cp_orphan']},
- finance:{'إجمالي المصروف':['كل ما صرفته المالية من الدفعات.','جمع مبالغ الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض» ضمن الفلاتر، مع تفصيله بهذه الحالات الثلاث. النسبة من إجمالي المنح المعتمدة.'],'الدفعات حسب الحالة':['fin_status'],'دفعات مستحقة لم تُصرف':['fin_due','fin_due_list'],'الصرف عبر الزمن':['المبالغ المصروفة في كل فترة زمنية، مع المجموع التراكمي.','جمع الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، حسب تاريخ صرفها أو تاريخ تحويلها عند غيابه، بتوقيت الرياض. فلتر التاريخ في هذا الرسم يُطبَّق على تاريخ الصرف.'],'جدول الدفعات':['fin_table'],'التقارير الدورية والتقييم — قريباً':['@pmo','@pm','@impact','@board']}};
+ finance:{'إجمالي المصروف':['كل ما صرفته المالية من الدفعات.','جمع مبالغ الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض» ضمن الفلاتر، مع تفصيله بهذه الحالات الثلاث. النسبة من إجمالي المنح المعتمدة.'],'الدفعات حسب الحالة':['fin_status'],'دفعات مستحقة لم تُصرف':['fin_due','fin_due_list'],'الصرف عبر الزمن':['المبالغ المصروفة في كل فترة زمنية، مع المجموع التراكمي.','جمع الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، حسب تاريخ تحويلها، وهو تاريخ الصرف، بتوقيت الرياض. فلتر التاريخ في هذا الرسم يُطبَّق على تاريخ التحويل.'],'جدول الدفعات':['fin_table'],'التقارير الدورية والتقييم — قريباً':['@pmo','@pm','@impact','@board']}};
 Object.assign(WMAP.overview,{'الأثر وتحقيق الاستراتيجية':['@ceo','@board','@impact'],'تحقيق الوصية والاستراتيجية — بانتظار البيانات':['@ceo','@board','@impact'],'الطلبات المرفوضة':['@ceo','@grants','@board'],'الطلبات المعتمدة ومآلها':['@ceo','@grants','@pmo'],'الالتزام بزمن الخدمة SLA':['@ceo','@grants'],'الأعمال الجارية لدى الفرق':['@ceo','@grants','@reviewer'],'الطاقة الاستيعابية للفرق':['@ceo','@grants'],'أداء الأعضاء واللجان — بانتظار البيانات':['@ceo','@grants']});
 Object.assign(WMAP.geo,{'الطلبات ومآلها حسب المجال':['@ceo','@board','@grants'],'المفاصل الحساسة حسب المنطقة':['@ceo','@grants']});
 WMAP.geo['التوزيع على مناطق المملكة'].push('@ceo','@board','@relations','@impact');
@@ -4730,7 +4730,7 @@ WMAP.overview['مقارنة السنوات']=['@grants','@ceo','@cfo','@board'];
 Object.assign(WMAP.overview,{'أسباب إغلاق الطلبات':['@ceo','@grants','@reviewer','@board']});
 Object.assign(WMAP.portfolio,{'قمع المشاريع':['@ceo','@pmo','@board'],'المخطط الزمني لحالات المشاريع':['@ceo','@pmo']});
 Object.assign(WMAP.beneficiaries,{'أعلى وأقل 5 جهات تقييماً':['@ceo','@relations','@board']});
-Object.assign(WMAP.finance,{'التدفقات النقدية: المتوقع والفعلي':['الصرف الذي تم، والصرف المتوقع في الفترات القادمة.','الفعلي: الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، بتاريخ صرفها أو تحويلها عند غيابه. المتوقع: الدفعات غير المصروفة وغير الملغاة، في موعد نهاية مرحلتها المقابلة في خطة المشروع؛ والمستحقة الآن أو المتأخرة تُحسب في الفترة الحالية.']});
+Object.assign(WMAP.finance,{'التدفقات النقدية: المتوقع والفعلي':['الصرف الذي تم، والصرف المتوقع في الفترات القادمة.','الفعلي: الدفعات بحالة «تم الدفع»، و«بانتظار سند القبض من المستفيد»، و«بانتظار اعتماد سند القبض»، بتاريخ تحويلها (تاريخ الصرف). المتوقع: الدفعات غير المصروفة وغير الملغاة، في موعد نهاية مرحلتها المقابلة في خطة المشروع؛ والمستحقة الآن أو المتأخرة تُحسب في الفترة الحالية.']});
 Object.assign(WMAP.overview,{"تحويل الطلبات حسب شهر التقديم": ["@ceo", "@grants", "@board"], "الموعد المتوقع لحسم الطلبات الجارية": ["@grants", "@reviewer", "@ceo"], "عدد الاعتمادات في كل مرحلة": ["@grants", "@ceo", "@compliance"], "اتساق القرار مع درجة التقييم": ["@board", "@compliance", "@grants"], "ذروة التقديم حسب اليوم": ["@grants", "@reviewer"], "ذروة التقديم حسب الساعة": ["@grants", "@reviewer"]});
 Object.assign(WMAP.periods,{"استغلال سقف المشاريع النشطة": ["@grants", "@pmo", "@ceo"], "الإعلان وبدء التقديم": ["@grants", "@relations"], "التقديم في الأيام الأخيرة من الفترة": ["@grants", "@relations", "@reviewer"]});
 Object.assign(WMAP.geo,{"المنح لكل ألف نسمة": ["@ceo", "@board", "@impact"], "أكثر المؤشرات استخداماً": ["@impact", "@board"], "تخفيض المستهدف لكل مؤشر": ["@impact", "@grants"]});
