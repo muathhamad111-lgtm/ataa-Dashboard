@@ -81,11 +81,11 @@
 .fbar__row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fbar .dropdown-toggle,.fbar .btn{min-height:38px;display:inline-flex;align-items:center;gap:6px}
 .fbar__acts{display:flex;gap:6px;flex:none}
-@media (max-width:767.98px){#fbar .fbar__end{flex:1 1 100%;flex-wrap:wrap}#fbar .fbar__acts{flex:1 1 100%;flex-wrap:wrap;order:3}.fbar__acts .btn{flex:1 1 auto;justify-content:center}.hbrand__n{max-width:22ch}}
-.hbrand{display:flex;flex-direction:column;line-height:1.25;min-width:0}
-.hbrand__n{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42ch}
-.hbrand__s{font-size:12px;font-weight:400;opacity:.75;white-space:nowrap}
-.hbrand__s:empty{display:none}
+@media (max-width:767.98px){#fbar .fbar__end{flex:1 1 100%;flex-wrap:wrap}#fbar .fbar__acts{flex:1 1 100%;flex-wrap:wrap;order:3}.fbar__acts .btn{flex:1 1 auto;justify-content:center}.hbrand__n{max-width:20ch;font-size:16px}.hsync{display:none}}
+#brand-home{color:#fff;cursor:default}
+.hbrand__n{font-size:19px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch;min-width:0}
+.hsync{color:#fff;font-size:13px;white-space:nowrap;margin-inline-start:auto;margin-inline-end:12px}
+.hsync:empty{display:none}
 .fbar__val{font-weight:var(--tt-fw-bold);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fpop{min-width:280px;max-height:min(70vh,460px);overflow:auto}
 .fpop .dropdown-checks{max-height:none}
@@ -971,7 +971,7 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
  <div class="container-fluid">
   <div class="header__content"><div class="header__content-wrapper">
    <button type="button" class="header__icon-button-link d-lg-none hit" id="sb-open" data-act="sb-open" aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة" data-bs-toggle="tooltip" data-bs-title="القائمة"><span class="tticon-menu header__icon-button-icon" aria-hidden="true"></span></button>
-   <a class="header__brand d-lg-none" href="#reports" id="brand-home"><img src="img/ataa-icon.svg" alt="" width="30" height="25"><span class="hbrand"><span class="hbrand__n" id="hdr-ent">التقارير</span><span class="hbrand__s" id="syncAgo"></span></span></a>
+   <div class="header__brand d-lg-none" id="brand-home"><img src="img/ataa-icon.svg" alt="" width="34" height="28"><span class="hbrand__n" id="hdr-ent">التقارير</span></div>
    <ul class="header__menu">
     <li class="header__menu-item" data-admin><a class="header__menu-link" href="#tenants" data-route="tenants"><span class="tticon-building-office header__menu-icon" aria-hidden="true"></span>الجهات المربوطة</a></li>
    </ul>
@@ -980,6 +980,7 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
     <li class="header__icon-button-item"><a class="header__icon-button-link hit" href="#states" aria-label="حالات النظام" data-bs-toggle="tooltip" data-bs-title="حالات النظام"><span class="tticon-shield-info header__icon-button-icon" aria-hidden="true"></span></a></li>
     <li class="header__icon-button-item"><a class="header__icon-button-link hit" href="#connect" aria-label="بيانات الربط" data-bs-toggle="tooltip" data-bs-title="بيانات الربط"><span class="tticon-link header__icon-button-icon" aria-hidden="true"></span></a></li>
    </ul>
+   <span class="hsync num" id="syncAgo"></span>
    <div class="acct">
     <button type="button" class="acct__btn" id="acct-btn" data-act="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu"><span class="tticon-user-circle ic" aria-hidden="true"></span><span class="acct__label" id="acct-label">الحساب</span></button>
     <div class="acct__menu" id="acct-menu" role="menu" aria-labelledby="acct-btn">
@@ -3827,9 +3828,9 @@ const srcEnv=()=>String(META&&META.source||'').split(' — ')[0]||'بيئة ال
 function updHeader(){
  const sa=syncedAt();
  const nm=META&&META.entity_name||'التقارير';$('#ent-name').textContent=nm;$('#hdr-ent').textContent=nm;
- $('#syncAgo').textContent=sa?`آخر تحديث قبل ${minutesAr(Math.max(0,Math.round((Date.now()-sa)/6e4)))}`:'';
+ $('#syncAgo').textContent=sa?`آخر تحديث: ${riyadhFmt(sa,{year:'numeric',month:'2-digit',day:'2-digit'})} · ${riyadhFmt(sa,{hour:'numeric',minute:'2-digit'})}`:'';
  const envT=MODE!=='real'?'':META&&META.live?`ربط مباشر — ${SRC_HOST()} · سُحبت: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'medium'})}`:`${srcEnv()} — آخر مزامنة: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'medium'})}`;
- $('#brand-home').title=envT;
+ $('#syncAgo').title=[sa?`آخر تحديث قبل ${minutesAr(Math.max(0,Math.round((Date.now()-sa)/6e4)))}`:'',envT].filter(Boolean).join(' · ');
  $('#sb-data').textContent=MODE==='real'?(META&&META.live?'بيانات الربط المباشر':'بيانات '+srcEnv()):'بيانات توضيحية للتصميم';$('#fallback-banner').hidden=MODE!=='demo';
  if(viewName()==='reports'&&MODE!=='loading')renderFooter()}
 setInterval(updHeader,60000);
@@ -4948,8 +4949,7 @@ function applyRole(){
  $('#acct-name').textContent=ROLE==='admin'?'فريق TTS':'مستخدم منصة الجهة';
  $('#acct-desc').textContent=ROLE==='admin'?'إدارة الربط والمزامنة لكل الجهات':`مسجّل في ${ent}`;
  $('#sb-desc').textContent=ROLE==='admin'?'إدارة الربط — فريق TTS':ent;
- $('#brand-home').setAttribute('href',ROLE_HOME[ROLE]);
- $$('[data-act="role"]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===ROLE)));
+  $$('[data-act="role"]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===ROLE)));
  const c=$('#ctx-ent');if(c)c.textContent=ent;
  if(CLIENT){const ad=CLIENT.viewer==='admin',nm=META&&META.entity_name||CLIENT.name;
   $('#acct-label').textContent='الحساب';$('#acct-name').textContent=nm;$('#acct-desc').textContent=ad?'معاينة المدير لتقارير العميل':'تقارير منصتك';$('#sb-desc').textContent=nm;
