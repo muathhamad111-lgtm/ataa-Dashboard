@@ -67,7 +67,8 @@ body{min-height:100vh;background:var(--tt-bg-normal)}
 .top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
 .top b{font-size:17px}.top .sp{flex:1}
 .top .btn{min-height:38px}
-.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 40px}
+@media (max-width:760px){.wrap{padding:0 16px}}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:28px 0 20px}
 .head p{color:var(--tt-text-normal);margin:4px 0 0}
 .tw{background:var(--tt-bg-white)}
@@ -76,13 +77,19 @@ body{min-height:100vh;background:var(--tt-bg-normal)}
 .tw .table-header .input-group{margin-inline-start:auto;position:relative}
 .tw .table-header .input-group-text{position:absolute;top:50%;transform:translateY(-50%);right:12px!important;z-index:3;background:none;border:0;padding:0;color:var(--tt-text-subdued)}
 .tw .table-header .form-control{padding-right:36px;border-color:var(--tt-border-normal)}
-.tw .table{margin:0}
+.tw .table{margin:0;table-layout:fixed;width:100%}
+.tw col.c-cl{width:26%}.tw col.c-ln{width:25%}.tw col.c-st{width:12%}.tw col.c-sy{width:18%}.tw col.c-lg{width:11%}.tw col.c-ac{width:164px}
+.tw .table td{padding-top:14px;padding-bottom:14px}
+.tw .table td>*{min-width:0}
+.cl small,.lnk code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw .sy{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tt-text-subdued);font-size:13px}
 .tw .table td,.tw .table th{vertical-align:middle}
-.tw .table th:last-child,.tw .table td:last-child{text-align:end;width:1%;white-space:nowrap}
+.tw .table th:last-child,.tw .table td:last-child{text-align:end;white-space:nowrap}
 .tw .table td.text-body-sm>span:first-child,.tw .dt{white-space:nowrap}
 .cl b{display:block;color:var(--tt-text-loud)}.cl small{display:block;color:var(--tt-text-subdued)}
 .acts{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px}
-.lnk{display:flex;align-items:center;gap:6px;max-width:340px}
+.lnk{display:flex;align-items:center;gap:6px;min-width:0}
+.lnk code{flex:0 1 auto;min-width:0}
 .lnk code{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tt-text-normal);background:none;padding:0;direction:ltr}
 dialog{border:0;padding:0;background:transparent;max-width:min(560px,calc(100vw - 32px));width:100%}
 dialog::backdrop{background:rgba(10,8,20,.5)}
@@ -96,7 +103,7 @@ dialog .modal-body{padding:24px;text-align:start}
 .toastx{position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:24px;z-index:3000;min-width:260px;max-width:90vw}
 .empty{padding:48px 16px;text-align:center;color:var(--tt-text-normal)}
 .empty .ic{font-size:40px;color:var(--tt-text-subdued)}
-@media (max-width:760px){.tw .table thead{display:none}.tw .table,.tw .table tbody{display:block}.tw .table tr{display:grid;gap:6px;padding:14px 16px;border-bottom:1px solid var(--tt-border-normal)}.tw .table tr:last-child{border-bottom:0}.tw .table td{border:0;padding:2px 0;text-align:start!important;width:auto!important}.lnk{max-width:100%}.tw .table-header .input-group{margin-inline-start:0;flex-basis:100%}}
+@media (max-width:1100px){.tw .table thead,.tw colgroup{display:none}.tw .table td{padding-inline:0!important}.cl small{text-align:right}.lnk{justify-content:flex-start}.tw .table td:last-child{text-align:start!important}.tw .table td[data-l]::before{content:attr(data-l) " · ";display:inline;color:var(--tt-text-subdued);font-size:13px}.tw .table td.cl{padding-bottom:4px!important}.tw .table,.tw .table tbody{display:block}.tw .table tr{display:grid;gap:6px;padding:14px 16px;border-bottom:1px solid var(--tt-border-normal)}.tw .table tr:last-child{border-bottom:0}.tw .table td{border:0;padding:2px 0;text-align:start!important;width:auto!important}.lnk{max-width:100%}.tw .table-header .input-group{margin-inline-start:0;flex-basis:100%}}
 .is-busy{opacity:.7;pointer-events:none}
 .more{position:relative}
 .more.open .dropdown-menu{display:block}
@@ -105,6 +112,7 @@ dialog .modal-body{padding:24px;text-align:start}
 .more .dropdown-item .ic{font-size:18px;color:inherit;opacity:.75}
 .more .dropdown-item.is-danger{color:#ff8a8a}
 .table-responsive{overflow:visible}
+@media (min-width:761px) and (max-width:1100px){.tw .table tr{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px}.tw .table td.cl,.tw .table td:nth-child(2),.tw .table td:last-child{grid-column:1/-1}}
 </style>
 <script>/*PORTAL-CONFIG*/</script>
 </head>
@@ -215,7 +223,7 @@ let LIST=[];
 async function load(){let r;try{r=await fetch('/admin/clients',{credentials:'same-origin',cache:'no-store'});r=await r.json()}catch(e){r={}}
  if(!r.ok){$('#list').innerHTML=`<div class="alert alert-danger mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>تعذّر تحميل العملاء. <a href="/admin">أعد تسجيل الدخول</a>.</div></div>`;return}
  LIST=r.clients;render()}
-const cnt=c=>{const n=(c.counts&&c.counts.funding_applications)||0,p=(c.counts&&c.counts.projects)||0,b=(c.counts&&c.counts.beneficiaries)||0;return `<span class="num">${b}</span> مستفيداً · <span class="num">${n}</span> طلباً · <span class="num">${p}</span> مشروعاً`};
+const cnt=c=>{const n=(c.counts&&c.counts.funding_applications)||0,p=(c.counts&&c.counts.projects)||0,b=(c.counts&&c.counts.beneficiaries)||0;return `<span class="num">${b}</span> مستفيد · <span class="num">${n}</span> طلب · <span class="num">${p}</span> مشروع`};
 function badge(c){
  if(c.disabled)return'<span class="status status--gray">موقوف</span>';
  if(!c.email)return'<span class="status status--warning">بلا بريد</span>';
@@ -228,12 +236,12 @@ function render(){const L=$('#list');
  const q=(UIQ||'').trim().toLowerCase(),R=LIST.filter(c=>!q||(c.name+' '+c.id+' '+c.platform).toLowerCase().includes(q));
  L.innerHTML=`<div class="table-wrapper tw"><div class="table-header"><h2 class="table-title"><span class="tticon-building-office table-title-icon" aria-hidden="true"></span>قائمة العملاء <span class="number-badge num text-body-sm">${LIST.length}</span></h2>
   <span class="input-group"><span class="tticon-search input-group-text" aria-hidden="true"></span><input class="form-control" type="search" id="q" value="${esc(UIQ)}" placeholder="بحث بالاسم أو الرابط" aria-label="بحث في العملاء" autocomplete="off"></span></div>
-  ${R.length?`<table class="table align-middle"><thead><tr><th scope="col">العميل</th><th scope="col">رابط التقارير</th><th scope="col">الحالة</th><th scope="col">آخر مزامنة</th><th scope="col">آخر دخول</th><th scope="col">الإجراءات</th></tr></thead><tbody>${R.map(c=>`<tr>
-  <td class="cl"><b>${esc(c.name)}</b><small class="en">${c.email?esc(c.email):'<span class="text-warning">بلا بريد</span>'}</small><small class="en">${esc(c.platform.replace(/^https:\/\//,''))}</small></td>
-  <td><div class="lnk"><code class="en">${esc(linkOf(c.id))}</code><button class="btn btn-sm btn-white btn-square" data-a="copy" data-id="${esc(c.id)}" aria-label="نسخ رابط ${esc(c.name)}" title="نسخ الرابط"><span class="tticon-copy btn-icon"></span></button></div></td>
-  <td>${badge(c)}</td>
-  <td class="text-body-sm">${c.synced_at?`<span class="dt">${esc(fmtDate(c.synced_at))}</span>`+`<div class="text-subdued">${cnt(c)}</div>`:'—'}</td>
-  <td class="text-body-sm"><span class="dt">${esc(fmtDate(c.last_login))}</span></td>
+  ${R.length?`<table class="table align-middle"><colgroup><col class="c-cl"><col class="c-ln"><col class="c-st"><col class="c-sy"><col class="c-lg"><col class="c-ac"></colgroup><thead><tr><th scope="col">العميل</th><th scope="col">رابط التقارير</th><th scope="col">الحالة</th><th scope="col">آخر مزامنة</th><th scope="col">آخر دخول</th><th scope="col">الإجراءات</th></tr></thead><tbody>${R.map(c=>`<tr>
+  <td class="cl"><b>${esc(c.name)}</b>${c.email?`<small class="en" title="${esc(c.email)}">${esc(c.email)}</small>`:''}<small class="en">${esc(c.platform.replace(/^https:\/\//,''))}</small></td>
+  <td><div class="lnk"><code class="en" title="${esc(linkOf(c.id))}">${esc(linkOf(c.id))}</code><button class="btn btn-sm btn-white btn-square" data-a="copy" data-id="${esc(c.id)}" aria-label="نسخ رابط ${esc(c.name)}" title="نسخ الرابط"><span class="tticon-copy btn-icon"></span></button></div></td>
+  <td data-l="الحالة">${badge(c)}</td>
+  <td class="text-body-sm" data-l="آخر مزامنة">${c.synced_at?`<span class="dt">${esc(fmtDate(c.synced_at))}</span>`+`<span class="sy">${cnt(c)}</span>`:'—'}</td>
+  <td class="text-body-sm" data-l="آخر دخول"><span class="dt">${esc(fmtDate(c.last_login))}</span></td>
   <td><div class="acts">
    <a class="btn btn-sm btn-white" href="/${esc(c.id)}/report" target="_blank" rel="noopener">فتح التقرير</a>
    <div class="more"><button class="btn btn-sm btn-white btn-square" data-a="more" aria-haspopup="true" aria-expanded="false" aria-label="إجراءات ${esc(c.name)}" title="المزيد"><span class="tticon-dots-horizontal btn-icon"></span></button>
