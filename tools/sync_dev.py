@@ -36,6 +36,47 @@ def arg(name, default=None):
 if arg("--out"):  # على الخادم: تُكتب البيانات خارج مجلد الكود
     OUT = Path(arg("--out"))
 
+LABELS = {"beneficiaries": "الجهات المستفيدة", "funding-periods": "فترات المنح",
+          "funding-applications": "طلبات المنح", "projects": "المشاريع"}
+
+
+class Progress:
+    """يكتب تقدم المزامنة في ملف JSON (--progress) بعد كل صفحة، لتعرضه اللوحة شريطاً."""
+
+    def __init__(self, path):
+        self.path = Path(path) if path else None
+        self.t0 = time.time()
+        self.phase = "counting"
+        self.steps = {k: {"key": k, "label": v, "rows": 0, "total": None, "pages": 0, "total_pages": None} for k, v in LABELS.items()}
+        self.write()
+
+    def update(self, key, **kw):
+        self.steps[key].update(kw)
+        self.write()
+
+    def write(self):
+        if not self.path:
+            return
+        st = list(self.steps.values())
+        known = all(x["total_pages"] is not None for x in st)
+        done_p = sum(x["pages"] for x in st)
+        total_p = sum(x["total_pages"] or 0 for x in st) if known else None
+        el = time.time() - self.t0
+        d = {"phase": self.phase, "elapsed": round(el), "pages": done_p, "total_pages": total_p,
+             "percent": (100 if self.phase == "writing" else round(min(99, 100 * done_p / total_p), 1)) if total_p else 0,
+             "eta": round(el / done_p * (total_p - done_p)) if total_p and done_p >= 3 and self.phase == "fetching" else None,
+             "steps": st, "updated_at": time.time()}
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(self.path)
+        except OSError:
+            pass
+
+
+PROG = None
+
 
 def load_env():
     env = {}
@@ -99,12 +140,25 @@ class Client:
                 time.sleep(2 * (attempt + 1))
         raise SystemExit(f"failed after retries: {path}")
 
+    def count(self, endpoint):
+        """عدد السجلات قبل السحب، ليُعرف المتبقي من البداية."""
+        d = self.get(f"/{endpoint}?per_page=1&page=1")
+        m = d.get("meta") or {}
+        total = m.get("total")
+        if total is None:
+            total = m.get("last_page")
+        if total is None:
+            return None
+        return int(total)
+
     def all(self, endpoint, extra=""):
         rows, page = [], 1
         while True:
             d = self.get(f"/{endpoint}?per_page={PER_PAGE}&page={page}{extra}")
             rows += d.get("data") or []
             last = (d.get("meta") or {}).get("last_page") or 1
+            if PROG:
+                PROG.update(endpoint, rows=len(rows), pages=page, total_pages=max(last, page))
             if page >= last:
                 return rows
             page += 1
@@ -204,6 +258,13 @@ def main():
     out_dir = OUT if tid == "dev" else OUT / "tenants" / tid
     c = Client(env)
     t0 = time.time()
+    global PROG
+    PROG = Progress(arg("--progress"))
+    for k in LABELS:
+        n = c.count(k)
+        PROG.update(k, total=n, total_pages=None if n is None else max(1, -(-n // PER_PAGE)))
+    PROG.phase = "fetching"
+    PROG.write()
     raw = {
         "beneficiaries": c.all("beneficiaries"),
         "funding-periods": c.all("funding-periods"),
@@ -211,6 +272,8 @@ def main():
                                       "&include=items,stages,evaluation,payments,reports,tasks"),
         "projects": c.all("projects", "&include=payments,reports,tasks"),
     }
+    PROG.phase = "writing"
+    PROG.write()
     ben_types = {b["id"]: b.get("beneficiary_type") for b in raw["beneficiaries"]}
     live = lambda rows: [r for r in rows if not r.get("deleted_at")]
     data = {

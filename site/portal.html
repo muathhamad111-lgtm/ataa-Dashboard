@@ -82,6 +82,7 @@ body{min-height:100vh;background:var(--tt-bg-normal)}
 .tw .table td{padding-top:14px;padding-bottom:14px}
 .tw .table td>*{min-width:0}
 .cl small,.lnk code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msync{display:grid;gap:6px}.msync .progress{height:8px}.msync .sy{white-space:normal}
 .tw .sy{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tt-text-subdued);font-size:13px}
 .tw .table td,.tw .table th{vertical-align:middle}
 .tw .table th:last-child,.tw .table td:last-child{text-align:end;white-space:nowrap}
@@ -231,7 +232,16 @@ function badge(c){
  if(c.must_change)return'<span class="status status--warning">لم يدخل بعد</span>';
  if(!c.linked)return'<span class="status status--info">بانتظار ربط منصته</span>';
  return'<span class="status status--success">مربوط</span>'}
-function render(){const L=$('#list');
+function syncCell(c){const st=c.sync||{};
+ if(st.running){const p=st.progress||{},pct=Math.round(+p.percent||0);
+  return `<div class="msync"><div class="progress" role="progressbar" aria-label="تقدم مزامنة ${esc(c.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="progress-bar" style="width:${pct}%"></div></div>
+   <span class="sy">${p.phase==='counting'||!p.phase?'جارٍ حساب السجلات…':p.phase==='writing'?'جارٍ الحفظ…':`جارٍ السحب · <b class="num">${pct}%</b>${p.eta!=null?` · يتبقى <span class="num">${p.eta<60?'&lt;1':Math.round(p.eta/60)}</span> د`:''}`}</span></div>`}
+ const last=c.synced_at?`<span class="dt">${esc(fmtDate(c.synced_at))}</span><span class="sy">${cnt(c)}</span>`:'—';
+ return last+(st.error?`<span class="sy text-danger">${st.error==='timeout'?'توقفت آخر مزامنة (تجاوزت ساعتين)':'تعذّرت آخر مزامنة'}</span>`:'')}
+let pollT=null;
+function pollList(){clearTimeout(pollT);if(LIST.some(c=>c.sync&&c.sync.running))pollT=setTimeout(async()=>{let r;try{r=await (await fetch('/admin/clients',{credentials:'same-origin',cache:'no-store'})).json()}catch(e){r=null}
+ if(r&&r.ok){LIST=r.clients;if(!document.querySelector('.more.open')&&!$('#dlg').open){qFocus=document.activeElement&&document.activeElement.id==='q';render();qFocus=false}}pollList()},4000)}
+function render(){const L=$('#list');setTimeout(pollList,0);
  if(!LIST.length){L.innerHTML=`<div class="empty"><span class="tticon-building-office ic" aria-hidden="true"></span><p class="mt-2 mb-3">لا يوجد عملاء بعد.</p><button class="btn btn-primary" data-a="add">إضافة أول عميل</button></div>`;return}
  const q=(UIQ||'').trim().toLowerCase(),R=LIST.filter(c=>!q||(c.name+' '+c.id+' '+c.platform).toLowerCase().includes(q));
  L.innerHTML=`<div class="table-wrapper tw"><div class="table-header"><h2 class="table-title"><span class="tticon-building-office table-title-icon" aria-hidden="true"></span>قائمة العملاء <span class="number-badge num text-body-sm">${LIST.length}</span></h2>
@@ -240,7 +250,7 @@ function render(){const L=$('#list');
   <td class="cl"><b>${esc(c.name)}</b>${c.email?`<small class="en" title="${esc(c.email)}">${esc(c.email)}</small>`:''}<small class="en">${esc(c.platform.replace(/^https:\/\//,''))}</small></td>
   <td><div class="lnk"><code class="en" title="${esc(linkOf(c.id))}">${esc(linkOf(c.id))}</code><button class="btn btn-sm btn-white btn-square" data-a="copy" data-id="${esc(c.id)}" aria-label="نسخ رابط ${esc(c.name)}" title="نسخ الرابط"><span class="tticon-copy btn-icon"></span></button></div></td>
   <td data-l="الحالة">${badge(c)}</td>
-  <td class="text-body-sm" data-l="آخر مزامنة">${c.synced_at?`<span class="dt">${esc(fmtDate(c.synced_at))}</span>`+`<span class="sy">${cnt(c)}</span>`:'—'}</td>
+  <td class="text-body-sm" data-l="آخر مزامنة">${syncCell(c)}</td>
   <td class="text-body-sm" data-l="آخر دخول"><span class="dt">${esc(fmtDate(c.last_login))}</span></td>
   <td><div class="acts">
    <a class="btn btn-sm btn-white" href="/${esc(c.id)}/report" target="_blank" rel="noopener">فتح التقرير</a>
@@ -302,8 +312,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
    Object.assign(c,r.client);render();close();toast('حُفظت التعديلات')});return}
  if(a==='toggle'){busy(b,true);const r=await post(`/api/admin/clients/${c.id}`,{disabled:!c.disabled});busy(b,false);
   if(!r.ok)return toast(r.error||'تعذّر التنفيذ','danger');Object.assign(c,r.client);render();toast(c.disabled?'أُوقف وصول العميل':'أُعيد تفعيل العميل');return}
- if(a==='sync'){busy(b,true);b.textContent='جارٍ المزامنة…';const r=await post(`/api/admin/clients/${c.id}/sync`);
-  if(!r.ok){render();return toast(r.error||'تعذّرت المزامنة','danger')}Object.assign(c,r.client);render();toast('تمت مزامنة بيانات '+c.name);return}
+ if(a==='sync'){const r=await post(`/api/admin/clients/${c.id}/sync`);
+  if(!r.ok){render();return toast(r.error||'تعذّر بدء المزامنة','danger')}Object.assign(c,r.client);render();toast('بدأت مزامنة بيانات '+c.name+'، ويظهر تقدمها في الجدول.');return}
  if(a==='del'){dlg('حذف العميل',`<p class="text-body-md text-normal">سيُحذف «${esc(c.name)}» ومفتاح منصته من الخادم، ويتوقف رابط تقاريره فوراً. لا يمكن التراجع عن الحذف.</p>
    <div class="dlg-acts"><button class="btn btn-danger" data-a="delok" data-id="${esc(c.id)}">حذف نهائياً</button><button class="btn btn-white" data-a="close">إلغاء</button></div>`);return}
  if(a==='delok'){busy(b,true);const r=await post(`/api/admin/clients/${c.id}/delete`);busy(b,false);if(!r.ok)return toast(r.error||'تعذّر الحذف','danger');

@@ -414,6 +414,17 @@ body[data-role="admin"] [data-entity]{display:none!important}
 body:not([data-role="admin"]) [data-admin-only]{display:none!important}
 .acct{position:relative;display:flex;align-items:center}
 .acct__out{margin-inline-start:8px}
+.syncp .card__body{display:grid;gap:12px}
+.syncp__head{display:flex;align-items:center;gap:12px}.syncp__head .grow{flex:1;min-width:0}
+.syncp__ic{font-size:24px;color:var(--tt-primary-100);animation:syncspin 1.6s linear infinite}
+@keyframes syncspin{to{rotate:-1turn}}
+@media (prefers-reduced-motion:reduce){.syncp__ic{animation:none}}
+.syncp__pct{font-size:22px;color:var(--tt-text-loud)}
+.syncp .progress{height:10px}.syncp .progress-bar{transition:width .8s ease}
+.syncp__steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.syncp__steps li{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--tt-border-normal);border-radius:10px;font-size:14px;color:var(--tt-text-normal)}
+.syncp__steps li .ic{font-size:18px;color:var(--tt-text-disabled)}
+.syncp__steps li.is-done .ic{color:var(--tt-green-200,#1f9d55)}.syncp__steps li.is-now{border-color:var(--tt-primary-100)}.syncp__steps li.is-now .ic{color:var(--tt-primary-100)}
 html:not([data-client]) #btn-logout{display:none}
 @media (max-width:600px){.acct__out .acct__label{display:none}}
 .acct__btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font:inherit;cursor:pointer}
@@ -997,6 +1008,11 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
   </div>
  </div>
 
+ <section class="card syncp mb-3" id="syncp" hidden aria-labelledby="syncp-t"><div class="card__body">
+  <div class="syncp__head"><span class="tticon-refresh ic syncp__ic" aria-hidden="true"></span><div class="grow"><strong class="d-block text-loud" id="syncp-t">جارٍ سحب البيانات من منصتك</strong><p class="text-body-sm text-subdued mb-0" id="syncp-s" aria-live="polite"></p></div><b class="num syncp__pct" id="syncp-p">0%</b></div>
+  <div class="progress" role="progressbar" aria-labelledby="syncp-t" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="syncp-pb"><div class="progress-bar" id="syncp-bar" style="width:0%"></div></div>
+  <ul class="syncp__steps" id="syncp-steps"></ul>
+ </div></section>
  <div class="alert alert-warning mb-3" id="fallback-banner" role="status" hidden><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div><strong class="d-block">بيانات توضيحية — تعذّر تحميل بيانات بيئة التطوير</strong><p class="text-body-sm">تعمل اللوحة الآن على بيانات مولَّدة متسقة. شغّلها عبر الخادم المحلي لعرض البيانات الفعلية.</p></div></div>
  <div id="fbar-sent" aria-hidden="true"></div>
  <section class="card fbar" id="fbar" aria-label="الفلاتر"></section>
@@ -5022,6 +5038,12 @@ async function refreshNow(btn){
  try{
   if(LIVE){let raw;try{raw=await liveSync(LIVE,()=>{})}catch(e){toast(linkErr(e),'danger');return}
    applyRaw(raw);if(viewName()==='reports'){updateFilterUI();renderTab()}else route();toast('تم سحب البيانات من المنصة مباشرة','success');return}
+  if(CLIENT){let r;try{r=await fetch('api/refresh',{method:'POST',credentials:'same-origin',cache:'no-store'})}catch(e){r=null}
+   if(r&&r.status===404){toast('لم تُربط منصتك بعد. اربطها من «ربط منصتك» في قائمة الحساب.','warning');return}
+   if(!r||!r.ok){toast('تعذّر بدء التحديث الآن، حاول بعد قليل.','warning');return}
+   const j=await r.json();syncWas=true;syncShow(j.sync);clearTimeout(syncTimer);syncTimer=setTimeout(syncPoll,2500);
+   $('#syncp').scrollIntoView({behavior:'smooth',block:'nearest'});
+   toast(j.started?'بدأ سحب البيانات من منصتك. يظهر التقدم أعلى الصفحة.':'سحب البيانات جارٍ بالفعل، ويظهر تقدمه أعلى الصفحة.','success');return}
   let r;try{r=await fetch('api/refresh'+(TENANT!=='dev'?'?tenant='+encodeURIComponent(TENANT):''),{method:'POST',credentials:'same-origin',cache:'no-store'})}catch(e){r=null}
   if(r&&r.status===409){toast('تجري مزامنة بالفعل الآن، حاول بعد لحظات.','warning');return}
   if(r&&r.status===429){toast('طلبات تحديث كثيرة، حاول بعد دقيقة.','warning');return}
@@ -5032,6 +5054,27 @@ async function refreshNow(btn){
   toast(`تم تحديث البيانات من المنصة — ${riyadhFmt(syncedAt()||new Date(),{timeStyle:'medium'})}`,'success');
  }catch(e){toast('تعذّر إعادة تحميل البيانات بعد المزامنة.','danger')}
  finally{refreshing=false;btn.disabled=false;btn.classList.remove('is-busy');lab.textContent=old}}
+
+/* ---------- sync progress (client links): the server syncs in the background and reports progress ---------- */
+let syncTimer=null,syncWas=false;
+const minsAr=s=>s<60?'أقل من دقيقة':s<3600?`${fmt(Math.round(s/60))} دقيقة`:`${fmt(Math.floor(s/3600))} ساعة و${fmt(Math.round(s%3600/60))} دقيقة`;
+function syncShow(st){const box=$('#syncp');if(!box)return;if(!st||!st.running){box.hidden=true;return}
+ box.hidden=false;const p=st.progress||{},pct=Math.max(0,Math.min(100,+p.percent||0)),steps=p.steps||[];
+ $('#syncp-p').textContent=fmt(Math.round(pct))+'%';$('#syncp-bar').style.width=pct+'%';$('#syncp-pb').setAttribute('aria-valuenow',String(Math.round(pct)));
+ $('#syncp-s').textContent=!p.phase||p.phase==='counting'?'جارٍ حساب عدد السجلات في منصتك…':p.phase==='writing'?'اكتمل السحب. جارٍ حفظ البيانات وتجهيز التقارير…'
+  :`اكتمل ${fmt(p.pages||0)} من ${p.total_pages?fmt(p.total_pages):'…'} دفعة${p.eta!=null?` · المتبقي تقريباً ${minsAr(p.eta)}`:''} · مضى ${minsAr(p.elapsed||0)}. يمكنك متابعة التصفح، وستتحدث الأرقام عند الانتهاء.`;
+ const now=steps.findIndex(x=>x.total_pages==null||x.pages<x.total_pages);
+ $('#syncp-steps').innerHTML=steps.map((x,i)=>{const done=x.total_pages!=null&&x.pages>=x.total_pages,cur=i===now&&p.phase==='fetching';
+  return `<li class="${done?'is-done':cur?'is-now':''}"><span class="tticon-${done?'check-circle-fill':cur?'refresh':'clock-dashed-fill'} ic" aria-hidden="true"></span><span>${esc(x.label)}: <b class="num">${fmt(x.rows||0)}</b>${x.total!=null?` من <span class="num">${fmt(x.total)}</span>`:''}</span></li>`}).join('')}
+async function syncReload(){const had=!!syncedAt();if(!had){location.reload();return}
+ try{const raw=await loadReal(()=>{});adopt(normalize(raw),'real');loadSaved();buildFbar();updHeader();if(viewName()==='reports'){updateFilterUI();renderTab()}else route();
+  toast(`اكتمل سحب البيانات — ${riyadhFmt(syncedAt()||new Date(),{timeStyle:'medium'})}`,'success')}catch(e){location.reload()}}
+async function syncPoll(){if(!CLIENT)return;clearTimeout(syncTimer);let r=null;
+ try{const x=await fetch('api/status',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}'});r=x.ok?await x.json():null}catch(e){}
+ if(!r||!r.ok){syncTimer=setTimeout(syncPoll,8000);return}
+ const st=r.sync||{};syncShow(st);
+ if(st.running){syncWas=true;syncTimer=setTimeout(syncPoll,document.hidden?10000:3000);return}
+ if(syncWas){syncWas=false;if(st.error)toast(st.error==='timeout'?'توقفت المزامنة لأنها تجاوزت ساعتين. البيانات المعروضة من آخر مزامنة ناجحة.':'تعذّر سحب البيانات من منصتك. البيانات المعروضة من آخر مزامنة ناجحة.','danger');else syncReload()}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -5225,6 +5268,7 @@ loadLayout();
 window.addEventListener('hashchange',route);
 route();
 $('#tabpanel').innerHTML=loadingHTML(0,FILES.length,'');
+if(CLIENT)syncPoll();
 (async()=>{
  let raw,mode='real';
  try{raw=await loadReal((d,t,n)=>{const p=$('#tabpanel');if(MODE==='loading'&&p)p.innerHTML=loadingHTML(d,t,n)})}

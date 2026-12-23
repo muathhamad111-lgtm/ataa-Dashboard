@@ -282,15 +282,43 @@ def drop_data(cid):
         pass
 
 
-def run_sync(cid):
+JOBS = {}  # آخر نتيجة مزامنة لكل عميل في هذه العملية: {"error", "finished"}
+ACTIVE = set()  # مزامنات تعمل الآن من هذه العملية؛ إعادة التشغيل بعد النشر تنتظرها
+
+
+def start_sync(cid):
+    """يبدأ المزامنة في الخلفية ويعود فوراً. False إن كانت مزامنة العميل جارية."""
     import fcntl
     OUT.mkdir(parents=True, exist_ok=True)
-    with open(R.LOCK_FILE, "w") as lk:
+    lk = open(R.lock_path(cid), "a")
+    try:
+        fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        lk.close()
+        return False
+    JOBS.pop(cid, None)
+    ACTIVE.add(cid)
+
+    def run():
         try:
-            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return None, "busy"
-        return R.sync(cid)
+            meta, err = R.sync(cid)
+            JOBS[cid] = {"error": err, "finished": time.time()}
+            log("sync", cid, err or json.dumps((meta or {}).get("counts")))
+        finally:
+            ACTIVE.discard(cid)
+            lk.close()
+
+    threading.Thread(target=run, daemon=True).start()
+    return True
+
+
+def sync_state(cid):
+    running = R.is_running(cid)
+    st = {"running": running, "progress": R.progress_of(cid) if running else None}
+    j = JOBS.get(cid)
+    if not running and j and j.get("error") and time.time() - j["finished"] < 3600:
+        st["error"] = j["error"]
+    return st
 
 
 EMAIL = re.compile(r"[^@\s]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+")
@@ -308,7 +336,7 @@ def client_view(cid, c):
         "disabled": bool(c.get("disabled")), "has_password": bool(c.get("pw")),
         "must_change": bool(c.get("must_change")), "linked": (KEYS / f"{cid}.env").is_file(),
         "keys_set_at": c.get("keys_set_at"), "last_login": c.get("last_login"), "created_at": c.get("created_at"),
-        "synced_at": m.get("synced_at"), "counts": m.get("counts") or {},
+        "synced_at": m.get("synced_at"), "counts": m.get("counts") or {}, "sync": sync_state(cid),
     }
 
 
@@ -649,9 +677,7 @@ class Handler(BaseHTTPRequestHandler):
             if act == "sync":
                 if not (KEYS / f"{cid}.env").is_file():
                     return self.json(400, {"ok": False, "error": "لم يُدخل العميل مفاتيح منصته بعد."})
-                meta, err = run_sync(cid)
-                if err:
-                    return self.json(409 if err == "busy" else 502, {"ok": False, "error": "تجري مزامنة أخرى الآن." if err == "busy" else "تعذّر سحب البيانات من منصة العميل."})
+                start_sync(cid)  # إن كانت جارية فالعرض يتابعها
             log("client updated", cid, act or "edit", ip)
             return self.json(200, {"ok": True, "client": client_view(cid, clients()[cid])})
         return self.json(404, {"ok": False})
@@ -689,12 +715,11 @@ class Handler(BaseHTTPRequestHandler):
         if rest == ["refresh"] and (s and not s.get("must_change") or a and not a.get("must_change")):
             if not (KEYS / f"{cid}.env").is_file():
                 return self.json(404, {"ok": False, "error": "لم تُربط المنصة بعد"})
-            meta, err = run_sync(cid)
-            if err:
-                code = {"busy": 409, "timeout": 504}.get(err, 502)
-                return self.json(code, {"ok": False, "error": err})
-            log("refresh", cid, json.dumps((meta or {}).get("counts")))
-            return self.json(200, {"ok": True, "fresh": True, "meta": meta})
+            started = start_sync(cid)
+            log("refresh", cid, "started" if started else "already running")
+            return self.json(202, {"ok": True, "started": started, "sync": sync_state(cid)})
+        if rest == ["status"] and (s and not s.get("must_change") or a and not a.get("must_change")):
+            return self.json(200, {"ok": True, "sync": sync_state(cid), "synced_at": (R.meta_of(cid) or {}).get("synced_at")})
         if not s:
             return self.json(401, {"ok": False, "error": "انتهت الجلسة. سجّل الدخول من جديد."})
         if rest == ["password"]:
@@ -736,8 +761,8 @@ class Handler(BaseHTTPRequestHandler):
                 cs[cid]["keys_set_at"] = now_iso()
                 _write("clients.json", cs)
             log("client linked", cid, ip)
-            meta, serr = run_sync(cid)
-            return self.json(200, {"ok": True, "synced": not serr, "next": f"/{cid}/report"})
+            start_sync(cid)
+            return self.json(200, {"ok": True, "next": f"/{cid}/report"})
         return self.json(404, {"ok": False})
 
 
@@ -789,6 +814,8 @@ if __name__ == "__main__":
         while True:
             time.sleep(20)
             if [f.stat().st_mtime if f.exists() else 0 for f in files] != stamp:
+                if ACTIVE:  # إعادة التشغيل توقف المزامنة الجارية، فتُؤجَّل حتى تنتهي
+                    continue
                 log("code changed, restarting")
                 os._exit(3)
 

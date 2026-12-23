@@ -27,7 +27,38 @@ TOOLS = Path(__file__).resolve().parent
 KEYS = Path(os.environ.get("ATAA_KEYS_DIR", "/etc/ataa-dashboard"))
 OUT = Path(os.environ.get("ATAA_OUT", "/var/www/ataa-dashboard/synced/data"))
 PORT = int(os.environ.get("ATAA_PORT", "8795"))
-LOCK_FILE = OUT.parent / ".sync.lock"
+LOCK_FILE = OUT.parent / ".sync.lock"  # قديم: يبقى للتوافق
+PROG_DIR = OUT.parent / "progress"  # تقدم المزامنة الجارية، خارج مجلد البيانات المقدَّم
+# منصات الإنتاج قد تحوي آلاف الطلبات (30 سجلاً لكل طلب للواجهة)، فالحد ساعتان
+SYNC_TIMEOUT = int(os.environ.get("ATAA_SYNC_TIMEOUT", "7200"))
+
+
+def lock_path(tid):
+    """قفل لكل جهة: مزامنة جهة كبيرة لا توقف تحديث الجهات الأخرى."""
+    return OUT.parent / f".sync-{tid}.lock"
+
+
+def progress_path(tid):
+    return PROG_DIR / f"{tid}.json"
+
+
+def progress_of(tid):
+    try:
+        return json.loads(progress_path(tid).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def is_running(tid):
+    try:
+        with open(lock_path(tid), "a") as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(lk, fcntl.LOCK_UN)
+            return False
+    except BlockingIOError:
+        return True
+    except OSError:
+        return False
 COOLDOWN = int(os.environ.get("ATAA_COOLDOWN", "0"))  # ثانية بين سحبين للجهة نفسها؛ 0 = كل ضغطة تسحب فوراً
 TID = re.compile(r"[a-z0-9_-]{1,40}")
 
@@ -57,11 +88,17 @@ def age(meta):
 
 def sync(tid):
     """يشغّل المزامنة لجهة واحدة. يرجع (meta, None) أو (None, سبب الخطأ)."""
-    cmd = [sys.executable, "-I", str(TOOLS / "sync_dev.py"), "--env", str(KEYS / f"{tid}.env"), "--id", tid, "--out", str(OUT)]
+    cmd = [sys.executable, "-I", str(TOOLS / "sync_dev.py"), "--env", str(KEYS / f"{tid}.env"), "--id", tid, "--out", str(OUT),
+           "--progress", str(progress_path(tid))]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=SYNC_TIMEOUT)
     except subprocess.TimeoutExpired:
         return None, "timeout"
+    finally:
+        try:
+            progress_path(tid).unlink()
+        except OSError:
+            pass
     if r.returncode != 0:
         log("sync failed", tid, (r.stderr or r.stdout)[-600:])
         return None, "failed"
@@ -100,7 +137,7 @@ class Handler(BaseHTTPRequestHandler):
         m = meta_of(tid)
         if COOLDOWN and m and age(m) < COOLDOWN:
             return self._json(200, {"ok": True, "fresh": False, "meta": m})
-        with open(LOCK_FILE, "w") as lk:
+        with open(lock_path(tid), "a") as lk:
             try:
                 fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
@@ -116,12 +153,16 @@ class Handler(BaseHTTPRequestHandler):
 
 def run_all():
     bad = 0
-    with open(LOCK_FILE, "w") as lk:
-        fcntl.flock(lk, fcntl.LOCK_EX)  # ينتظر انتهاء أي مزامنة جارية من الزر
-        for tid in tenants():
+    for tid in tenants():
+        with open(lock_path(tid), "a") as lk:
+            try:
+                fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                log("hourly", tid, "skipped: already syncing")  # مزامنة الجهة جارية، فلا تُكرَّر
+                continue
             meta, err = sync(tid)
-            log("hourly", tid, err or json.dumps(meta.get("counts")))
-            bad += bool(err)
+        log("hourly", tid, err or json.dumps(meta.get("counts")))
+        bad += bool(err)
     return 1 if bad else 0
 
 
