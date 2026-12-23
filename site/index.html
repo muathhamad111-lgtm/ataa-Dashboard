@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" color-scheme="light">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة التقارير</title>
 <meta name="claude:search" content="لوحة التقارير في منصة عطاء لإدارة المنح، بالعربية ومن اليمين لليسار، تعمل على بيانات بيئة التطوير مع بديل توضيحي عند تعذّر تحميلها. تعرض المبالغ المعتمدة ومراحل الطلبات وفترات المنح والتوزيع الجغرافي ومحفظة المشاريع والجهات المستفيدة والمالية والصرف، مع فلاتر تعمل فعلياً وتصدير PDF وCSV. تتضمن شاشات محاكاة لربط جهة بمفاتيح API والمزامنة الأولى، وقائمة الجهات المربوطة وحالات النظام.">
@@ -402,6 +403,13 @@ button.hbar:hover{background:var(--tt-bg-hover)}
 .pdfcover__body{padding:16px 20px;display:grid;gap:14px}
 /* roles: the page lives inside each entity's Ataa platform (platform sign-in); TTS manages connections */
 body[data-role="entity"] [data-admin]{display:none!important}
+/* no side menu: its platform links led nowhere, so the page takes the full width and the brand stays in the header */
+.sidebar-col,#sb-open,#sb-bd{display:none!important}
+.page-content-col{width:100%!important;max-width:1440px;margin-inline:auto}
+#brand-home{display:flex!important}
+/* client link (/<client>/report): one client, no switching, no in-browser keys */
+html[data-client] :is([data-nav="link"],#btn-link,.acct [data-act="role"],.acct__sec[data-roles]){display:none!important}
+html:not([data-client]) #acct-client{display:none}
 body[data-role="admin"] [data-entity]{display:none!important}
 body:not([data-role="admin"]) [data-admin-only]{display:none!important}
 .acct{position:relative;display:flex;align-items:center}
@@ -914,7 +922,8 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
     <button type="button" class="acct__btn" id="acct-btn" data-act="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu"><span class="tticon-user-circle ic" aria-hidden="true"></span><span class="acct__label" id="acct-label">الحساب</span></button>
     <div class="acct__menu" id="acct-menu" role="menu" aria-labelledby="acct-btn">
      <div class="acct__head"><span class="text-label-md text-loud" id="acct-name"></span><span class="text-body-sm text-subdued" id="acct-desc"></span></div>
-     <div class="acct__sec">للمراجعة: معاينة الصفحة كـ</div>
+     <div id="acct-client"></div>
+     <div class="acct__sec" data-roles>للمراجعة: معاينة الصفحة كـ</div>
      <button type="button" class="acct__item" role="menuitemradio" data-act="role" data-v="entity" aria-checked="false"><span class="tticon-building-office ic" aria-hidden="true"></span>مستخدم منصة الجهة</button>
      <button type="button" class="acct__item" role="menuitemradio" data-act="role" data-v="admin" aria-checked="false"><span class="tticon-shield-user-fill ic" aria-hidden="true"></span>فريق TTS</button>
     </div>
@@ -1267,10 +1276,13 @@ function adopt(m,mode){({L,BENS,BEN,PERIODS,PER,APPS,PROJECTS,PAYS,META,P99,OUTL
 
 /* ---------- loading real data (same origin) ---------- */
 const FILES=[['beneficiaries','data/beneficiaries.json','الجهات المستفيدة'],['periods','data/funding-periods.json','فترات المنح'],['applications','data/funding-applications.json','طلبات المنح'],['projects','data/projects.json','المشاريع']];
-async function fetchJSON(url){const r=await fetch(url,{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
+async function fetchJSON(url){const r=await fetch(url,{cache:'no-store',credentials:'same-origin'});if(CLIENT&&(r.status===401||r.status===403)){location.href='/'+CLIENT.id+'/login';throw new Error('session')}if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
 function loadFailHTML(){return `<section class="empty-section my-5" role="alert"><span class="tticon-warning-triangle empty-section__icon" aria-hidden="true"></span><h2 class="empty-section__title text-heading-sm">تعذّر تحميل بيانات الربط</h2><p class="empty-section__desc text-body-sm">لا تعرض اللوحة إلا بيانات الربط الفعلية، فلم يُعرض أي رقم. تأكد أن ملفات المزامنة موجودة في مجلد data، أو شغّل المزامنة، ثم أعد التحميل.</p><button type="button" class="btn btn-primary mt-3" onclick="location.reload()">إعادة التحميل</button></section>`}
 /* clients: each synced client has its own saved copy; the index (data/tenants.json) holds no keys */
-let TENANT='dev';try{TENANT=sessionStorage.getItem('ataa.tenant')||'dev'}catch(e){}
+/* opened from a client's own link: the server names the client and who is looking (the client, or the admin previewing) */
+const CLIENT=window.ATAA_CLIENT&&/^[a-z0-9-]+$/.test(window.ATAA_CLIENT.id)?window.ATAA_CLIENT:null;
+if(CLIENT)document.documentElement.dataset.client=CLIENT.viewer==='admin'?'admin':'client';
+let TENANT='dev';try{TENANT=CLIENT?CLIENT.id:(sessionStorage.getItem('ataa.tenant')||'dev')}catch(e){}
 let TENANTS=[];
 async function loadTenants(){
  if(window.ATAA_TENANTS){TENANTS=window.ATAA_TENANTS.map(({id,dir,meta})=>({id,dir,meta}));return}
@@ -4769,7 +4781,8 @@ function appendCat(stack,tab){if(!stack||!stack.classList||!stack.classList.cont
 const VIEWS=['reports','plist','link','connect','sync','tenants','states'];
 /* access follows the platform sign-in; here a review switch picks the role. entity: reports only; TTS: everything */
 const ROLE_HOME={entity:'#reports',admin:'#tenants'}, ALLOW={entity:['reports','plist','link'],admin:['reports','plist','link','connect','sync','tenants','states']};
-let ROLE='entity';try{const r=sessionStorage.getItem('ataa.role');if(ALLOW[r])ROLE=r}catch(e){}
+let ROLE='entity';try{const r=sessionStorage.getItem('ataa.role');if(ALLOW[r]&&!CLIENT)ROLE=r}catch(e){}
+if(CLIENT)ALLOW.entity=['reports','plist'];
 function setRole(r){ROLE=r;try{sessionStorage.setItem('ataa.role',r)}catch(e){}UI.cust=false;DRAFT=null;loadLayout();applyRole()}
 function applyRole(){
  document.body.dataset.role=ROLE;
@@ -4781,6 +4794,11 @@ function applyRole(){
  $('#brand-home').setAttribute('href',ROLE_HOME[ROLE]);
  $$('[data-act="role"]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===ROLE)));
  const c=$('#ctx-ent');if(c)c.textContent=ent;
+ if(CLIENT){const ad=CLIENT.viewer==='admin',nm=META&&META.entity_name||CLIENT.name;
+  $('#acct-label').textContent=ad?'المدير':nm;$('#acct-name').textContent=nm;$('#acct-desc').textContent=ad?'معاينة المدير لتقارير العميل':'تقارير منصتك';$('#sb-desc').textContent=nm;
+  const it=(href,ic,t,act)=>act?`<button type="button" class="acct__item" role="menuitem" data-act="${act}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</button>`:`<a class="acct__item" role="menuitem" href="${href}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</a>`;
+  const box=$('#acct-client');if(box&&!box.dataset.done){box.dataset.done='1';const b='/'+CLIENT.id;
+   box.innerHTML=ad?it('/admin','arrow-right','العودة لإدارة العملاء'):it(b+'/connect','link-simple','ربط منصتك')+it(b+'/password','lock','تغيير كلمة المرور')+it('','arrow-left','تسجيل الخروج','client-logout')}}
 }
 function acctToggle(open){const m=$('#acct-menu'),b=$('#acct-btn');if(!m)return;const on=open==null?!m.classList.contains('show'):open;m.classList.toggle('show',on);b.setAttribute('aria-expanded',String(on));if(on){const f=m.querySelector('[aria-checked="true"]');f&&f.focus()}}
 const viewName=()=>{const v=(location.hash||'#reports').slice(1).split('-')[0];return VIEWS.includes(v)?v:'reports'};
@@ -5002,7 +5020,8 @@ async function refreshNow(btn){
   if(r&&r.status===409){toast('تجري مزامنة بالفعل الآن، حاول بعد لحظات.','warning');return}
   if(r&&r.status===429){toast('طلبات تحديث كثيرة، حاول بعد دقيقة.','warning');return}
   if(r&&(r.status===502||r.status===504)){toast(r.status===504?'استغرقت المزامنة وقتاً أطول من المعتاد، حاول بعد قليل.':'تعذّر سحب البيانات من منصة الجهة الآن، والبيانات المعروضة من آخر مزامنة ناجحة.','danger');return}
-  if(!r||!r.ok){toast('التحديث الفوري غير متاح في هذه النسخة. لسحب أحدث البيانات الآن أدخل مفاتيح الجهة في «الربط بمفاتيح».','warning');return}
+  if(CLIENT&&r&&r.status===404){toast('لم تُربط منصتك بعد. اربطها من «ربط منصتك» في قائمة الحساب.','warning');return}
+  if(!r||!r.ok){toast(CLIENT?'تعذّر التحديث الآن، حاول بعد قليل.':'التحديث الفوري غير متاح في هذه النسخة. لسحب أحدث البيانات الآن أدخل مفاتيح الجهة في «الربط بمفاتيح».','warning');return}
   const raw=await loadReal(()=>{});adopt(normalize(raw),'real');loadSaved();buildFbar();updHeader();if(viewName()==='reports'){updateFilterUI();renderTab()}else route();
   toast(`تم تحديث البيانات من المنصة — ${riyadhFmt(syncedAt()||new Date(),{timeStyle:'medium'})}`,'success');
  }catch(e){toast('تعذّر إعادة تحميل البيانات بعد المزامنة.','danger')}
@@ -5075,6 +5094,7 @@ document.addEventListener('click',e=>{
   case 'sb-close':e.preventDefault();sbClose(true);break;
   case 'toast-x':t.closest('.tt-toast-list__item').remove();break;
   case 'refresh':refreshNow(t);break;
+  case 'client-logout':fetch('/'+CLIENT.id+'/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}).finally(()=>{location.href='/'+CLIENT.id+'/login'});break;
   case 'link-off':linkOff();break;
   case 'tenant':switchTenant(v);break;
   case 'export-open':openExport();break;

@@ -1,0 +1,759 @@
+#!/usr/bin/env python3
+"""خادم لوحة تقارير عطاء: صفحة المدير، ورابط مستقل لكل عميل، والمزامنة.
+
+- /admin                 صفحة المدير (بريد وكلمة مرور). يضيف العملاء ويحدد كلمات مرورهم ويرسل روابطهم.
+- /<العميل>/report       تقارير العميل وحده. يدخل بكلمة المرور التي حددها المدير، ويغيّرها إلزامياً
+                         في أول دخول، ثم يُدخل مفتاحَي منصته في /<العميل>/connect.
+- /<العميل>/data/...     بيانات العميل، لا تُقدَّم إلا لجلسة العميل نفسه أو المدير.
+
+الحالة (العملاء والمدير وسر الجلسات) في ATAA_STATE، ومفاتيح كل عميل في ATAA_KEYS_DIR/<العميل>.env
+ولا تصل إلى المتصفح أبداً. البيانات في ATAA_OUT كما تكتبها أداة المزامنة.
+
+الاستخدام:
+    python3 tools/app.py serve                         # يستمع على 127.0.0.1:ATAA_PORT
+    python3 tools/app.py all                           # يزامن كل العملاء (للمؤقّت كل ساعة)
+    python3 tools/app.py init-admin --email <البريد>   # ينشئ حساب المدير بكلمة مرور مؤقتة في ملف
+"""
+import base64
+import hashlib
+import hmac
+import importlib.util
+import json
+import os
+import re
+import secrets
+import ssl
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parent
+SITE = Path(os.environ.get("ATAA_SITE", ROOT / "site"))
+STATE = Path(os.environ.get("ATAA_STATE", "/var/lib/ataa-dashboard"))
+PORT = int(os.environ.get("ATAA_PORT", "8795"))
+ACCEL = os.environ.get("ATAA_ACCEL") == "1"  # خلف nginx: تُقدَّم ملفات البيانات عبر X-Accel-Redirect
+SECURE = os.environ.get("ATAA_SECURE") == "1"  # كوكي Secure (على HTTPS)
+
+# أدوات المزامنة الحالية (refresh_api.py) تبقى مصدر المزامنة نفسها
+_spec = importlib.util.spec_from_file_location("refresh_api", TOOLS / "refresh_api.py")
+R = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(R)
+KEYS, OUT = R.KEYS, R.OUT
+
+CID = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?")
+RESERVED = {"admin", "api", "ds", "img", "data", "static", "login", "logout", "report", "assets", "favicon.ico", "robots.txt", "_data"}
+DATA_FILES = {"meta.json", "beneficiaries.json", "funding-periods.json", "funding-applications.json", "projects.json", "report-catalog.json"}
+ADMIN_TTL = 12 * 3600
+CLIENT_TTL = 7 * 24 * 3600
+MIN_PW = 10
+LOCK = threading.Lock()
+FAILS = {}  # (عنوان، نطاق) ← أوقات المحاولات الفاشلة
+USER_AGENT = "AtaaReportsSync/1.0"
+
+
+def log(*a):
+    print(datetime.now().strftime("%F %T"), *a, file=sys.stderr, flush=True)
+
+
+def now_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# ---------- state ----------
+def _read(name, default):
+    try:
+        return json.loads((STATE / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def _write(name, obj):
+    STATE.mkdir(parents=True, exist_ok=True)
+    p = STATE / name
+    tmp = p.with_suffix(".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+
+
+def clients():
+    return _read("clients.json", {})
+
+
+def admin():
+    return _read("admin.json", None)
+
+
+def session_key():
+    p = STATE / "session.key"
+    try:
+        k = p.read_bytes()
+        if len(k) >= 32:
+            return k
+    except OSError:
+        pass
+    STATE.mkdir(parents=True, exist_ok=True)
+    k = secrets.token_bytes(32)
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(k)
+    return k
+
+
+# ---------- passwords ----------
+def hash_pw(pw):
+    salt = secrets.token_bytes(16)
+    h = hashlib.scrypt(pw.encode(), salt=salt, n=2 ** 14, r=8, p=1, dklen=32)
+    return "scrypt$16384$8$1$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(h).decode()
+
+
+def check_pw(pw, stored):
+    try:
+        _, n, r, p, salt, h = stored.split("$")
+        got = hashlib.scrypt(pw.encode(), salt=base64.b64decode(salt), n=int(n), r=int(r), p=int(p), dklen=32)
+        return hmac.compare_digest(got, base64.b64decode(h))
+    except (ValueError, AttributeError, TypeError):
+        return False
+
+
+def pw_problem(pw):
+    if not isinstance(pw, str) or len(pw) < MIN_PW:
+        return f"كلمة المرور {MIN_PW} أحرف على الأقل."
+    if len(pw) > 200:
+        return "كلمة المرور طويلة جداً."
+    if not re.search(r"[A-Za-z؀-ۿ]", pw) or not re.search(r"\d", pw):
+        return "كلمة المرور تجمع حروفاً وأرقاماً."
+    return None
+
+
+# ---------- sessions ----------
+def b64(b):
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+
+def unb64(s):
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
+def make_token(role, cid, ver, ttl):
+    body = b64(json.dumps({"r": role, "id": cid, "v": ver, "exp": int(time.time()) + ttl}).encode())
+    sig = b64(hmac.new(session_key(), body.encode(), hashlib.sha256).digest())
+    return body + "." + sig
+
+
+def read_token(tok):
+    try:
+        body, sig = tok.split(".")
+        want = b64(hmac.new(session_key(), body.encode(), hashlib.sha256).digest())
+        if not hmac.compare_digest(sig, want):
+            return None
+        d = json.loads(unb64(body))
+        return d if d.get("exp", 0) > time.time() else None
+    except (ValueError, AttributeError):
+        return None
+
+
+def throttled(ip, scope):
+    t = time.time()
+    k = (ip, scope)
+    FAILS[k] = [x for x in FAILS.get(k, []) if t - x < 900]
+    return len(FAILS[k]) >= 5
+
+
+def failed(ip, scope):
+    FAILS.setdefault((ip, scope), []).append(time.time())
+
+
+# ---------- linking a client's platform ----------
+def ssl_ctx():
+    for ca in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt"):
+        if os.path.exists(ca):
+            return ssl.create_default_context(cafile=ca)
+    return ssl.create_default_context()
+
+
+def platform_ok(u):
+    try:
+        x = urlsplit(str(u).strip())
+    except ValueError:
+        return None
+    if x.scheme != "https" or not x.hostname or not re.fullmatch(r"[a-z0-9.-]+", x.hostname):
+        return None
+    return f"https://{x.hostname}" + (x.path.rstrip("/") if "/api/" in x.path + "/" else "")
+
+
+def candidates(platform):
+    """عنوان البيانات المفتوحة كما تحسبه الصفحة: الرابط نفسه، أو خادم api المشترك مع X-Tenant."""
+    x = urlsplit(platform)
+    if "/api/" in x.path + "/":
+        return [(platform, None)]
+    host = x.hostname
+    labels = host.split(".")
+    out = [(f"https://{host}/api/v1/open", None)]
+    if not host.startswith("api."):
+        out.append((f"https://api.{host}/api/v1/open", None))
+        # الخادم المشترك: subsc000.grants.mytts.sa ← api.grants.mytts.sa، و moath.app.dev.… ← api.dev.…
+        for k in range(1, len(labels) - 1):
+            out.append((f"https://api.{'.'.join(labels[k:])}/api/v1/open", host))
+    return out
+
+
+def probe(platform, key, secret):
+    """يرجع (base, tenant, None) أو (None, None, رمز الخطأ)."""
+    last = "net"
+    for base, tenant in candidates(platform):
+        h = {"X-Api-Key": key, "Authorization": "Bearer " + secret, "Accept": "application/json", "User-Agent": USER_AGENT}
+        if tenant:
+            h["X-Tenant"] = tenant
+        try:
+            with urllib.request.urlopen(urllib.request.Request(base + "/funding-periods?per_page=1", headers=h), timeout=20, context=ssl_ctx()) as r:
+                d = json.loads(r.read().decode("utf-8"))
+                if isinstance(d, dict) and isinstance(d.get("data"), list):
+                    return base, tenant, None
+                if last == "net":
+                    last = "shape"
+        except urllib.error.HTTPError as e:
+            # رفض المفتاح أوضح سبب يُعرض، فيبقى ولو فشلت العناوين التالية لسبب آخر
+            if e.code in (401, 403) or last not in ("401", "403"):
+                last = str(e.code)
+        except (urllib.error.URLError, OSError, ValueError):
+            pass  # عنوان غير موجود: يُجرَّب التالي
+    return None, None, last
+
+
+def clean(v):
+    v = str(v or "").strip()
+    return v if v and len(v) <= 300 and re.fullmatch(r"[\x21-\x7e]+", v) else None
+
+
+def write_env(cid, base, tenant, key, secret, name):
+    KEYS.mkdir(parents=True, exist_ok=True)
+    lines = [f"ATAA_API_BASE={base}"]
+    if tenant:
+        lines.append(f"ATAA_TENANT={tenant}")
+    lines += [f"ATAA_API_KEY={key}", f"ATAA_API_SECRET={secret}", "ATAA_ENTITY_NAME=" + re.sub(r"[\r\n=]", " ", name)]
+    p = KEYS / f"{cid}.env"
+    tmp = KEYS / f".{cid}.env.tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    os.replace(tmp, p)
+
+
+def data_dir(cid):
+    return OUT if cid == "dev" else OUT / "tenants" / cid
+
+
+def drop_data(cid):
+    """يحذف بيانات عميل محذوف ويُخرجه من فهرس العملاء (بيانات بيئة التطوير في الجذر لا تُحذف)."""
+    import shutil
+    if cid != "dev":
+        shutil.rmtree(OUT / "tenants" / cid, ignore_errors=True)
+    p = OUT / "tenants.json"
+    try:
+        idx = json.loads(p.read_text(encoding="utf-8"))
+        p.write_text(json.dumps([t for t in idx if t.get("id") != cid], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    except (OSError, ValueError):
+        pass
+
+
+def run_sync(cid):
+    import fcntl
+    OUT.mkdir(parents=True, exist_ok=True)
+    with open(R.LOCK_FILE, "w") as lk:
+        try:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None, "busy"
+        return R.sync(cid)
+
+
+def client_view(cid, c):
+    m = R.meta_of(cid) or {}
+    return {
+        "id": cid, "name": c.get("name") or cid, "platform": c.get("platform") or "",
+        "disabled": bool(c.get("disabled")), "has_password": bool(c.get("pw")),
+        "must_change": bool(c.get("must_change")), "linked": (KEYS / f"{cid}.env").is_file(),
+        "keys_set_at": c.get("keys_set_at"), "last_login": c.get("last_login"), "created_at": c.get("created_at"),
+        "synced_at": m.get("synced_at"), "counts": m.get("counts") or {},
+    }
+
+
+# ---------- pages ----------
+def portal(page, extra=None):
+    cfg = {"page": page, **(extra or {})}
+    html = (SITE / "portal.html").read_text(encoding="utf-8")
+    js = json.dumps(cfg, ensure_ascii=False).replace("<", "\\u003c")
+    return html.replace("/*PORTAL-CONFIG*/", "window.PORTAL=" + js + ";", 1)
+
+
+def report_html(cid, c, viewer):
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    cfg = {"id": cid, "name": c.get("name") or cid, "viewer": viewer}
+    js = "<script>window.ATAA_CLIENT=" + json.dumps(cfg, ensure_ascii=False).replace("<", "\\u003c") + ";</script>"
+    return html.replace("<head>", "<head>\n" + js, 1)
+
+
+CTYPES = {".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json; charset=utf-8",
+          ".md": "text/plain; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".png": "image/png"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "ataa"
+    sys_version = ""
+
+    def log_message(self, fmt, *args):
+        log(self.ip(), fmt % args)
+
+    def ip(self):
+        return self.headers.get("X-Real-IP") or self.client_address[0]
+
+    def secure(self):
+        return SECURE or self.headers.get("X-Forwarded-Proto") == "https"
+
+    # ----- responses -----
+    def send(self, code, body, ctype="text/html; charset=utf-8", headers=None):
+        if isinstance(body, str):
+            body = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
+        self.send_header("X-Robots-Tag", "noindex, nofollow")
+        for k, v in (headers or []):
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def json(self, code, obj, headers=None):
+        self.send(code, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8", headers)
+
+    def redirect(self, to, headers=None):
+        self.send_response(302)
+        self.send_header("Location", to)
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (headers or []):
+            self.send_header(k, v)
+        self.end_headers()
+
+    def cookie(self, name, value, path, ttl):
+        attrs = f"{name}={value}; Path={path}; HttpOnly; SameSite=Lax; Max-Age={ttl}"
+        return ("Set-Cookie", attrs + ("; Secure" if self.secure() else ""))
+
+    def not_found(self):
+        self.send(404, portal("notfound"))
+
+    def static(self, rel):
+        p = (SITE / rel).resolve()
+        if SITE.resolve() not in p.parents or not p.is_file() or p.name.startswith("."):
+            return self.send(404, "not found", "text/plain; charset=utf-8")
+        self.send(200, p.read_bytes(), CTYPES.get(p.suffix, "application/octet-stream"))
+
+    # ----- sessions -----
+    def cookies(self):
+        out = {}
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            if "=" in part:
+                k, v = part.strip().split("=", 1)
+                out.setdefault(k, v)
+        return out
+
+    def admin_session(self):
+        a = admin()
+        t = read_token(self.cookies().get("ataa_admin", ""))
+        if a and t and t.get("r") == "a" and t.get("v") == a.get("ver", 0):
+            return a
+        return None
+
+    def client_session(self, cid):
+        c = clients().get(cid)
+        t = read_token(self.cookies().get("ataa_client", ""))
+        if c and not c.get("disabled") and t and t.get("r") == "c" and t.get("id") == cid and t.get("v") == c.get("ver", 0):
+            return c
+        return None
+
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 20000:
+            return None
+        try:
+            d = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            return d if isinstance(d, dict) else None
+        except (ValueError, UnicodeDecodeError):
+            return None
+
+    def same_origin(self):
+        o = self.headers.get("Origin")
+        if not o:
+            return True
+        host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
+        return urlsplit(o).netloc == host
+
+    # ----- routing -----
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        parts = [p for p in path.split("/") if p]
+        if not parts:
+            return self.redirect("/admin")
+        if parts[0] in ("ds", "img"):
+            return self.static("/".join(parts))
+        if parts[0] == "admin":
+            a = admin()
+            s = self.admin_session()
+            if len(parts) == 1:
+                if not s:
+                    return self.send(200, portal("admin-login", {"ready": bool(a)}))
+                return self.send(200, portal("admin-password" if s.get("must_change") else "admin", {"email": s["email"]}))
+            if parts[1:] == ["password"] and s:
+                return self.send(200, portal("admin-password", {"email": s["email"], "voluntary": not s.get("must_change")}))
+            if parts[1:] == ["clients"] and s and not s.get("must_change"):
+                cs = clients()
+                return self.json(200, {"ok": True, "clients": [client_view(k, v) for k, v in sorted(cs.items())]})
+            return self.redirect("/admin")
+        cid = parts[0]
+        c = clients().get(cid) if CID.fullmatch(cid) and cid not in RESERVED else None
+        if not c:
+            return self.not_found()
+        rest = parts[1:]
+        if rest and rest[0] in ("ds", "img"):
+            return self.static("/".join(rest))
+        a = self.admin_session()
+        a = a if a and not a.get("must_change") else None
+        s = self.client_session(cid)
+        if c.get("disabled") and not a:
+            return self.send(403, portal("disabled", {"client": {"id": cid, "name": c.get("name") or cid}}))
+        info = {"client": {"id": cid, "name": c.get("name") or cid, "platform": c.get("platform") or ""}}
+        if not rest:
+            return self.redirect(f"/{cid}/report")
+        if rest == ["login"]:
+            if s and not s.get("must_change"):
+                return self.redirect(f"/{cid}/report")
+            return self.send(200, portal("client-login", info))
+        if not s and not a:
+            if rest[0] == "data":
+                return self.json(401, {"ok": False, "error": "login"})
+            return self.redirect(f"/{cid}/login")
+        if s and s.get("must_change") and rest != ["password"]:
+            if rest[0] == "data":
+                return self.json(403, {"ok": False, "error": "password"})
+            return self.redirect(f"/{cid}/password")
+        if rest == ["password"]:
+            if not s:
+                return self.redirect(f"/{cid}/report")
+            return self.send(200, portal("client-password", {**info, "forced": bool(s.get("must_change"))}))
+        linked = (KEYS / f"{cid}.env").is_file()
+        if rest == ["connect"]:
+            if not s:
+                return self.redirect(f"/{cid}/report")
+            info["linked"] = linked
+            info["keys_set_at"] = c.get("keys_set_at")
+            return self.send(200, portal("client-connect", info))
+        if rest == ["report"]:
+            if s and not linked:
+                return self.redirect(f"/{cid}/connect")
+            return self.send(200, report_html(cid, c, "admin" if (a and not s) else "client"))
+        if rest[0] == "data" and len(rest) == 2:
+            name = rest[1]
+            if name == "tenants.json":
+                return self.json(200, [{"id": cid, "dir": "data", "meta": R.meta_of(cid) or {}}])
+            if name == "report-catalog.json":
+                return self.static("data/report-catalog.json") if not (OUT / name).is_file() else self.file(OUT / name, "/_data/" + name)
+            if name not in DATA_FILES:
+                return self.json(404, {"ok": False})
+            d = data_dir(cid)
+            rel = ("" if cid == "dev" else f"tenants/{cid}/") + name
+            return self.file(d / name, "/_data/" + rel)
+        return self.not_found()
+
+    def file(self, p, accel):
+        if ACCEL:
+            self.send_response(200)
+            self.send_header("X-Accel-Redirect", accel)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if not p.is_file():
+            return self.json(404, {"ok": False})
+        self.send(200, p.read_bytes(), "application/json; charset=utf-8")
+
+    def do_POST(self):
+        if not self.same_origin():
+            return self.json(403, {"ok": False, "error": "origin"})
+        parts = [p for p in urlsplit(self.path).path.split("/") if p]
+        if parts[:2] == ["api", "admin"]:
+            return self.admin_api(parts[2:])
+        if len(parts) >= 3 and parts[1] == "api" and CID.fullmatch(parts[0]):
+            return self.client_api(parts[0], parts[2:])
+        return self.json(404, {"ok": False})
+
+    # ----- admin api -----
+    def admin_api(self, rest):
+        d = self.body()
+        if d is None:
+            return self.json(400, {"ok": False, "error": "طلب غير صالح"})
+        ip = self.ip()
+        if rest == ["login"]:
+            a = admin()
+            if throttled(ip, "admin"):
+                return self.json(429, {"ok": False, "error": "محاولات كثيرة. حاول بعد 15 دقيقة."})
+            email = str(d.get("email") or "").strip().lower()
+            if not a or email != a["email"] or not check_pw(str(d.get("password") or ""), a["pw"]):
+                failed(ip, "admin")
+                log("admin login failed", ip)
+                return self.json(401, {"ok": False, "error": "البريد أو كلمة المرور غير صحيحة."})
+            with LOCK:
+                a = admin()
+                a["last_login"] = now_iso()
+                _write("admin.json", a)
+            log("admin login", ip)
+            return self.json(200, {"ok": True, "must_change": bool(a.get("must_change"))},
+                             [self.cookie("ataa_admin", make_token("a", "", a.get("ver", 0), ADMIN_TTL), "/", ADMIN_TTL)])
+        if rest == ["logout"]:
+            return self.json(200, {"ok": True}, [self.cookie("ataa_admin", "", "/", 0)])
+        s = self.admin_session()
+        if not s:
+            return self.json(401, {"ok": False, "error": "انتهت الجلسة. سجّل الدخول من جديد."})
+        if rest == ["password"]:
+            if not check_pw(str(d.get("current") or ""), s["pw"]):
+                return self.json(400, {"ok": False, "error": "كلمة المرور الحالية غير صحيحة.", "field": "current"})
+            new = d.get("new")
+            bad = pw_problem(new)
+            if bad or new == d.get("current"):
+                return self.json(400, {"ok": False, "error": bad or "اختر كلمة مرور مختلفة عن الحالية.", "field": "new"})
+            with LOCK:
+                a = admin()
+                a.update(pw=hash_pw(new), must_change=False, ver=a.get("ver", 0) + 1, pw_changed_at=now_iso())
+                _write("admin.json", a)
+            p = STATE / "admin-initial-password"
+            if p.exists():
+                p.unlink()
+            log("admin password changed", ip)
+            return self.json(200, {"ok": True}, [self.cookie("ataa_admin", make_token("a", "", a["ver"], ADMIN_TTL), "/", ADMIN_TTL)])
+        if s.get("must_change"):
+            return self.json(403, {"ok": False, "error": "غيّر كلمة المرور المؤقتة أولاً."})
+        if rest == ["clients"]:
+            cid = str(d.get("id") or "").strip().lower()
+            name = str(d.get("name") or "").strip()
+            plat = platform_ok(d.get("platform"))
+            pw = d.get("password")
+            if not CID.fullmatch(cid) or cid in RESERVED:
+                return self.json(400, {"ok": False, "field": "id", "error": "المعرّف حروف إنجليزية صغيرة وأرقام وشرطة (-) فقط، من 1 إلى 40 حرفاً."})
+            if not name or len(name) > 120:
+                return self.json(400, {"ok": False, "field": "name", "error": "اكتب اسم العميل."})
+            if not plat:
+                return self.json(400, {"ok": False, "field": "platform", "error": "رابط المنصة يبدأ بـ https://"})
+            bad = pw_problem(pw)
+            if bad:
+                return self.json(400, {"ok": False, "field": "password", "error": bad})
+            with LOCK:
+                cs = clients()
+                if cid in cs:
+                    return self.json(409, {"ok": False, "field": "id", "error": "هذا المعرّف مستخدم لعميل آخر."})
+                cs[cid] = {"name": name, "platform": plat, "pw": hash_pw(pw), "must_change": True, "ver": 1, "created_at": now_iso()}
+                _write("clients.json", cs)
+            log("client added", cid, ip)
+            return self.json(200, {"ok": True, "client": client_view(cid, cs[cid])})
+        if len(rest) >= 2 and rest[0] == "clients" and CID.fullmatch(rest[1]):
+            cid, act = rest[1], (rest[2] if len(rest) > 2 else "")
+            with LOCK:
+                cs = clients()
+                c = cs.get(cid)
+                if not c:
+                    return self.json(404, {"ok": False, "error": "عميل غير موجود"})
+                if act == "":
+                    if "name" in d:
+                        name = str(d.get("name") or "").strip()
+                        if not name or len(name) > 120:
+                            return self.json(400, {"ok": False, "field": "name", "error": "اكتب اسم العميل."})
+                        c["name"] = name
+                    if "platform" in d:
+                        plat = platform_ok(d.get("platform"))
+                        if not plat:
+                            return self.json(400, {"ok": False, "field": "platform", "error": "رابط المنصة يبدأ بـ https://"})
+                        c["platform"] = plat
+                    if "disabled" in d:
+                        c["disabled"] = bool(d["disabled"])
+                        c["ver"] = c.get("ver", 0) + 1  # يُخرج العميل من جلسته
+                elif act == "password":
+                    bad = pw_problem(d.get("password"))
+                    if bad:
+                        return self.json(400, {"ok": False, "field": "password", "error": bad})
+                    c.update(pw=hash_pw(d["password"]), must_change=True, ver=c.get("ver", 0) + 1)
+                elif act == "delete":
+                    cs.pop(cid)
+                    _write("clients.json", cs)
+                    env = KEYS / f"{cid}.env"
+                    if env.exists():
+                        env.unlink()
+                    drop_data(cid)
+                    log("client deleted", cid, ip)
+                    return self.json(200, {"ok": True})
+                elif act != "sync":
+                    return self.json(404, {"ok": False})
+                _write("clients.json", cs)
+            if act == "sync":
+                if not (KEYS / f"{cid}.env").is_file():
+                    return self.json(400, {"ok": False, "error": "لم يُدخل العميل مفاتيح منصته بعد."})
+                meta, err = run_sync(cid)
+                if err:
+                    return self.json(409 if err == "busy" else 502, {"ok": False, "error": "تجري مزامنة أخرى الآن." if err == "busy" else "تعذّر سحب البيانات من منصة العميل."})
+            log("client updated", cid, act or "edit", ip)
+            return self.json(200, {"ok": True, "client": client_view(cid, clients()[cid])})
+        return self.json(404, {"ok": False})
+
+    # ----- client api -----
+    def client_api(self, cid, rest):
+        d = self.body()
+        if d is None:
+            return self.json(400, {"ok": False, "error": "طلب غير صالح"})
+        ip = self.ip()
+        c = clients().get(cid)
+        if not c or c.get("disabled"):
+            return self.json(404, {"ok": False, "error": "غير موجود"})
+        if rest == ["login"]:
+            if throttled(ip, cid):
+                return self.json(429, {"ok": False, "error": "محاولات كثيرة. حاول بعد 15 دقيقة."})
+            if not c.get("pw") or not check_pw(str(d.get("password") or ""), c["pw"]):
+                failed(ip, cid)
+                log("client login failed", cid, ip)
+                return self.json(401, {"ok": False, "error": "كلمة المرور غير صحيحة."})
+            with LOCK:
+                cs = clients()
+                cs[cid]["last_login"] = now_iso()
+                _write("clients.json", cs)
+            log("client login", cid, ip)
+            nxt = "password" if c.get("must_change") else ("report" if (KEYS / f"{cid}.env").is_file() else "connect")
+            return self.json(200, {"ok": True, "next": f"/{cid}/{nxt}"},
+                             [self.cookie("ataa_client", make_token("c", cid, c.get("ver", 0), CLIENT_TTL), f"/{cid}/", CLIENT_TTL)])
+        if rest == ["logout"]:
+            return self.json(200, {"ok": True}, [self.cookie("ataa_client", "", f"/{cid}/", 0)])
+        s = self.client_session(cid)
+        a = self.admin_session()
+        if rest == ["refresh"] and (s and not s.get("must_change") or a and not a.get("must_change")):
+            if not (KEYS / f"{cid}.env").is_file():
+                return self.json(404, {"ok": False, "error": "لم تُربط المنصة بعد"})
+            meta, err = run_sync(cid)
+            if err:
+                code = {"busy": 409, "timeout": 504}.get(err, 502)
+                return self.json(code, {"ok": False, "error": err})
+            log("refresh", cid, json.dumps((meta or {}).get("counts")))
+            return self.json(200, {"ok": True, "fresh": True, "meta": meta})
+        if not s:
+            return self.json(401, {"ok": False, "error": "انتهت الجلسة. سجّل الدخول من جديد."})
+        if rest == ["password"]:
+            if not check_pw(str(d.get("current") or ""), s["pw"]):
+                return self.json(400, {"ok": False, "field": "current", "error": "كلمة المرور الحالية غير صحيحة."})
+            new = d.get("new")
+            bad = pw_problem(new)
+            if bad or new == d.get("current"):
+                return self.json(400, {"ok": False, "field": "new", "error": bad or "اختر كلمة مرور مختلفة عن التي أرسلها المدير."})
+            with LOCK:
+                cs = clients()
+                cc = cs[cid]
+                cc.update(pw=hash_pw(new), must_change=False, ver=cc.get("ver", 0) + 1, pw_changed_at=now_iso())
+                _write("clients.json", cs)
+            log("client password changed", cid, ip)
+            nxt = "report" if (KEYS / f"{cid}.env").is_file() else "connect"
+            return self.json(200, {"ok": True, "next": f"/{cid}/{nxt}"},
+                             [self.cookie("ataa_client", make_token("c", cid, cc["ver"], CLIENT_TTL), f"/{cid}/", CLIENT_TTL)])
+        if s.get("must_change"):
+            return self.json(403, {"ok": False, "error": "غيّر كلمة المرور أولاً."})
+        if rest == ["connect"]:
+            key, secret = clean(d.get("key")), clean(d.get("secret"))
+            if not key or not secret:
+                return self.json(400, {"ok": False, "error": "أدخل المفتاح والسر كما يظهران في منصتك."})
+            plat = s.get("platform")
+            if not plat:
+                return self.json(400, {"ok": False, "error": "لم يحدد المدير رابط منصتك بعد. تواصل معه."})
+            if throttled(ip, "connect:" + cid):
+                return self.json(429, {"ok": False, "error": "محاولات كثيرة. حاول بعد 15 دقيقة."})
+            base, tenant, err = probe(plat, key, secret)
+            if err:
+                failed(ip, "connect:" + cid)
+                msg = {"401": "المفتاح أو السر غير صحيح، أو انتهت صلاحيته.", "403": "المفتاح صحيح لكنه لا يملك صلاحية قراءة.",
+                       "net": "تعذّر الوصول إلى منصتك. تأكد من رابط المنصة مع المدير.", "shape": "ردّت المنصة ببيانات غير متوقعة."}.get(err, f"تعذّر الربط (رمز {err}).")
+                return self.json(400, {"ok": False, "error": msg})
+            write_env(cid, base, tenant, key, secret, s.get("name") or cid)
+            with LOCK:
+                cs = clients()
+                cs[cid]["keys_set_at"] = now_iso()
+                _write("clients.json", cs)
+            log("client linked", cid, ip)
+            meta, serr = run_sync(cid)
+            return self.json(200, {"ok": True, "synced": not serr, "next": f"/{cid}/report"})
+        return self.json(404, {"ok": False})
+
+
+# ---------- commands ----------
+def init_admin(email):
+    email = email.strip().lower()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", email):
+        sys.exit("بريد غير صالح")
+    if admin():
+        sys.exit("حساب المدير موجود بالفعل")
+    pw = secrets.token_urlsafe(12) + "7a"
+    _write("admin.json", {"email": email, "pw": hash_pw(pw), "must_change": True, "ver": 1, "created_at": now_iso()})
+    p = STATE / "admin-initial-password"
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(pw + "\n")
+    # العملاء الذين لهم ملف مفاتيح قبل هذا النظام يُضافون بلا كلمة مرور حتى يحددها المدير
+    cs = clients()
+    for tid in R.tenants():
+        if tid in cs:
+            continue
+        env = {}
+        for line in (KEYS / f"{tid}.env").read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip()
+        plat = ("https://" + env["ATAA_TENANT"]) if env.get("ATAA_TENANT") else env.get("ATAA_API_BASE", "")
+        m = R.meta_of(tid) or {}
+        cs[tid] = {"name": env.get("ATAA_ENTITY_NAME") or m.get("entity_name") or tid, "platform": plat, "pw": None,
+                   "must_change": True, "ver": 1, "created_at": now_iso(), "keys_set_at": m.get("synced_at")}
+    _write("clients.json", cs)
+    print(f"admin: {email}; temporary password in {p}; clients: {', '.join(sorted(cs)) or '-'}")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1:2]
+    if cmd == ["all"]:
+        sys.exit(R.run_all())
+    if cmd == ["init-admin"]:
+        a = sys.argv[2:]
+        init_admin(a[a.index("--email") + 1] if "--email" in a else "")
+        sys.exit(0)
+    session_key()
+
+    def watch():
+        """النشر من GitHub يحدّث الكود دون صلاحية إعادة تشغيل الخدمة، فيخرج الخادم عند تغيّر ملفاته ويعيده systemd."""
+        files = [TOOLS / "app.py", TOOLS / "refresh_api.py", TOOLS / "sync_dev.py"]
+        stamp = [f.stat().st_mtime if f.exists() else 0 for f in files]
+        while True:
+            time.sleep(20)
+            if [f.stat().st_mtime if f.exists() else 0 for f in files] != stamp:
+                log("code changed, restarting")
+                os._exit(3)
+
+    threading.Thread(target=watch, daemon=True).start()
+    httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    log(f"ataa app on 127.0.0.1:{PORT}; clients: {', '.join(sorted(clients())) or '-'}")
+    httpd.serve_forever()

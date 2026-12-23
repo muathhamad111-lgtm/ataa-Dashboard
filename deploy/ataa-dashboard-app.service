@@ -1,0 +1,23 @@
+[Unit]
+Description=Ataa dashboard app: admin page, per-client report links, refresh (127.0.0.1:8795)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ataasync
+Group=www-data
+UMask=0022
+Environment=ATAA_KEYS_DIR=/etc/ataa-dashboard ATAA_OUT=/var/www/ataa-dashboard/synced/data ATAA_STATE=/var/lib/ataa-dashboard ATAA_PORT=8795 ATAA_ACCEL=1 ATAA_SECURE=1
+ExecStart=/usr/bin/python3 -I /var/www/ataa-dashboard/repo/tools/app.py serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=ataa-dashboard
+StateDirectoryMode=0700
+ReadWritePaths=/var/www/ataa-dashboard/synced /etc/ataa-dashboard
+
+[Install]
+WantedBy=multi-user.target

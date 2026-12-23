@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl" color-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة تقارير عطاء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/ds/tts.dashboard.css">
+<link rel="stylesheet" href="/ds/tts.icons.css">
+<style>
+:root{--tt-en-heading-font:"DM Sans",HacenMaghreb;--tt-en-text-font:"DM Sans",HacenMaghreb}
+body{min-height:100vh;background:var(--tt-bg-normal)}
+.ic{font-size:20px;line-height:1}
+.split{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--tt-bg-white)}
+.split__brand{position:relative;overflow:hidden;display:grid;place-items:center;padding:40px;color:#fff;background:radial-gradient(120% 90% at 50% 40%,#5d3696 0%,var(--tt-header-primary-500) 45%,#2a1450 100%)}
+.split__brand::before,.split__brand::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14);inset-inline-start:50%;top:50%;transform:translate(50%,-50%)}
+.split__brand::before{width:420px;height:420px;box-shadow:0 0 120px rgba(212,8,140,.22) inset}
+.split__brand::after{width:640px;height:640px;border-color:rgba(255,255,255,.07)}
+.split__brand-in{position:relative;z-index:1;display:grid;justify-items:center;gap:14px;text-align:center}
+.split__logo{width:136px;height:136px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 18px 48px rgba(20,6,45,.35)}
+.split__logo img{width:84px;height:auto}
+.split__brand-in b{font-size:34px;line-height:1.3}
+.split__brand-in>span:not(.split__logo){font-size:16px;opacity:.82;max-width:30ch}
+.split__form{display:grid;place-items:center;padding:48px 24px}
+.split__panel{width:100%;max-width:400px}
+.split__panel h1{font-size:30px;color:var(--tt-text-loud);margin:0 0 8px}
+.split__panel .lead{color:var(--tt-text-normal);font-size:15px;margin:0 0 28px}
+.form-floating>.form-control{height:56px;min-height:56px;border-radius:10px}
+.form-floating>label{color:var(--tt-text-subdued)}
+.form-floating.has-eye>.form-control{padding-left:52px}
+.eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:8px;background:none;color:var(--tt-text-subdued);display:grid;place-items:center;font-size:20px;cursor:pointer;z-index:5}
+.eye:hover{background:var(--tt-bg-pressed);color:var(--tt-text-loud)}
+.split__panel .btn-primary[type=submit]{width:100%;min-height:50px;font-size:16px;justify-content:center}
+@media (max-width:900px){.split{grid-template-columns:1fr;grid-template-rows:auto 1fr}.split__brand{padding:28px 20px}.split__brand::before{width:260px;height:260px}.split__brand::after{width:420px;height:420px}.split__logo{width:84px;height:84px}.split__logo img{width:52px}.split__brand-in b{font-size:22px}.split__form{place-items:start center;padding:32px 20px}}
+.card__body{padding:24px}
+.f{display:grid;gap:16px}
+.form-text{color:var(--tt-text-subdued);font-size:13px;margin-top:6px}
+.err{color:var(--tt-red-200);font-size:13px;margin-top:6px}
+.num,.en{font-family:var(--tt-en-text-font)}
+.en{direction:ltr;unicode-bidi:isolate}
+.pwrow{display:flex;gap:8px}.pwrow .form-control{flex:1}
+.top{background:var(--tt-header-primary-500);color:#fff;position:sticky;top:0;z-index:10}
+.top .btn-white{background:rgba(255,255,255,.13);border-color:transparent;color:#fff}.top .btn-white:hover{background:rgba(255,255,255,.22)}
+@media (max-width:600px){.top .lbl{display:none}.top b{font-size:15px}}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.top b{font-size:17px}.top .sp{flex:1}
+.top .btn{min-height:38px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:28px 0 20px}
+.head p{color:var(--tt-text-normal);margin:4px 0 0}
+.tbl td,.tbl th{vertical-align:middle}
+.cl b{display:block;color:var(--tt-text-loud)}.cl small{color:var(--tt-text-subdued)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.lnk{display:flex;align-items:center;gap:6px;max-width:330px}
+.lnk code{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tt-text-normal);background:none;padding:0}
+dialog{border:0;padding:0;background:transparent;max-width:min(560px,calc(100vw - 32px));width:100%}
+dialog::backdrop{background:rgba(10,8,20,.5)}
+dialog .modal-content{display:block;text-align:start}
+dialog .modal-body{padding:24px;text-align:start}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.dlg-h h2{font-size:19px;margin:0;color:var(--tt-text-loud)}
+.dlg-acts{display:flex;gap:8px;margin-top:20px}
+.send{background:var(--tt-bg-pressed);border-radius:12px;padding:14px;display:grid;gap:8px}
+.send dt{font-size:13px;color:var(--tt-text-subdued)}.send dd{margin:0 0 6px;color:var(--tt-text-loud);word-break:break-all}
+.toastx{position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:24px;z-index:3000;min-width:260px;max-width:90vw}
+.empty{padding:48px 16px;text-align:center;color:var(--tt-text-normal)}
+.empty .ic{font-size:40px;color:var(--tt-text-subdued)}
+@media (max-width:760px){.tbl thead{display:none}.tbl tr{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--tt-border-normal)}.tbl td{border:0;padding:2px 0}.lnk{max-width:100%}}
+.is-busy{opacity:.7;pointer-events:none}
+.more{position:relative}
+.more__menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);min-width:220px;display:none;z-index:20;background:var(--tt-bg-white);border:1px solid var(--tt-border-normal);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:6px}
+.more.open .more__menu{display:block}
+.more__item{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--tt-text-loud);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.more__item:hover,.more__item:focus-visible{background:var(--tt-bg-pressed)}
+.more__item.is-danger{color:var(--tt-red-200)}
+.table-responsive{overflow:visible}
+</style>
+<script>/*PORTAL-CONFIG*/</script>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" class="toastx" role="status" aria-live="polite"></div>
+<script>
+const P=window.PORTAL||{page:'notfound'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=P.client||{};
+const fld=(id,label,type,o={})=>`<div><label class="form-label" for="${id}">${label}</label>${type==='password'
+ ?`<div class="pwrow"><input class="form-control en" id="${id}" type="password" autocomplete="${o.ac||'current-password'}" ${o.req!==false?'required':''}><button type="button" class="btn btn-white" data-eye="${id}" aria-label="إظهار" aria-pressed="false"><span class="tticon-eye btn-icon"></span></button></div>`
+ :`<input class="form-control${o.en?' en':''}" id="${id}" type="${type}" ${o.ac?`autocomplete="${o.ac}"`:''} ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.val!=null?`value="${esc(o.val)}"`:''} ${o.ro?'readonly':''} ${o.req!==false?'required':''} ${o.dir?`dir="${o.dir}"`:''}>`}
+ ${o.help?`<div class="form-text">${o.help}</div>`:''}<div class="err" id="${id}-err" hidden></div></div>`;
+const ffld=(id,label,type,o={})=>{const pw=type==='password';return `<div><div class="form-floating${pw?' has-eye':''}"><input class="form-control${o.en||pw?' en':''}" id="${id}" name="${id}" type="${type}" placeholder=" " autocomplete="${o.ac||(pw?'current-password':'off')}" ${o.val!=null?`value="${esc(o.val)}"`:''} ${o.ro?'readonly':''} ${o.req!==false?'required':''} ${o.dir?`dir="${o.dir}"`:''}><label for="${id}">${label}</label>${pw?`<button type="button" class="eye" data-eye="${id}" aria-label="إظهار" aria-pressed="false"><span class="tticon-eye"></span></button>`:''}</div>${o.help?`<div class="form-text">${o.help}</div>`:''}<div class="err" id="${id}-err" hidden></div></div>`};
+function toast(msg,tone){const t=$('#toast');t.innerHTML=`<div class="alert alert-${tone||'success'} mb-0"><span class="tticon-${tone==='danger'?'warning-triangle':'check-circle-fill'} ic" aria-hidden="true"></span><div>${esc(msg)}</div></div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',4000)}
+function errs(form,res){form.querySelectorAll('.err').forEach(e=>{e.hidden=true;e.textContent=''});const box=form.querySelector('.ferr');if(box)box.innerHTML='';
+ if(!res)return;const f=res.field&&form.querySelector(`#${form.dataset.p||''}${res.field}-err`);
+ if(f){f.textContent=res.error;f.hidden=false;const inp=form.querySelector('#'+(form.dataset.p||'')+res.field);inp&&inp.focus()}
+ else if(box)box.innerHTML=`<div class="alert alert-danger mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>${esc(res.error||'تعذّر تنفيذ الطلب.')}</div></div>`}
+async function post(url,data){let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(data||{})})}catch(e){return{ok:false,error:'تعذّر الاتصال بالخادم.'}}
+ let j={};try{j=await r.json()}catch(e){}if(r.status===401&&!/login$/.test(url)&&P.page==='admin'){location.href='/admin';}return Object.assign({ok:r.ok},j)}
+function busy(btn,on){btn.disabled=on;btn.classList.toggle('is-busy',on)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=document.getElementById(b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'إخفاء':'إظهار');b.firstElementChild.className=(show?'tticon-eye-slash':'tticon-eye')+(b.classList.contains('eye')?'':' btn-icon')});
+const pwHelp='10 أحرف على الأقل، تجمع حروفاً وأرقاماً.';
+function genPw(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ',d='23456789',all=a+d,r=new Uint32Array(14);crypto.getRandomValues(r);let s=[...r].map(x=>all[x%all.length]).join('');return s.slice(0,12)+a[r[0]%a.length]+d[r[1]%d.length]}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(e){toast('تعذّر النسخ، انسخ النص يدوياً.','danger')}}
+const linkOf=id=>location.origin+'/'+id+'/report';
+const fmtDate=s=>{if(!s)return'—';try{return new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'}).format(new Date(s))}catch(e){return s}};
+
+/* ---------- auth pages ---------- */
+function authPage(sub,title,desc,body){document.title=title+' — لوحة تقارير عطاء';
+ $('#app').innerHTML=`<div class="split"><aside class="split__brand"><div class="split__brand-in"><span class="split__logo"><img src="/img/ataa-icon.svg" alt=""></span><b>لوحة تقارير عطاء</b>${sub?`<span>${esc(sub)}</span>`:''}</div></aside>
+ <section class="split__form"><div class="split__panel"><h1>${title}</h1>${desc?`<p class="lead">${desc}</p>`:'<div class="mb-4"></div>'}${body}</div></section></div>`}
+function pwForm(prefix,forced){return `<form id="f" class="f" novalidate data-p="${prefix}">
+ ${forced?`<div class="alert alert-warning mb-0"><span class="tticon-lock ic" aria-hidden="true"></span><div>كلمة المرور الحالية مؤقتة. اختر كلمة مرور جديدة لتتابع.</div></div>`:''}
+ ${ffld(prefix+'current',forced?'كلمة المرور المؤقتة':'كلمة المرور الحالية','password')}
+ ${ffld(prefix+'new','كلمة المرور الجديدة','password',{ac:'new-password',help:pwHelp})}
+ ${ffld(prefix+'confirm','تأكيد كلمة المرور الجديدة','password',{ac:'new-password'})}
+ <div class="ferr"></div><button class="btn btn-primary" type="submit"><span class="tticon-lock btn-icon ic" aria-hidden="true"></span>حفظ كلمة المرور</button></form>`}
+function bindPw(url,done){const f=$('#f');f.addEventListener('submit',async e=>{e.preventDefault();const g=i=>$('#'+i).value;
+ if(g('new')!==g('confirm')){errs(f,{field:'confirm',error:'كلمتا المرور غير متطابقتين.'});return}
+ const b=f.querySelector('[type=submit]');busy(b,true);const r=await post(url,{current:g('current'),new:g('new')});busy(b,false);
+ if(!r.ok)return errs(f,r);done(r)})}
+
+const pages={
+ 'admin-login'(){
+  authPage('صفحة المدير','تسجيل الدخول',P.ready?'إدارة العملاء وروابط تقاريرهم.':'',P.ready?`<form id="f" class="f" novalidate>
+   ${ffld('email','البريد الإلكتروني','email',{ac:'username',en:true,dir:'ltr'})}${ffld('password','كلمة المرور','password')}
+   <div class="ferr"></div><button class="btn btn-primary" type="submit"><span class="tticon-user-in btn-icon ic" aria-hidden="true"></span>دخول</button></form>`
+   :`<div class="alert alert-warning mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>لم يُنشأ حساب المدير على الخادم بعد.</div></div>`);
+  const f=$('#f');if(!f)return;$('#email').focus();
+  f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');busy(b,true);
+   const r=await post('/api/admin/login',{email:$('#email').value,password:$('#password').value});busy(b,false);
+   if(!r.ok)return errs(f,r);location.href='/admin'})},
+ 'admin-password'(){
+  const forced=!P.voluntary;
+  authPage('صفحة المدير','تغيير كلمة المرور',esc(P.email||''),pwForm('',forced)+(forced?'':`<a class="btn btn-link-gray mt-2" href="/admin">العودة لإدارة العملاء</a>`));
+  $('#current').focus();bindPw('/api/admin/password',()=>{location.href='/admin'})},
+ 'client-login'(){
+  authPage(C.name,'الدخول إلى التقارير','أدخل كلمة المرور التي وصلتك مع رابط التقارير.',`<form id="f" class="f" novalidate>
+   ${ffld('password','كلمة المرور','password')}<div class="ferr"></div>
+   <button class="btn btn-primary" type="submit"><span class="tticon-user-in btn-icon ic" aria-hidden="true"></span>دخول</button></form>`);
+  $('#password').focus();const f=$('#f');
+  f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');busy(b,true);
+   const r=await post(`/${C.id}/api/login`,{password:$('#password').value});busy(b,false);
+   if(!r.ok)return errs(f,r);location.href=r.next})},
+ 'client-password'(){
+  authPage(C.name,P.forced?'اختر كلمة مرور جديدة':'تغيير كلمة المرور',P.forced?'هذا أول دخول لك. لحماية تقاريرك، استبدل كلمة المرور المؤقتة التي أرسلها المدير بكلمة مرور لا يعرفها غيرك.':'',pwForm('',P.forced)+(P.forced?'':`<a class="btn btn-link-gray mt-2" href="/${esc(C.id)}/report">العودة للتقارير</a>`));
+  $('#current').focus();bindPw(`/${C.id}/api/password`,r=>{location.href=r.next})},
+ 'client-connect'(){
+  authPage(C.name,'ربط منصتك','أدخل مفتاح واجهة البيانات المفتوحة من إعدادات «مفاتيح API» في منصتك، لتُسحب بياناتك إلى التقارير.',`<form id="f" class="f" novalidate>
+   ${ffld('platform','منصتك','text',{val:C.platform,ro:true,en:true,dir:'ltr',req:false,help:'يرتبط حسابك بهذه المنصة وحدها، ويحددها مدير اللوحة.'})}
+   ${ffld('key','المفتاح (X-Api-Key)','password',{ac:'off'})}
+   ${ffld('secret','السر (Bearer)','password',{ac:'off'})}
+   ${P.linked?`<div class="alert alert-info mb-0"><span class="tticon-info-circle-fill ic" aria-hidden="true"></span><div>منصتك مربوطة منذ ${esc(fmtDate(P.keys_set_at))}. لكل حساب مفتاح واحد فقط، فإدخال مفتاح جديد يستبدل الحالي.</div></div>`:''}
+   <div class="ferr"></div>
+   <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit"><span class="tticon-link-simple btn-icon ic" aria-hidden="true"></span>${P.linked?'استبدال المفتاح':'ربط وعرض التقارير'}</button>${P.linked?`<a class="btn btn-white" href="/${esc(C.id)}/report">العودة للتقارير</a>`:''}</div></form>
+   <p class="text-body-sm text-subdued mt-3 mb-0">يُحفظ المفتاح على خادم اللوحة ولا يظهر لأحد بعد الحفظ، ويُستخدم لقراءة بياناتك فقط.</p>`);
+  $('#key').focus();const f=$('#f');
+  f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');busy(b,true);
+   const box=f.querySelector('.ferr');box.innerHTML=`<div class="alert alert-info mb-0"><span class="tticon-refresh ic" aria-hidden="true"></span><div>جارٍ التحقق من المفتاح وسحب البيانات… قد يستغرق دقيقة.</div></div>`;
+   const r=await post(`/${C.id}/api/connect`,{key:$('#key').value,secret:$('#secret').value});busy(b,false);
+   if(!r.ok)return errs(f,r);['key','secret'].forEach(i=>$('#'+i).value='');location.href=r.next})},
+ notfound(){authPage('','الصفحة غير موجودة','تأكد من الرابط الذي وصلك، أو تواصل مع مدير اللوحة.','')},
+ disabled(){authPage(C.name,'الحساب موقوف','أوقف مدير اللوحة الوصول إلى هذه التقارير مؤقتاً. تواصل معه لإعادة تفعيله.','')},
+
+ /* ---------- admin ---------- */
+ admin(){
+  document.title='إدارة العملاء — لوحة تقارير عطاء';
+  $('#app').innerHTML=`<header class="top"><div class="wrap"><img src="/img/ataa-icon.svg" alt="" width="36" height="30"><b>لوحة تقارير عطاء</b><span class="sp"></span>
+   <span class="en d-none d-md-inline" style="opacity:.8">${esc(P.email)}</span>
+   <a class="btn btn-sm btn-white" href="/admin/password" aria-label="تغيير كلمة المرور"><span class="tticon-lock btn-icon" aria-hidden="true"></span><span class="lbl">كلمة المرور</span></a>
+   <button class="btn btn-sm btn-white" data-a="logout" aria-label="تسجيل الخروج"><span class="tticon-arrow-left btn-icon" aria-hidden="true"></span><span class="lbl">خروج</span></button></div></header>
+   <div class="wrap"><div class="head"><div><h1 class="text-heading-lg mb-0">العملاء</h1><p class="text-body-md">لكل عميل رابط تقارير خاص وكلمة مرور مؤقتة يغيّرها في أول دخول، ثم يربط منصته بمفتاح واحد.</p></div>
+   <button class="btn btn-primary" data-a="add"><span class="tticon-plus btn-icon ic" aria-hidden="true"></span>إضافة عميل</button></div>
+   <div class="card"><div class="card__body" id="list"><div class="empty">جارٍ التحميل…</div></div></div></div>
+   <dialog id="dlg"><div class="modal-content"><div class="modal-body" id="dlg-b"></div></div></dialog>`;
+  load()}
+};
+
+let LIST=[];
+async function load(){let r;try{r=await fetch('/admin/clients',{credentials:'same-origin',cache:'no-store'});r=await r.json()}catch(e){r={}}
+ if(!r.ok){$('#list').innerHTML=`<div class="alert alert-danger mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>تعذّر تحميل العملاء. <a href="/admin">أعد تسجيل الدخول</a>.</div></div>`;return}
+ LIST=r.clients;render()}
+const cnt=c=>{const n=(c.counts&&c.counts.funding_applications)||0,p=(c.counts&&c.counts.projects)||0,b=(c.counts&&c.counts.beneficiaries)||0;return `<span class="num">${b}</span> مستفيداً · <span class="num">${n}</span> طلباً · <span class="num">${p}</span> مشروعاً`};
+function badge(c){
+ if(c.disabled)return'<span class="status status--gray">موقوف</span>';
+ if(!c.has_password)return'<span class="status status--warning">بلا كلمة مرور</span>';
+ if(c.must_change)return'<span class="status status--warning">لم يدخل بعد</span>';
+ if(!c.linked)return'<span class="status status--info">بانتظار ربط منصته</span>';
+ return'<span class="status status--success">مربوط</span>'}
+function render(){const L=$('#list');
+ if(!LIST.length){L.innerHTML=`<div class="empty"><span class="tticon-building-office ic" aria-hidden="true"></span><p class="mt-2 mb-3">لا يوجد عملاء بعد.</p><button class="btn btn-primary" data-a="add">إضافة أول عميل</button></div>`;return}
+ L.innerHTML=`<div class="table-responsive"><table class="table tbl mb-0"><thead><tr><th>العميل</th><th>رابط التقارير</th><th>الحالة</th><th>آخر مزامنة</th><th>آخر دخول</th><th><span class="visually-hidden">الإجراءات</span></th></tr></thead><tbody>${LIST.map(c=>`<tr>
+  <td class="cl"><b>${esc(c.name)}</b><small class="en">${esc(c.platform.replace(/^https:\/\//,''))}</small></td>
+  <td><div class="lnk"><code class="en">${esc(linkOf(c.id))}</code><button class="btn btn-sm btn-white btn-square" data-a="copy" data-id="${esc(c.id)}" aria-label="نسخ رابط ${esc(c.name)}" title="نسخ الرابط"><span class="tticon-copy btn-icon"></span></button></div></td>
+  <td>${badge(c)}</td>
+  <td class="text-body-sm">${c.synced_at?esc(fmtDate(c.synced_at))+`<div class="text-subdued">${cnt(c)}</div>`:'—'}</td>
+  <td class="text-body-sm">${esc(fmtDate(c.last_login))}</td>
+  <td><div class="acts">
+   <a class="btn btn-sm btn-white" href="/${esc(c.id)}/report" target="_blank" rel="noopener">فتح التقرير</a>
+   <div class="more"><button class="btn btn-sm btn-white btn-square" data-a="more" aria-haspopup="true" aria-expanded="false" aria-label="إجراءات ${esc(c.name)}" title="المزيد"><span class="tticon-dots-horizontal btn-icon"></span></button>
+   <div class="more__menu" role="menu">
+    <button class="more__item" role="menuitem" data-a="copy" data-id="${esc(c.id)}"><span class="tticon-copy ic" aria-hidden="true"></span>نسخ الرابط</button>
+    <button class="more__item" role="menuitem" data-a="pw" data-id="${esc(c.id)}"><span class="tticon-lock ic" aria-hidden="true"></span>${c.has_password?'كلمة مرور جديدة':'تحديد كلمة مرور'}</button>
+    ${c.linked?`<button class="more__item" role="menuitem" data-a="sync" data-id="${esc(c.id)}"><span class="tticon-refresh ic" aria-hidden="true"></span>مزامنة الآن</button>`:''}
+    <button class="more__item" role="menuitem" data-a="edit" data-id="${esc(c.id)}"><span class="tticon-pen ic" aria-hidden="true"></span>تعديل البيانات</button>
+    <button class="more__item" role="menuitem" data-a="toggle" data-id="${esc(c.id)}"><span class="tticon-${c.disabled?'check-circle-fill':'x'} ic" aria-hidden="true"></span>${c.disabled?'إعادة تفعيل الوصول':'إيقاف الوصول'}</button>
+    <button class="more__item is-danger" role="menuitem" data-a="del" data-id="${esc(c.id)}"><span class="tticon-warning-triangle ic" aria-hidden="true"></span>حذف العميل</button>
+   </div></div></div></td></tr>`).join('')}</tbody></table></div>`}
+
+function dlg(title,body){$('#dlg-b').innerHTML=`<div class="dlg-h"><h2>${title}</h2><button class="btn btn-sm btn-square btn-white" data-a="close" aria-label="إغلاق"><span class="tticon-x btn-icon"></span></button></div>${body}`;const d=$('#dlg');if(!d.open)d.showModal();const f=d.querySelector('input:not([readonly])');f&&f.focus()}
+const close=()=>$('#dlg').close();
+const sendText=(c,pw)=>`مرحباً،\nتقارير منصة عطاء الخاصة بـ ${c.name} متاحة على الرابط:\n${linkOf(c.id)}\nكلمة المرور المؤقتة: ${pw}\nسيُطلب منك تغييرها عند أول دخول، ثم ربط منصتك بمفتاح واجهة البيانات المفتوحة.`;
+function showSend(c,pw,title){dlg(title,`<p class="text-body-md text-normal">أرسل للعميل الرابط وكلمة المرور. لن تظهر كلمة المرور مرة أخرى بعد إغلاق هذه النافذة.</p>
+ <dl class="send"><dt>رابط التقارير</dt><dd class="en">${esc(linkOf(c.id))}</dd><dt>كلمة المرور المؤقتة</dt><dd class="en">${esc(pw)}</dd></dl>
+ <div class="dlg-acts"><button class="btn btn-primary" data-a="copysend"><span class="tticon-copy btn-icon ic" aria-hidden="true"></span>نسخ الرسالة كاملة</button><button class="btn btn-white" data-a="close">تم</button></div>`);
+ $('#dlg').dataset.send=sendText(c,pw)}
+function pwField(id){return fld(id,'كلمة المرور المؤقتة','text',{en:true,dir:'ltr',ac:'off',val:genPw(),help:pwHelp+' أُنشئت عشوائياً، ويمكنك تغييرها.'})}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');
+ document.querySelectorAll('.more.open').forEach(m=>{if(!b||b.dataset.a!=='more'||m!==b.parentNode){m.classList.remove('open');m.firstElementChild.setAttribute('aria-expanded','false')}});
+ if(!b)return;
+ if(b.dataset.a==='more'){const m=b.parentNode,on=m.classList.toggle('open');b.setAttribute('aria-expanded',String(on));if(on)m.querySelector('.more__item').focus();return}const a=b.dataset.a,id=b.dataset.id,c=LIST.find(x=>x.id===id);
+ if(a==='close')return close();
+ if(a==='logout'){await post('/api/admin/logout');location.href='/admin';return}
+ if(a==='copy')return copy(linkOf(id));
+ if(a==='copysend')return copy($('#dlg').dataset.send||'');
+ if(a==='add'){dlg('إضافة عميل',`<form id="fa" class="f" novalidate data-p="a-">
+   ${fld('a-name','اسم العميل','text',{ph:'مثال: مؤسسة الخير'})}
+   ${fld('a-id','معرّف الرابط','text',{en:true,dir:'ltr',ac:'off',ph:'alkhair',help:`حروف إنجليزية صغيرة وأرقام وشرطة. يصبح الرابط <span class="en" id="a-prev">${esc(location.origin)}/…/report</span>`})}
+   ${fld('a-platform','رابط منصة العميل','text',{en:true,dir:'ltr',ac:'off',ph:'https://subsc000.grants.mytts.sa',help:'رابط المنصة كما يفتحه مستخدموها. يرتبط العميل بهذه المنصة وحدها.'})}
+   ${pwField('a-password')}<div class="ferr"></div>
+   <div class="dlg-acts"><button class="btn btn-primary" type="submit">إضافة العميل</button><button class="btn btn-white" type="button" data-a="close">إلغاء</button></div></form>`);
+  const f=$('#fa');$('#a-id').addEventListener('input',e=>{$('#a-prev').textContent=`${location.origin}/${e.target.value||'…'}/report`});
+  f.addEventListener('submit',async ev=>{ev.preventDefault();const s=f.querySelector('[type=submit]');busy(s,true);const pw=$('#a-password').value;
+   const r=await post('/api/admin/clients',{name:$('#a-name').value,id:$('#a-id').value,platform:$('#a-platform').value,password:pw});busy(s,false);
+   if(!r.ok)return errs(f,r);LIST.push(r.client);LIST.sort((x,y)=>x.id.localeCompare(y.id));render();showSend(r.client,pw,'أُضيف العميل')});return}
+ if(!c)return;
+ if(a==='pw'){dlg(`كلمة مرور جديدة — ${esc(c.name)}`,`<form id="fp" class="f" novalidate data-p="p-"><p class="text-body-md text-normal mb-0">تُلغى كلمة المرور الحالية ويخرج العميل من جلسته، ويُطلب منه تغيير الجديدة عند دخوله.</p>${pwField('p-password')}<div class="ferr"></div>
+   <div class="dlg-acts"><button class="btn btn-primary" type="submit">حفظ</button><button class="btn btn-white" type="button" data-a="close">إلغاء</button></div></form>`);
+  const f=$('#fp');f.addEventListener('submit',async ev=>{ev.preventDefault();const s=f.querySelector('[type=submit]');busy(s,true);const pw=$('#p-password').value;
+   const r=await post(`/api/admin/clients/${c.id}/password`,{password:pw});busy(s,false);if(!r.ok)return errs(f,r);
+   Object.assign(c,r.client);render();showSend(c,pw,'كلمة المرور الجديدة')});return}
+ if(a==='edit'){dlg(`تعديل — ${esc(c.name)}`,`<form id="fe" class="f" novalidate data-p="e-">${fld('e-name','اسم العميل','text',{val:c.name})}
+   ${fld('e-platform','رابط منصة العميل','text',{en:true,dir:'ltr',val:c.platform,help:'إن غيّرت المنصة فعلى العميل ربطها بمفتاح جديد من صفحة «ربط منصتك».'})}
+   ${fld('e-id','معرّف الرابط','text',{en:true,dir:'ltr',val:c.id,ro:true,req:false,help:'لا يتغير بعد الإضافة، لأن العميل يستخدم الرابط.'})}<div class="ferr"></div>
+   <div class="dlg-acts"><button class="btn btn-primary" type="submit">حفظ</button><button class="btn btn-white" type="button" data-a="close">إلغاء</button></div></form>`);
+  const f=$('#fe');f.addEventListener('submit',async ev=>{ev.preventDefault();const s=f.querySelector('[type=submit]');busy(s,true);
+   const r=await post(`/api/admin/clients/${c.id}`,{name:$('#e-name').value,platform:$('#e-platform').value});busy(s,false);if(!r.ok)return errs(f,r);
+   Object.assign(c,r.client);render();close();toast('حُفظت التعديلات')});return}
+ if(a==='toggle'){busy(b,true);const r=await post(`/api/admin/clients/${c.id}`,{disabled:!c.disabled});busy(b,false);
+  if(!r.ok)return toast(r.error||'تعذّر التنفيذ','danger');Object.assign(c,r.client);render();toast(c.disabled?'أُوقف وصول العميل':'أُعيد تفعيل العميل');return}
+ if(a==='sync'){busy(b,true);b.textContent='جارٍ المزامنة…';const r=await post(`/api/admin/clients/${c.id}/sync`);
+  if(!r.ok){render();return toast(r.error||'تعذّرت المزامنة','danger')}Object.assign(c,r.client);render();toast('تمت مزامنة بيانات '+c.name);return}
+ if(a==='del'){dlg('حذف العميل',`<p class="text-body-md text-normal">سيُحذف «${esc(c.name)}» ومفتاح منصته من الخادم، ويتوقف رابط تقاريره فوراً. لا يمكن التراجع عن الحذف.</p>
+   <div class="dlg-acts"><button class="btn btn-danger" data-a="delok" data-id="${esc(c.id)}">حذف نهائياً</button><button class="btn btn-white" data-a="close">إلغاء</button></div>`);return}
+ if(a==='delok'){busy(b,true);const r=await post(`/api/admin/clients/${c.id}/delete`);busy(b,false);if(!r.ok)return toast(r.error||'تعذّر الحذف','danger');
+  LIST=LIST.filter(x=>x.id!==c.id);render();close();toast('حُذف العميل')}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.querySelector('.more.open');if(m){m.classList.remove('open');const t=m.firstElementChild;t.setAttribute('aria-expanded','false');t.focus()}});
+(pages[P.page]||pages.notfound)();
+</script>
+</body>
+</html>

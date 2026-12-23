@@ -11,3 +11,10 @@ __pycache__/
 export/
 docs/
 test-accounts/
+
+# خادم محلي: حالة المدير والعملاء ومفاتيحهم
+.local/
+.sync.lock
+# بيانات العملاء لا تُرفع: تبقى على الخادم وتُقدَّم بعد الدخول فقط
+site/data/*
+!site/data/report-catalog.json
