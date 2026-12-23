@@ -79,7 +79,13 @@
 /* filters */
 .fbar{position:relative;z-index:6}
 .fbar__row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.fbar .dropdown-toggle,.fbar .btn{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.fbar .dropdown-toggle,.fbar .btn{min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.fbar__acts{display:flex;gap:6px;flex:none}
+@media (max-width:767.98px){#fbar .fbar__end{flex:1 1 100%;flex-wrap:wrap}#fbar .fbar__acts{flex:1 1 100%;flex-wrap:wrap;order:3}.fbar__acts .btn{flex:1 1 auto;justify-content:center}.hbrand__n{max-width:22ch}}
+.hbrand{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.hbrand__n{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42ch}
+.hbrand__s{font-size:12px;font-weight:400;opacity:.75;white-space:nowrap}
+.hbrand__s:empty{display:none}
 .fbar__val{font-weight:var(--tt-fw-bold);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fpop{min-width:280px;max-height:min(70vh,460px);overflow:auto}
 .fpop .dropdown-checks{max-height:none}
@@ -459,7 +465,6 @@ html:not([data-client]) #acct-client{display:none}
 body[data-role="admin"] [data-entity]{display:none!important}
 body:not([data-role="admin"]) [data-admin-only]{display:none!important}
 .acct{position:relative;display:flex;align-items:center}
-.acct__out{margin-inline-start:8px}
 .syncp .card__body{display:grid;gap:12px}
 .syncp__head{display:flex;align-items:center;gap:12px}.syncp__head .grow{flex:1;min-width:0}
 .syncp__ic{font-size:24px;color:var(--tt-primary-100);animation:syncspin 1.6s linear infinite}
@@ -471,8 +476,6 @@ body:not([data-role="admin"]) [data-admin-only]{display:none!important}
 .syncp__steps li{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--tt-border-normal);border-radius:10px;font-size:14px;color:var(--tt-text-normal)}
 .syncp__steps li .ic{font-size:18px;color:var(--tt-text-disabled)}
 .syncp__steps li.is-done .ic{color:var(--tt-green-200,#1f9d55)}.syncp__steps li.is-now{border-color:var(--tt-primary-100)}.syncp__steps li.is-now .ic{color:var(--tt-primary-100)}
-html:not([data-client]) #btn-logout{display:none}
-@media (max-width:600px){.acct__out .acct__label{display:none}}
 .acct__btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font:inherit;cursor:pointer}
 .acct__btn:hover,.acct__btn[aria-expanded="true"]{background:rgba(255,255,255,.22)}
 .acct__btn .ic{font-size:22px}
@@ -723,9 +726,9 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
 #fbar.is-stuck>.card__body{padding-top:10px;padding-bottom:10px}
 #fbar.is-stuck #chips{display:none}
 .fbar__pin.is-on{color:var(--tt-primary-100)}
-.fbar__end{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex:1 1 210px}
-.fbar__end #fcount{text-align:end}
-.fbar>.card__body{padding-top:14px;padding-bottom:14px}
+.fbar__end{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex:0 0 auto}
+.fbar__end #fcount{text-align:end;white-space:nowrap}
+.fbar>.card__body{padding-top:8px;padding-bottom:8px}
 @media (max-width:767.98px){#fbar.is-stuck .fbar__end{margin-inline-start:0!important}#fbar.is-stuck .fbar__row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#fbar.is-stuck .fbar__row::-webkit-scrollbar{display:none}#fbar.is-stuck .fbar__row>*{flex:0 0 auto}#fbar.is-stuck #fcount{display:none}}
 /* search inside filter lists (DS dropdown-search) */
 .fpop .dropdown-search{margin:0 0 6px;position:sticky;top:0;z-index:2;background:inherit}
@@ -968,9 +971,8 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
  <div class="container-fluid">
   <div class="header__content"><div class="header__content-wrapper">
    <button type="button" class="header__icon-button-link d-lg-none hit" id="sb-open" data-act="sb-open" aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة" data-bs-toggle="tooltip" data-bs-title="القائمة"><span class="tticon-menu header__icon-button-icon" aria-hidden="true"></span></button>
-   <a class="header__brand d-lg-none" href="#reports" id="brand-home"><img src="img/ataa-icon.svg" alt="" width="30" height="25"><span>التقارير</span></a>
+   <a class="header__brand d-lg-none" href="#reports" id="brand-home"><img src="img/ataa-icon.svg" alt="" width="30" height="25"><span class="hbrand"><span class="hbrand__n" id="hdr-ent">التقارير</span><span class="hbrand__s" id="syncAgo"></span></span></a>
    <ul class="header__menu">
-    <li class="header__menu-item"><a class="header__menu-link" href="#reports" data-route="reports"><span class="tticon-home-charts header__menu-icon" aria-hidden="true"></span>التقارير</a></li>
     <li class="header__menu-item" data-admin><a class="header__menu-link" href="#tenants" data-route="tenants"><span class="tticon-building-office header__menu-icon" aria-hidden="true"></span>الجهات المربوطة</a></li>
    </ul>
    <hr class="header__separator" data-admin>
@@ -988,7 +990,6 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
      <button type="button" class="acct__item" role="menuitemradio" data-act="role" data-v="admin" aria-checked="false"><span class="tticon-shield-user-fill ic" aria-hidden="true"></span>فريق TTS</button>
     </div>
    </div>
-   <button type="button" class="acct__btn acct__out" id="btn-logout" data-act="logout-now" aria-label="تسجيل الخروج" data-bs-toggle="tooltip" data-bs-title="تسجيل الخروج"><span class="tticon-arrow-left ic" aria-hidden="true"></span><span class="acct__label">تسجيل الخروج</span></button>
    </div>
   </div>
  </div>
@@ -1033,26 +1034,7 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
 <!-- ============ REPORTS ============ -->
 <section id="view-reports" class="view" aria-labelledby="ent-name">
  <div class="alert alert-info mb-4" data-admin-only role="status"><span class="tticon-shield-user-fill ic" aria-hidden="true"></span><div><strong class="d-block">تعرض تقارير «<span id="ctx-ent"></span>» بصلاحية فريق TTS</strong><p class="text-body-sm">هذا ما يراه مستخدمو منصة الجهة تماماً، دون صفحات الربط أو الجهات الأخرى.</p></div><div class="alert__acts"><a class="btn btn-white" href="#tenants"><span class="tticon-swap btn-icon ic" aria-hidden="true"></span>تبديل الجهة</a></div></div>
- <div class="page-head mb-4">
-  <div class="ent">
-   <div class="ent__mark" aria-hidden="true"><span class="tticon-building-office ic"></span></div>
-   <div>
-    <h1 class="page-title text-heading-lg mb-1" id="ent-name">التقارير</h1>
-    <div class="meta-row text-body-sm text-normal">
-     <span class="status status--success" id="conn-badge">متصل</span>
-     <span id="syncAgo"></span>
-     <span class="status status--gray status--without-dot" id="env-badge" hidden></span>
-     <span class="status status--info status--without-dot" id="demo-badge" hidden><span class="tticon-info-circle-fill ic-sm" aria-hidden="true"></span>بيانات توضيحية للتصميم</span>
-    </div>
-   </div>
-  </div>
-  <div class="page-head__acts">
-   <button type="button" class="btn btn-white" id="btn-refresh" data-act="refresh"><span class="tticon-refresh btn-icon ic" aria-hidden="true"></span><span>تحديث الآن</span></button>
-   <a class="btn btn-white" id="btn-link" href="#link"><span class="tticon-link-simple btn-icon ic" aria-hidden="true"></span><span>الربط بمفاتيح</span></a>
-   <button type="button" class="btn btn-white" id="btn-cust" data-act="cust-open"><span class="tticon-pen btn-icon ic" aria-hidden="true"></span>تخصيص</button>
-   <button type="button" class="btn btn-primary" id="btn-export" data-act="export-open" aria-haspopup="dialog"><span class="tticon-download btn-icon ic" aria-hidden="true"></span>تصدير</button>
-  </div>
- </div>
+ <h1 class="visually-hidden" id="ent-name">التقارير</h1>
 
  <section class="card syncp mb-3" id="syncp" hidden aria-labelledby="syncp-t"><div class="card__body">
   <div class="syncp__head"><span class="tticon-refresh ic syncp__ic" aria-hidden="true"></span><div class="grow"><strong class="d-block text-loud" id="syncp-t">جارٍ سحب البيانات من منصتك</strong><p class="text-body-sm text-subdued mb-0" id="syncp-s" aria-live="polite"></p></div><b class="num syncp__pct" id="syncp-p">0%</b></div>
@@ -1495,7 +1477,7 @@ function buildFbar(){
  <div class="row g-2">${dpField('f-from','من')}${dpField('f-to','إلى')}</div><div id="dp-host" hidden></div></div>
  <div class="dropdown-footer"><button type="button" class="btn btn-sm btn-primary" data-act="popclose">تم</button></div></div></div>
  <button type="button" class="btn btn-light-primary" id="btn-adv" data-act="adv" data-bs-toggle="tooltip" data-bs-title="خيارات تصفية إضافية للبيانات">${ic('filter-light')}فلاتر متقدمة<span class="status status--without-dot num" id="advN" hidden></span></button>
- <div class="fbar__end ms-auto"><p class="text-body-sm text-normal mb-0" id="fcount" aria-live="polite"></p><button type="button" class="btn btn-sm btn-square btn-white fbar__pin" id="fbar-pin" data-act="fpin" aria-pressed="true" data-bs-toggle="tooltip"></button></div></div>
+ <div class="fbar__end ms-auto"><p class="text-body-sm text-normal mb-0" id="fcount" aria-live="polite"></p><div class="fbar__acts" data-pdf-hide><button type="button" class="btn btn-white" id="btn-refresh" data-act="refresh" data-bs-toggle="tooltip" data-bs-title="سحب أحدث البيانات من المنصة الآن"><span class="tticon-refresh btn-icon ic" aria-hidden="true"></span><span>تحديث</span></button><a class="btn btn-white" id="btn-link" href="#link"><span class="tticon-link-simple btn-icon ic" aria-hidden="true"></span><span>الربط بمفاتيح</span></a><button type="button" class="btn btn-white" id="btn-cust" data-act="cust-open"${UI.cust?' hidden':''}><span class="tticon-pen btn-icon ic" aria-hidden="true"></span>تخصيص</button><button type="button" class="btn btn-primary" id="btn-export" data-act="export-open" aria-haspopup="dialog"><span class="tticon-download btn-icon ic" aria-hidden="true"></span>تصدير</button></div><button type="button" class="btn btn-sm btn-square btn-white fbar__pin" id="fbar-pin" data-act="fpin" aria-pressed="true" data-bs-toggle="tooltip"></button></div></div>
  <div class="chips mt-3" id="chips"></div></div>`;applyFpin();setTimeout(armFbarStick,0)}
 /* the filter bar stays under the header while scrolling; each user can switch this off */
 const FPIN_KEY='ataa-fbar-pin';
@@ -1523,7 +1505,9 @@ function updateFilterUI(){
  if(F.amin!==''||F.amax!=='')out.push(chip('المبلغ المعتمد: '+amtText(),'data-act="rm" data-k="amt"'));
  $('#chips').innerHTML=out.length?out.join('')+`<button type="button" class="btn btn-sm btn-link-primary" data-act="clearall" data-pdf-hide>مسح الكل</button>`:'';
  const n=filtered().length;
- $('#fcount').innerHTML=anyFilter()?`يُعرض <b class="num">${cnt(n,W_APPS)}</b> من <span class="num">${fmt(APPS.length)}</span>`:`يُعرض كل الطلبات: <b class="num">${fmt(n)}</b>${!F.out&&OUTLIERS?` <span class="text-subdued">(دون ${cnt(OUTLIERS,['قيمة شاذة','قيمتين شاذتين','قيم شاذة','قيمة شاذة'])})</span>`:''}`;
+ {const fc=$('#fcount'),oN=!F.out&&OUTLIERS?`دون ${cnt(OUTLIERS,['قيمة شاذة','قيمتين شاذتين','قيم شاذة','قيمة شاذة'])}`:'';
+ fc.innerHTML=anyFilter()?`<b class="num">${fmt(n)}</b> من <span class="num">${cnt(APPS.length,W_APPS)}</span>`:`<b class="num">${cnt(n,W_APPS)}</b>${oN?`<span class="text-subdued"> · ${oN}</span>`:''}`;
+ fc.title=anyFilter()?`يُعرض ${cnt(n,W_APPS)} من ${fmt(APPS.length)} حسب الفلاتر`:`يُعرض كل الطلبات${oN?' '+oN:''}`}
  const dc=$('#dcount');if(dc)dc.textContent=`النتيجة: ${cnt(n,W_APPS)}`;
  const da=$('#d-amin');if(da&&document.activeElement!==da)da.value=F.amin;
  const dm=$('#d-amax');if(dm&&document.activeElement!==dm)dm.value=F.amax;
@@ -3842,10 +3826,11 @@ function renderFooter(){}
 const srcEnv=()=>String(META&&META.source||'').split(' — ')[0]||'بيئة التطوير';
 function updHeader(){
  const sa=syncedAt();
- $('#ent-name').textContent=META&&META.entity_name||'التقارير';
+ const nm=META&&META.entity_name||'التقارير';$('#ent-name').textContent=nm;$('#hdr-ent').textContent=nm;
  $('#syncAgo').textContent=sa?`آخر تحديث قبل ${minutesAr(Math.max(0,Math.round((Date.now()-sa)/6e4)))}`:'';
- const env=$('#env-badge');env.hidden=MODE!=='real';if(MODE==='real')env.textContent=META&&META.live?`ربط مباشر — ${SRC_HOST()} · سُحبت: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'medium'})}`:`${srcEnv()} — آخر مزامنة: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'medium'})}`;
- $('#demo-badge').hidden=MODE!=='demo';$('#sb-data').textContent=MODE==='real'?(META&&META.live?'بيانات الربط المباشر':'بيانات '+srcEnv()):'بيانات توضيحية للتصميم';$('#fallback-banner').hidden=MODE!=='demo';
+ const envT=MODE!=='real'?'':META&&META.live?`ربط مباشر — ${SRC_HOST()} · سُحبت: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'medium'})}`:`${srcEnv()} — آخر مزامنة: ${riyadhFmt(sa||new Date(),{dateStyle:'medium',timeStyle:'medium'})}`;
+ $('#brand-home').title=envT;
+ $('#sb-data').textContent=MODE==='real'?(META&&META.live?'بيانات الربط المباشر':'بيانات '+srcEnv()):'بيانات توضيحية للتصميم';$('#fallback-banner').hidden=MODE!=='demo';
  if(viewName()==='reports'&&MODE!=='loading')renderFooter()}
 setInterval(updHeader,60000);
 
@@ -4676,7 +4661,7 @@ function commitOrder(){const g=$('#tabpanel .wgrid');if(!g)return;tabLy(UI.tab).
  document.addEventListener('dragover',e=>{const li=e.target.closest&&e.target.closest('#cust-tabs .ctab');if(!src||!li)return;e.preventDefault();L().querySelectorAll('.is-over').forEach(x=>x.classList.remove('is-over'));if(li.dataset.id!==src)li.classList.add('is-over')});
  document.addEventListener('drop',e=>{const li=e.target.closest&&e.target.closest('#cust-tabs .ctab');if(!src||!li)return;e.preventDefault();const T=ordTabs().map(t=>t[0]),a=T.indexOf(src),b=T.indexOf(li.dataset.id);if(a>=0&&b>=0&&a!==b){T.splice(a,1);T.splice(b,0,src);LY().tabOrder=T;const n=TABS.find(x=>x[0]===src)[1];src=null;rerender();toast(`«${n}» في الموضع ${fmt(b+1)}. اضغط «حفظ كافتراضي لي» لاعتماده.`)}});
  document.addEventListener('dragend',()=>{src=null;const l=L();l&&l.querySelectorAll('.is-drag,.is-over').forEach(x=>x.classList.remove('is-drag','is-over'))});})();
-function renderCust(){const on=!!UI.cust;$('#custbar').hidden=!on;$('#btn-cust').hidden=on;
+function renderCust(){const on=!!UI.cust;$('#custbar').hidden=!on;const bc=$('#btn-cust');if(bc)bc.hidden=on;
  if(on){const T=ordTabs(),L=T.length;$('#cust-tabs').innerHTML=T.map(([id,n],k)=>{const vis=!LY().tabsHidden.includes(id);return `<li class="ctab ${vis?'':'is-off'}" draggable="true" data-id="${id}"><span class="ctab__grip" aria-hidden="true">${ic('dots-six-vertical-bold','ic-sm')}</span><span class="ctab__n num" aria-hidden="true">${k+1}</span><span class="ctab__l">${n}</span>
   <button type="button" class="ctab__b" data-act="cust-tmove" data-v="${id}" data-k="-1" ${k?'':'disabled'} aria-label="نقل «${n}» قبل ما يسبقه"${k?` data-bs-toggle="tooltip" data-bs-title="تقديم"`:''}>${ic('chevron-right','ic-sm')}</button><button type="button" class="ctab__b" data-act="cust-tmove" data-v="${id}" data-k="1" ${k<L-1?'':'disabled'} aria-label="نقل «${n}» بعد ما يليه"${k<L-1?` data-bs-toggle="tooltip" data-bs-title="تأخير"`:''}>${ic('chevron-left','ic-sm')}</button>
   <button type="button" class="ctab__b ctab__eye" data-act="cust-tab" data-v="${id}" aria-pressed="${vis}" aria-label="${vis?'إخفاء':'إظهار'} «${n}»" data-bs-toggle="tooltip" data-bs-title="${vis?'إخفاء القسم':'إظهار القسم'}">${ic(vis?'eye':'eye-slash','ic-sm')}</button></li>`}).join('')}}
@@ -4967,10 +4952,10 @@ function applyRole(){
  $$('[data-act="role"]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===ROLE)));
  const c=$('#ctx-ent');if(c)c.textContent=ent;
  if(CLIENT){const ad=CLIENT.viewer==='admin',nm=META&&META.entity_name||CLIENT.name;
-  $('#acct-label').textContent=ad?'المدير':nm;$('#acct-name').textContent=nm;$('#acct-desc').textContent=ad?'معاينة المدير لتقارير العميل':'تقارير منصتك';$('#sb-desc').textContent=nm;
+  $('#acct-label').textContent='الحساب';$('#acct-name').textContent=nm;$('#acct-desc').textContent=ad?'معاينة المدير لتقارير العميل':'تقارير منصتك';$('#sb-desc').textContent=nm;
   const it=(href,ic,t,act)=>act?`<button type="button" class="acct__item" role="menuitem" data-act="${act}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</button>`:`<a class="acct__item" role="menuitem" href="${href}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</a>`;
   const box=$('#acct-client');if(box&&!box.dataset.done){box.dataset.done='1';const b='/'+CLIENT.id;
-   box.innerHTML=ad?it('/admin','arrow-right','العودة لإدارة العملاء'):it(b+'/connect','link-simple','ربط منصتك')+it(b+'/password','lock','تغيير كلمة المرور')+it('','arrow-left','تسجيل الخروج','client-logout')}}
+   box.innerHTML=ad?it('/admin','arrow-right','العودة لإدارة العملاء')+it('','arrow-left','تسجيل الخروج','client-logout'):it(b+'/connect','link-simple','ربط منصتك')+it(b+'/password','lock','تغيير كلمة المرور')+it('','arrow-left','تسجيل الخروج','client-logout')}}
 }
 function acctToggle(open){const m=$('#acct-menu'),b=$('#acct-btn');if(!m)return;const on=open==null?!m.classList.contains('show'):open;m.classList.toggle('show',on);b.setAttribute('aria-expanded',String(on));if(on){const f=m.querySelector('[aria-checked="true"]');f&&f.focus()}}
 const viewName=()=>{const v=(location.hash||'#reports').slice(1).split('-')[0];return VIEWS.includes(v)?v:'reports'};
