@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""خدمة التحديث على الخادم: تشغّل أداة المزامنة عند ضغط «تحديث الآن»، وكل ساعة لكل الجهات.
+"""خدمة التحديث على الخادم: تشغّل أداة المزامنة عند ضغط «تحديث الآن»، ومرة يومياً آخر اليوم لكل الجهات.
 
 المفاتيح في ملف لكل جهة داخل مجلد المفاتيح (<الجهة>.env، يقرؤه مستخدم المزامنة وحده)،
 ولا تصل إلى المتصفح ولا إلى مجلد الموقع. تُكتب البيانات في مجلد مستقل يقدّمه nginx تحت /data/.
 
 الاستخدام:
     python3 tools/refresh_api.py serve      # يستمع على 127.0.0.1:8795 (POST /api/refresh?tenant=<الجهة>)
-    python3 tools/refresh_api.py all        # يزامن كل الجهات (للمؤقّت كل ساعة)
+    python3 tools/refresh_api.py all        # يزامن كل الجهات (للمؤقّت اليومي)
 
 المتغيرات: ATAA_KEYS_DIR (افتراضياً /etc/ataa-dashboard)، ATAA_OUT (افتراضياً
 /var/www/ataa-dashboard/synced/data)، ATAA_PORT (افتراضياً 8795).
@@ -158,10 +158,10 @@ def run_all():
             try:
                 fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                log("hourly", tid, "skipped: already syncing")  # مزامنة الجهة جارية، فلا تُكرَّر
+                log("daily", tid, "skipped: already syncing")  # مزامنة الجهة جارية، فلا تُكرَّر
                 continue
             meta, err = sync(tid)
-        log("hourly", tid, err or json.dumps(meta.get("counts")))
+        log("daily", tid, err or json.dumps(meta.get("counts")))
         bad += bool(err)
     return 1 if bad else 0
 

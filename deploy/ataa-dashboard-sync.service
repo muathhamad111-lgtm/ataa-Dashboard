@@ -1,5 +1,5 @@
 [Unit]
-Description=Ataa dashboard hourly sync of all clients
+Description=Ataa dashboard daily sync of all clients
 After=network-online.target
 Wants=network-online.target
 

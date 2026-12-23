@@ -1295,7 +1295,7 @@ function adopt(m,mode){({L,BENS,BEN,PERIODS,PER,APPS,PROJECTS,PAYS,META,P99,OUTL
 
 /* ---------- loading real data (same origin) ---------- */
 const FILES=[['beneficiaries','data/beneficiaries.json','الجهات المستفيدة'],['periods','data/funding-periods.json','فترات المنح'],['applications','data/funding-applications.json','طلبات المنح'],['projects','data/projects.json','المشاريع']];
-async function fetchJSON(url){const r=await fetch(url,{cache:'no-store',credentials:'same-origin'});if(CLIENT&&(r.status===401||r.status===403)){location.href='/'+CLIENT.id+'/login';throw new Error('session')}if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
+async function fetchJSON(url){const r=await fetch(url,{cache:'no-cache',credentials:'same-origin'});if(CLIENT&&(r.status===401||r.status===403)){location.href='/'+CLIENT.id+'/login';throw new Error('session')}if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
 function loadFailHTML(){return `<section class="empty-section my-5" role="alert"><span class="tticon-warning-triangle empty-section__icon" aria-hidden="true"></span><h2 class="empty-section__title text-heading-sm">تعذّر تحميل بيانات الربط</h2><p class="empty-section__desc text-body-sm">لا تعرض اللوحة إلا بيانات الربط الفعلية، فلم يُعرض أي رقم. تأكد أن ملفات المزامنة موجودة في مجلد data، أو شغّل المزامنة، ثم أعد التحميل.</p><button type="button" class="btn btn-primary mt-3" onclick="location.reload()">إعادة التحميل</button></section>`}
 /* clients: each synced client has its own saved copy; the index (data/tenants.json) holds no keys */
 /* opened from a client's own link: the server names the client and who is looking (the client, or the admin previewing) */
@@ -1479,7 +1479,7 @@ function toggleF(k,v){const a=F[k];const i=a.indexOf(v);if(i>=0)a.splice(i,1);el
 
 /* ---------- tabs & shared blocks ---------- */
 function renderTabs(){const hid=LY().tabsHidden;$('#tabs').innerHTML=(UI.cust?ordTabs():visTabs()).map(([id,n,i])=>`<li class="nav-item ${hid.includes(id)?'is-off':''}"><a class="nav-link ${UI.tab===id?'active':''}" href="#reports-${id}" ${UI.tab===id?'aria-current="page"':''}>${ic(i)}${n}${hid.includes(id)?' <span class="status status--gray status--without-dot">مخفي</span>':''}</a></li>`).join('')}
-function loadingHTML(done,total,name){return `<section class="card"><div class="card__body d-grid gap-2"><h2 class="card__title text-heading-sm">جارٍ تحميل بيانات بيئة التطوير…</h2><p class="text-body-sm text-normal mb-0" id="load-msg">${done?`تم تحميل ${esc(name)} (${done} من ${total} ملفات)`:'جارٍ قراءة ملف الوصف…'}</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><span style="width:${total?done/total*100:0}%"></span></div></div></section>`}
+function loadingHTML(done,total,name){return `<section class="card"><div class="card__body d-grid gap-2"><h2 class="card__title text-heading-sm">جارٍ تحميل بيانات التقارير…</h2><p class="text-body-sm text-normal mb-0" id="load-msg">${done?`تم تحميل ${esc(name)} (${done} من ${total} ملفات)`:'جارٍ قراءة ملف الوصف…'}</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><span style="width:${total?done/total*100:0}%"></span></div></div></section>`}
 function yearCompare(){
  const ys=F.yr.filter(y=>y!=='none').sort();if(ys.length<2)return '';
  const R=ys.map(y=>{const f={...F,yr:[y]},A=APPS.filter(a=>match(a,f)),Pr=PROJECTS.filter(p=>match(p,f)),Py=PAYS.filter(p=>match(p,f)),s=sums(A),paid=sumBy(Py.filter(isSpent),p=>p.amount);

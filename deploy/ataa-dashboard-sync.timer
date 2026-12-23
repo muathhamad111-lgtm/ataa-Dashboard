@@ -1,9 +1,10 @@
 [Unit]
-Description=Sync Ataa dashboard data every hour
+Description=Sync Ataa dashboard data once a day (end of day, Riyadh time)
 
 [Timer]
-OnCalendar=hourly
-RandomizedDelaySec=2min
+# آخر اليوم بتوقيت الرياض؛ والتحديث في غير هذا الوقت بزر «تحديث الآن» عند الحاجة فقط
+OnCalendar=*-*-* 23:30:00 Asia/Riyadh
+RandomizedDelaySec=5min
 Persistent=true
 
 [Install]

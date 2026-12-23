@@ -536,17 +536,33 @@ class Handler(BaseHTTPRequestHandler):
         return self.not_found()
 
     def file(self, p, accel):
+        # يحتفظ المتصفح بنسخة خاصة ويتحقق في كل تحميل: إن لم تتغير البيانات منذ آخر مزامنة يرد الخادم 304 بلا تنزيل
         if ACCEL:
             self.send_response(200)
             self.send_header("X-Accel-Redirect", accel)
             self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", "private, no-cache")
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
         if not p.is_file():
             return self.json(404, {"ok": False})
-        self.send(200, p.read_bytes(), "application/json; charset=utf-8")
+        st = p.stat()
+        tag = f'"{int(st.st_mtime):x}-{st.st_size:x}"'
+        if self.headers.get("If-None-Match") == tag:
+            self.send_response(304)
+            self.send_header("ETag", tag)
+            self.send_header("Cache-Control", "private, no-cache")
+            self.end_headers()
+            return
+        body = p.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("ETag", tag)
+        self.send_header("Cache-Control", "private, no-cache")
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_POST(self):
         if not self.same_origin():
@@ -581,7 +597,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(200, {"ok": True, "must_change": bool(a.get("must_change"))},
                              [self.cookie("ataa_admin", make_token("a", "", a.get("ver", 0), ADMIN_TTL), "/", ADMIN_TTL)])
         if rest == ["logout"]:
-            return self.json(200, {"ok": True}, [self.cookie("ataa_admin", "", "/", 0)])
+            return self.json(200, {"ok": True}, [self.cookie("ataa_admin", "", "/", 0), ("Clear-Site-Data", '"cache"')])
         s = self.admin_session()
         if not s:
             return self.json(401, {"ok": False, "error": "انتهت الجلسة. سجّل الدخول من جديد."})
@@ -709,7 +725,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(200, {"ok": True, "next": f"/{cid}/{nxt}"},
                              [self.cookie("ataa_client", make_token("c", cid, c.get("ver", 0), CLIENT_TTL), f"/{cid}/", CLIENT_TTL)])
         if rest == ["logout"]:
-            return self.json(200, {"ok": True}, [self.cookie("ataa_client", "", f"/{cid}/", 0)])
+            return self.json(200, {"ok": True}, [self.cookie("ataa_client", "", f"/{cid}/", 0), ("Clear-Site-Data", '"cache"')])
         s = self.client_session(cid)
         a = self.admin_session()
         if rest == ["refresh"] and (s and not s.get("must_change") or a and not a.get("must_change")):
