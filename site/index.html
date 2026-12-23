@@ -1024,7 +1024,6 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
  <div class="persona" id="persona" hidden><label class="form-label text-label-md text-loud mb-0" for="persona-sel">عرض التقارير:</label><select class="form-select" id="persona-sel"></select><p class="text-body-sm text-normal mb-0" id="persona-desc" aria-live="polite"></p></div>
  <div class="tabs-scroll"><ul class="nav" id="tabs" aria-label="أقسام التقرير"></ul></div>
  <div id="tabpanel"></div>
- <footer class="border-top mt-4 pt-3 text-body-sm text-subdued d-grid gap-1" id="rfoot"></footer>
 </section>
 
 <!-- ============ PROJECT LIST ============ -->
@@ -3683,11 +3682,8 @@ const RENDER={overview:tOverview,periods:tRequests,geo:tGeo,portfolio:tPortfolio
 
 /* ---------- footer ---------- */
 function syncedAt(){return META&&META.synced_at?new Date(META.synced_at):null}
-function renderFooter(){
- const c=META&&META.counts||{}, sa=syncedAt();
- $('#rfoot').innerHTML=`<p class="mb-0"><b>مصدر البيانات:</b> ${esc(META&&META.source||'—')} · <b>آخر مزامنة:</b> <span class="num">${sa?esc(riyadhFmt(sa,{dateStyle:'long',timeStyle:'short'})):'—'}</span> بتوقيت الرياض${sa?` (قبل ${minutesAr(Math.max(0,Math.round((Date.now()-sa)/6e4)))})`:''}.</p>
- <p class="mb-0">السجلات: الجهات المستفيدة <b class="num">${fmt(c.beneficiaries??BENS.length)}</b> · فترات المنح <b class="num">${fmt(c.funding_periods??PERIODS.length)}</b> · طلبات المنح <b class="num">${fmt(c.funding_applications??APPS.length)}</b> · المشاريع <b class="num">${fmt(c.projects??PROJECTS.length)}</b> · الدفعات <b class="num">${fmt(PAYS.length)}</b></p>
- <p class="mb-0">${MODE==='real'?'بيانات فعلية من بيئة التطوير (سجلات اختبارية؛ أُزيلت الحقول الشخصية). التواريخ معروضة بتوقيت الرياض.':'بيانات توضيحية للتصميم — مولَّدة ومتسقة فيما بينها وليست بيانات جهة حقيقية.'}</p>`}
+/* تذييل مصدر البيانات أُزيل؛ المصدر وآخر مزامنة يظهران في رأس الصفحة */
+function renderFooter(){}
 const srcEnv=()=>String(META&&META.source||'').split(' — ')[0]||'بيئة التطوير';
 function updHeader(){
  const sa=syncedAt();
