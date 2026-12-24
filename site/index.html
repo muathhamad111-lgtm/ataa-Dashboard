@@ -411,6 +411,10 @@ button.hbar:hover{background:var(--tt-bg-hover)}
 /* html2canvas paints inset shadows as a filled cell: use a border in the PDF stage */
 .pdfstage .table-wrapper .table tr.is-att,.pdfstage .table tr.is-att>td:first-child{box-shadow:none}
 .pdfstage .table tr.is-att>td:first-child{border-right:3px solid var(--danger-ink)}
+.pdfstage .risk-t__r>td:first-child{box-shadow:none;border-right:3px solid var(--rk,transparent)}
+.pdfstage :is(.stats-widget__item,.kmrow,.rsk__fi,.stl__i){box-shadow:none!important}
+/* and it draws the hidden content of a closed row over the rows below */
+.pdfstage details:not([open])>:not(summary){display:none!important}
 .linkbtn{font:inherit;font-weight:var(--tt-fw-bold);color:var(--tt-text-loud);background:none;border:0;padding:4px 0;text-align:start;cursor:pointer;min-height:44px;line-height:1.4}
 .linkbtn:hover{color:var(--tt-primary-100);text-decoration:underline}
 .cap{display:grid;gap:4px;min-width:96px}
@@ -4135,12 +4139,16 @@ async function buildPdf(opt){
   let page=0;
   for(let i=0;i<secs.length;i++){
    setProg(`جارٍ تجهيز الصفحة ${page+1} من ${total}`,page/total);await tick();
-   const canvas=await window.html2canvas(secs[i],{scale:2,backgroundColor:col.bg,logging:false,useCORS:true});
-   const sc=canvas.width/secs[i].offsetWidth;
-   for(const[y0,y1] of plans[i]){
+   let canvas=null,sc=1,top=0,bot=0;
+   for(let j=0;j<plans[i].length;j++){
+    const[y0,y1]=plans[i][j];
+    if(y1>bot){/* browsers draw nothing on a canvas taller than about 32,000px, so a long section is drawn a few pages at a time */
+     let n=j;while(n+1<plans[i].length&&(plans[i][n+1][1]-y0)*2<=30000)n++;
+     top=y0;bot=plans[i][n][1];if(canvas)canvas.width=0;
+     canvas=await window.html2canvas(secs[i],{scale:2,backgroundColor:col.bg,logging:false,useCORS:true,y:top,height:Math.ceil(bot-top)});sc=canvas.width/secs[i].offsetWidth}
     page++;setProg(`جارٍ تجهيز الصفحة ${page} من ${total}`,page/total);await tick();
     const pc=document.createElement('canvas');pc.width=canvas.width;pc.height=Math.max(1,Math.round((y1-y0)*sc));
-    const cx=pc.getContext('2d');cx.fillStyle=col.bg;cx.fillRect(0,0,pc.width,pc.height);cx.drawImage(canvas,0,Math.round(y0*sc),canvas.width,pc.height,0,0,pc.width,pc.height);
+    const cx=pc.getContext('2d');cx.fillStyle=col.bg;cx.fillRect(0,0,pc.width,pc.height);cx.drawImage(canvas,0,Math.round((y0-top)*sc),canvas.width,pc.height,0,0,pc.width,pc.height);
     if(page>1)pdf.addPage('a4',opt.land?'landscape':'portrait');
     pdf.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',M,M,cw,(y1-y0)*mmpx);
     pdf.setDrawColor(...col.line);pdf.setLineWidth(.2);pdf.line(M,ph-M-FH+2,pw-M,ph-M-FH+2);
