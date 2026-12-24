@@ -317,7 +317,7 @@ button.hbar:hover{background:var(--tt-bg-hover)}
 .kmap__g{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;border-top:1px solid var(--tt-border-normal);padding-top:6px;margin-top:4px}
 .kmap__c{border-top:1px solid var(--tt-border-normal);padding-top:6px;margin-top:2px}
 .kleg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tt-text-subdued);max-width:440px;margin:10px auto 0}
-.kleg__bar{position:relative;flex:1;height:8px;border-radius:4px;background:linear-gradient(to left,color-mix(in srgb,var(--ch-1) 14%,#fff),var(--ch-1))}
+.kleg__bar{position:relative;flex:1;height:8px;border-radius:4px;background:linear-gradient(to left,rgba(255,255,255,.86),rgba(255,255,255,0)),var(--ch-1)}/* no color-mix here: html2canvas fails on it inside a gradient */
 .kleg__bar--div{background:linear-gradient(to left,var(--tt-red-100),var(--tt-bg-hover) 50%,var(--ch-2))}
 .kleg__mk{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--tt-text-loud);inset-inline-start:0;opacity:0;transition:inset-inline-start .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .kmlist{display:grid;gap:2px}
