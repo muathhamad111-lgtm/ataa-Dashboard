@@ -1,18 +1,44 @@
 #!/bin/bash
-# نشر تلقائي للوحة تقارير عطاء: يسحب فرع main من GitHub (مستودع عام، قراءة فقط)
+# نشر تلقائي للوحة تقارير عطاء: يسحب فرع النشر من مستودع Git (قراءة فقط)
 # وينشر مجلد site/ في /var/www/ataa-dashboard/public. يعمل كمستخدم ataadash كل دقيقة. لا يمس أي مشروع آخر.
+#
+# بلا ملف إعداد: يسحب الفرع main من origin كما هو مضبوط في نسخة المستودع (مستودع عام عبر HTTPS).
+# الإعداد الاختياري في /etc/ataa-dashboard-deploy/deploy.conf (يملكه root)، وكل متغيراته اختيارية:
+#   ATAA_DEPLOY_BRANCH       الفرع المنشور (افتراضياً main)
+#   ATAA_DEPLOY_REPO         عنوان المستودع؛ إن اختلف عن origin الحالي يُعدَّل origin
+#   ATAA_DEPLOY_KEY          مسار مفتاح SSH للقراءة فقط (deploy key) لمستودع خاص
+#   ATAA_DEPLOY_KNOWN_HOSTS  مسار ملف مفاتيح خادم Git الموثوقة؛ إلزامي مع ATAA_DEPLOY_KEY
+# الإعداد والمفتاح خارج نسخة المستودع لأن git clean أدناه يحذف منها كل ملف غير متتبَّع.
 set -euo pipefail
 BASE=/var/www/ataa-dashboard
 REPO=$BASE/repo
 PUBLIC=$BASE/public
-BRANCH=main
+CONF=/etc/ataa-dashboard-deploy/deploy.conf
 export HOME=$BASE
+
+if [ -e "$CONF" ]; then
+  # shellcheck source=/dev/null
+  . "$CONF"
+fi
+BRANCH=${ATAA_DEPLOY_BRANCH:-main}
+
+if [ -n "${ATAA_DEPLOY_KEY:-}" ]; then
+  if [ ! -r "$ATAA_DEPLOY_KEY" ] || [ ! -r "${ATAA_DEPLOY_KNOWN_HOSTS:-}" ]; then
+    echo "ataa-dashboard-deploy: deploy key or known_hosts file is not readable, check $CONF" >&2
+    exit 1
+  fi
+  export GIT_SSH_COMMAND="ssh -F /dev/null -i '$ATAA_DEPLOY_KEY' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$ATAA_DEPLOY_KNOWN_HOSTS' -o ConnectTimeout=20"
+fi
+export GIT_TERMINAL_PROMPT=0
 
 exec 9>"$BASE/.deploy.lock"
 flock -n 9 || exit 0
 
 cd "$REPO"
-git fetch -q --prune origin "$BRANCH"
+if [ -n "${ATAA_DEPLOY_REPO:-}" ] && [ "$(git remote get-url origin)" != "$ATAA_DEPLOY_REPO" ]; then
+  git remote set-url origin "$ATAA_DEPLOY_REPO"
+fi
+git fetch -q --prune origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
 REMOTE=$(git rev-parse "origin/$BRANCH")
 DEPLOYED=$(cat "$BASE/.deployed" 2>/dev/null || true)
 [ "$(git rev-parse HEAD)" = "$REMOTE" ] && [ "$DEPLOYED" = "$REMOTE" ] && exit 0

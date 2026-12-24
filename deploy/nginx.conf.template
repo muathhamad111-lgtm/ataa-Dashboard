@@ -1,0 +1,107 @@
+# لوحة تقارير عطاء على @DOMAIN@ — قالب يملؤه deploy/install.sh ويكتبه في /etc/nginx/sites-available/ataa-dashboard.conf
+# المتغيرات: @DOMAIN@ النطاق، و@TLS_CERT@ و@TLS_KEY@ مسارا الشهادة ومفتاحها (من certbot أو شهادة الشركة).
+# لا تعدّل الملف الناتج يدوياً: عدّل القالب وأعد تشغيل install.sh.
+# الصفحات والبيانات يقدّمها خادم اللوحة (tools/app.py على 127.0.0.1:8795) بعد التحقق من الجلسة:
+#   /admin  صفحة المدير،  /<العميل>/report  تقارير العميل،  /<العميل>/data/*  بياناته.
+# ملفات نظام التصميم والصور وحدها تُقدَّم مباشرة. البيانات لا تُقرأ إلا عبر X-Accel-Redirect من الخادم.
+
+# الدخول والربط: 10 محاولات في الدقيقة لكل عنوان (والخادم يوقف العنوان 15 دقيقة بعد 5 أخطاء)
+limit_req_zone $binary_remote_addr zone=ataa_login:1m rate=10r/m;
+# «تحديث الآن» وبقية الطلبات
+limit_req_zone $binary_remote_addr zone=ataa_refresh:1m rate=30r/m;
+
+server {
+    server_name @DOMAIN@;
+
+    root /var/www/ataa-dashboard/public;
+    charset utf-8;
+    server_tokens off;
+    client_max_body_size 32k;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # العنوان كما وصل: لا مسارات صاعدة (nginx يمرره إلى الخادم كما هو)
+    if ($request_uri ~* "^[^?]*/(\.|%2e){1,2}(/|%2f|\?|$)") { return 404; }
+
+    # نظام التصميم والصور (عامة، بلا بيانات)
+    location ^~ /ds/  { add_header Cache-Control "public, max-age=3600"; try_files $uri =404; }
+    location ^~ /img/ { add_header Cache-Control "public, max-age=3600"; try_files $uri =404; }
+    location ~ ^/[a-z0-9-]+/(ds|img)/([A-Za-z0-9._/-]+)$ {
+        add_header Cache-Control "public, max-age=3600";
+        alias /var/www/ataa-dashboard/public/$1/$2;
+    }
+
+    # البيانات: داخلية فقط، يفتحها الخادم بعد التحقق من الجلسة
+    location ^~ /_data/ {
+        internal;
+        alias /var/www/ataa-dashboard/synced/data/;
+        # نسخة خاصة في متصفح صاحب الجلسة، يُتحقق منها في كل تحميل (304 إن لم تتغير)
+        add_header Cache-Control "private, no-cache" always;
+        etag on;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+    }
+
+    location ~ ^/(api/admin/login|[a-z0-9-]+/api/(login|connect))/?$ {
+        limit_except POST { deny all; }
+        limit_req zone=ataa_login burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8795;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host "";
+        proxy_read_timeout 600s;
+    }
+
+    location ~ /\.(?!well-known).* { deny all; }
+
+    location / {
+        limit_req zone=ataa_refresh burst=60 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8795;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host "";
+        proxy_read_timeout 600s;
+    }
+
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    ssl_certificate @TLS_CERT@;
+    ssl_certificate_key @TLS_KEY@;
+    # القيم نفسها التي يضعها certbot في options-ssl-nginx.conf، بلا شيفرات DHE فلا يلزم ملف dhparam
+    ssl_session_cache shared:ataa_ssl:10m;
+    ssl_session_timeout 1440m;
+    ssl_session_tickets off;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_ciphers "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305";
+}
+
+# BEGIN HTTP (يُثبَّت وحده أولاً عند إصدار الشهادة عبر certbot)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name @DOMAIN@;
+    server_tokens off;
+
+    # تحقق certbot من ملكية النطاق عند الإصدار والتجديد
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/ataa-dashboard/acme;
+        default_type text/plain;
+    }
+    location / { return 301 https://@DOMAIN@$request_uri; }
+}
+# END HTTP
