@@ -103,7 +103,10 @@ def filter_state(v):
         return None
     if not all(STATE_KEY.fullmatch(k) and (ok(x) or isinstance(x, list) and all(isinstance(i, str) and ok(i) for i in x)) for k, x in v.items()):
         return None
-    return v if len(json.dumps(v, ensure_ascii=False).encode("utf-8", "replace")) <= MAX_STATE else None
+    try:
+        return v if len(json.dumps(v, ensure_ascii=False).encode("utf-8")) <= MAX_STATE else None
+    except UnicodeEncodeError:  # نصف محرف: لا يُكتب في الملف
+        return None
 
 
 def place_of(p):

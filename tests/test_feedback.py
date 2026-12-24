@@ -298,7 +298,7 @@ class Input(Base):
         self.send(filters="", filter_state=state)  # the client removed the filters
         self.assertIsNone(self.adm("aaa/2/open")["item"]["filter_state"])
         for n, bad in enumerate(([], "x", {}, {"A": "x"}, {"a": 5}, {"a": [1]}, {"a": [["x"]]}, {"a": {"b": "c"}}, {"a": "x" * 201},
-                                 {"a": ["x" * 200] * 25}, {"a" * i: "x" for i in range(1, 40)}), 3):
+                                 {"a": ["x" * 200] * 25}, {"a": "\ud800"}, {"a": ["\udfff"]}, {"a" * i: "x" for i in range(1, 40)}), 3):
             with self.subTest(bad=str(bad)[:40]):
                 self.assertEqual(self.send(filters="نص", filter_state=bad)["id"], n)
                 it = self.adm(f"aaa/{n}/open")["item"]

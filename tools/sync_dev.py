@@ -30,7 +30,7 @@ _spec.loader.exec_module(K)
 OUT = ROOT / "site" / "data"
 SCOPE_OF = {"beneficiaries": "beneficiaries.read", "funding-periods": "funding_periods.read",
             "funding-applications": "funding_applications.read", "projects": "projects.read"}
-APP_PARTS = "items,stages,payments,tasks"  # ما تستعمله الصفحة من كل طلب منح
+APP_PARTS = "items,stages,evaluation,payments,tasks"  # ما تستعمله الصفحة من كل طلب منح. المؤشرات لا تصل إلا مع evaluation، ونصه لا يُحفظ
 PER_PAGE = 30  # الحد الأعلى الفعلي للخادم
 USER_AGENT = "AtaaReportsSync/1.0"  # Cloudflare يحجب المعرّفات الافتراضية لمكتبات البرمجة
 
@@ -149,7 +149,6 @@ class Client:
             self.headers["X-Tenant"] = env["ATAA_TENANT"]
         self.ctx = ssl_context()
         self.calls = 0
-        self.first = None
 
     def get(self, path):
         req = urllib.request.Request(self.base + path, headers=self.headers)
@@ -175,10 +174,9 @@ class Client:
                 time.sleep(2 * (attempt + 1))
         raise SystemExit(f"failed after retries: {path}")
 
-    def count(self, endpoint, extra=""):
-        """عدد السجلات قبل السحب، ليُعرف المتبقي من البداية. ويُحفظ أول سجل في first."""
-        d = self.get(f"/{endpoint}?per_page=1&page=1{extra}")
-        self.first = next(iter(d.get("data") or []), None)
+    def count(self, endpoint):
+        """عدد السجلات قبل السحب، ليُعرف المتبقي من البداية."""
+        d = self.get(f"/{endpoint}?per_page=1&page=1")
         m = d.get("meta") or {}
         total = m.get("total")
         if total is None:
@@ -312,19 +310,15 @@ def main():
     t0 = time.time()
     global PROG
     PROG = Progress(arg("--progress"))
-    parts = APP_PARTS
     for k in LABELS:
-        n = c.count(k, f"&include={APP_PARTS}" if k == "funding-applications" else "")
-        if k == "funding-applications" and c.first and "indicators" not in c.first:
-            parts += ",evaluation,reports"  # المؤشرات تصل دون طلب صريح، ومنصة لا ترسلها إلا مع هذين يبقى طلبها كما كان
-            print("indicators need the full include list", file=sys.stderr)
+        n = c.count(k)
         PROG.update(k, total=n, total_pages=None if n is None else max(1, -(-n // PER_PAGE)))
     PROG.phase = "fetching"
     PROG.write()
     raw = {
         "beneficiaries": c.all("beneficiaries"),
         "funding-periods": c.all("funding-periods"),
-        "funding-applications": c.all("funding-applications", f"&include={parts}"),
+        "funding-applications": c.all("funding-applications", f"&include={APP_PARTS}"),
         "projects": c.all("projects", "&include=payments,tasks"),
     }
     PROG.phase = "writing"

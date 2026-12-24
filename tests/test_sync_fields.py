@@ -41,7 +41,7 @@ class Names(unittest.TestCase):
 
 
 class Requests(unittest.TestCase):
-    """The page never reads the evaluation or the periodic reports, so they are not asked for."""
+    """The page never reads the periodic reports, so they are not asked for. The platform sends the indicators only with the evaluation, whose text is not kept."""
 
     def fetch(self, record):
         """Runs the whole tool against a stand-in client; returns the paths it asked for."""
@@ -64,17 +64,12 @@ class Requests(unittest.TestCase):
 
     def test_only_what_is_used(self):
         asked = " ".join(self.fetch({"id": 1, "indicators": []}))
-        self.assertIn("include=items,stages,payments,tasks", asked)
-        self.assertNotRegex(asked, "evaluation|reports")
-
-    def test_a_platform_that_needs_the_full_list_still_gets_it(self):
-        """The indicators come unasked. If they do not, the request stays as it was, so no figure changes."""
-        apps = next(p for p in self.fetch({"id": 1}) if p.startswith("/funding-applications"))
-        self.assertRegex(apps, "evaluation,reports")
+        self.assertIn("include=items,stages,evaluation,payments,tasks", asked)
+        self.assertNotIn("reports", asked)
 
     def test_page_asks_for_the_same(self):
         includes = re.findall(r"&include=([a-z,]+)", page_sync().split("\n", 1)[0])
-        self.assertEqual(includes, ["items,stages,payments,tasks", "payments,tasks"])
+        self.assertEqual(includes, ["items,stages,evaluation,payments,tasks", "payments,tasks"])
 
 
 if __name__ == "__main__":
