@@ -424,7 +424,7 @@ def report_html(cid, c, viewer):
     html = (SITE / "index.html").read_text(encoding="utf-8")
     cfg = {"id": cid, "name": c.get("name") or cid, "viewer": viewer}
     if viewer == "client":
-        cfg["feedback"] = {"types": FB.TYPES, "limits": FB.LIMITS}
+        cfg["feedback"] = {"limits": FB.LIMITS}
         try:
             cfg["feedback"]["unread"] = FB.client_list(feedback(cid))["unread"]
         except FeedbackUnreadable as e:  # التقارير نفسها لا تتوقف على ملف الملاحظات
