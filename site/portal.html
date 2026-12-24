@@ -101,7 +101,13 @@ dialog .modal-body{padding:24px;text-align:start}
 .dlg-acts{display:flex;gap:8px;margin-top:20px}
 .send{background:var(--tt-bg-pressed);border-radius:12px;padding:14px;display:grid;gap:8px}
 .send dt{font-size:13px;color:var(--tt-text-subdued)}.send dd{margin:0 0 6px;color:var(--tt-text-loud);word-break:break-all}
-.toastx{position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:24px;z-index:3000;min-width:260px;max-width:90vw}
+/* messages: the design system toast for what just happened, and its alert, icon beside the text, for what stays on the page */
+.tt-toast-list{z-index:10200;max-width:calc(100% - 24px)}
+.tt-toast-list__item{height:auto;min-height:48px}
+.tt-toast-list__content{align-items:flex-start;line-height:20px;padding-block:14px}.tt-toast-list__item .tt-toast-list__close-btn{align-self:stretch;height:auto;flex:none}
+@media (max-width:575.98px){.tt-toast-list{width:calc(100% - 24px);bottom:24px}.tt-toast-list__item{min-width:0}}
+.alert{display:flex;align-items:flex-start;gap:8px}
+.alert>.ic{flex:none}.alert>div{min-width:0;overflow-wrap:anywhere}
 .empty{padding:48px 16px;text-align:center;color:var(--tt-text-normal)}
 .empty .ic{font-size:40px;color:var(--tt-text-subdued)}
 @media (max-width:1100px){.tw .table thead,.tw colgroup{display:none}.tw .table td{padding-inline:0!important}.cl small{text-align:right}.lnk{justify-content:flex-start}.tw .table td:last-child{text-align:start!important}.tw .table td[data-l]::before{content:attr(data-l) " · ";display:inline;color:var(--tt-text-subdued);font-size:13px}.tw .table td.cl{padding-bottom:4px!important}.tw .table,.tw .table tbody{display:block}.tw .table tr{display:grid;gap:6px;padding:14px 16px;border-bottom:1px solid var(--tt-border-normal)}.tw .table tr:last-child{border-bottom:0}.tw .table td{border:0;padding:2px 0;text-align:start!important;width:auto!important}.lnk{max-width:100%}.tw .table-header .input-group{margin-inline-start:0;flex-basis:100%}}
@@ -147,7 +153,6 @@ dialog.pn.offcanvas:not([open]){display:none}
 .pn__hd{flex:1 1 auto;min-width:0;display:grid;gap:10px}
 .pn .offcanvas-title{font-size:18px;line-height:28px;font-weight:700;color:var(--tt-text-loud);overflow-wrap:anywhere}
 .pn .offcanvas-body{position:relative;flex:1 1 auto;overflow:auto;display:grid;align-content:start;padding:0 24px 24px}
-.pn .alert,#fb-alert .alert,#fb-rows .alert{display:flex;align-items:flex-start;gap:8px}
 .pn .form-radio-group .form-check{flex:1 1 auto;white-space:nowrap}
 /* the design system removes these radios from view with display:none, which also takes them away from the keyboard */
 .pn .form-radio-group .form-check input.form-check-input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
@@ -184,7 +189,7 @@ dialog.pn.offcanvas:not([open]){display:none}
 </head>
 <body>
 <main id="app"></main>
-<div id="toast" class="toastx" role="status" aria-live="polite"></div>
+<div class="tt-toast-list" id="toast" role="status" aria-live="polite"></div>
 <script>
 const P=window.PORTAL||{page:'notfound'};
 const $=s=>document.querySelector(s);
@@ -195,7 +200,12 @@ const fld=(id,label,type,o={})=>`<div><label class="form-label" for="${id}">${la
  :`<input class="form-control${o.en?' en':''}" id="${id}" type="${type}" ${o.ac?`autocomplete="${o.ac}"`:''} ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.val!=null?`value="${esc(o.val)}"`:''} ${o.ro?'readonly':''} ${o.req!==false?'required':''} ${o.dir?`dir="${o.dir}"`:''}>`}
  ${o.help?`<div class="form-text">${o.help}</div>`:''}<div class="err" id="${id}-err" hidden></div></div>`;
 const ffld=(id,label,type,o={})=>{const pw=type==='password';return `<div><div class="form-floating${pw?' has-eye':''}"><input class="form-control${o.en||pw?' en':''}" id="${id}" name="${id}" type="${type}" placeholder=" " autocomplete="${o.ac||(pw?'current-password':'off')}" ${o.val!=null?`value="${esc(o.val)}"`:''} ${o.ro?'readonly':''} ${o.req!==false?'required':''} ${o.dir?`dir="${o.dir}"`:''}><label for="${id}">${label}</label>${pw?`<button type="button" class="eye" data-eye="${id}" aria-label="إظهار" aria-pressed="false"><span class="tticon-eye"></span></button>`:''}</div>${o.help?`<div class="form-text">${o.help}</div>`:''}<div class="err" id="${id}-err" hidden></div></div>`};
-function toast(msg,tone){const t=$('#toast');t.innerHTML=`<div class="alert alert-${tone||'success'} mb-0"><span class="tticon-${tone==='danger'?'warning-triangle':'check-circle-fill'} ic" aria-hidden="true"></span><div>${esc(msg)}</div></div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',4000)}
+/* an open dialog covers the rest of the page, so the list moves into it and comes back when it closes */
+function toast(msg,tone){const l=$('#toast'),d=document.querySelector('dialog[open]')||document.body,it=document.createElement('div');if(l.parentNode!==d)d.append(l);
+ it.className='tt-toast-list__item'+(tone?' tt-toast-list__item--'+tone:'');
+ it.innerHTML=`<span class="tt-toast-list__content"><span class="tticon-${tone==='danger'||tone==='warning'?'warning-triangle':'check-bold'} tt-toast-list__main-icon" aria-hidden="true"></span><span>${esc(msg)}</span></span><button type="button" class="btn btn-primary tt-toast-list__close-btn">إغلاق</button>`;
+ it.lastElementChild.addEventListener('click',()=>it.remove());l.append(it);while(l.children.length>3)l.firstChild.remove();setTimeout(()=>it.remove(),tone==='danger'?7000:4200)}
+document.addEventListener('close',e=>{const l=$('#toast');if(e.target.contains(l))document.body.append(l)},true);
 function errs(form,res){form.querySelectorAll('.err').forEach(e=>{e.hidden=true;e.textContent=''});const box=form.querySelector('.ferr');if(box)box.innerHTML='';
  if(!res)return;const f=res.field&&form.querySelector(`#${form.dataset.p||''}${res.field}-err`);
  if(f){f.textContent=res.error;f.hidden=false;const inp=form.querySelector('#'+(form.dataset.p||'')+res.field);inp&&(xBtn(inp)||inp).focus()}

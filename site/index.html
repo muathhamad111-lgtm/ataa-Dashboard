@@ -67,7 +67,7 @@
 .modal:not([hidden]){display:block}
 .tooltip{--bs-tooltip-zindex:10100;pointer-events:none}
 .tt-toast-list{z-index:10200;max-width:calc(100% - 24px)}
-.tt-toast-list__item{min-width:0;height:auto;min-height:48px;padding-block:6px}
+.tt-toast-list__item{min-width:0;height:auto;min-height:48px}.tt-toast-list__content{align-items:flex-start;line-height:20px;padding-block:14px}.tt-toast-list__item .tt-toast-list__close-btn{align-self:stretch;height:auto;flex:none}
 .page-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between}
 .page-head__acts{display:flex;gap:8px;flex-wrap:wrap}
 .ent{display:flex;gap:14px;align-items:center}
@@ -3945,7 +3945,7 @@ document.addEventListener('keydown',e=>{const m=e.target.closest&&e.target.close
  else if(e.key==='Tab'&&m.classList.contains('xsel__menu')){closePops()}});
 function closePops(except){$$('.fpop.show').forEach(p=>{if(p===except)return;p.classList.remove('show');const b=$(`[aria-controls="${p.id}"]`);b&&b.setAttribute('aria-expanded','false')})}
 function toast(m,tone){const list=$('#toast');const it=document.createElement('div');it.className='tt-toast-list__item'+(tone?' tt-toast-list__item--'+tone:'');
- it.innerHTML=`<span class="tt-toast-list__content"><span class="tticon-check-bold tt-toast-list__main-icon" aria-hidden="true"></span><span></span></span><button type="button" class="btn btn-primary tt-toast-list__close-btn" data-act="toast-x">إغلاق</button>`;
+ it.innerHTML=`<span class="tt-toast-list__content"><span class="tticon-${tone==='danger'||tone==='warning'?'warning-triangle':'check-bold'} tt-toast-list__main-icon" aria-hidden="true"></span><span></span></span><button type="button" class="btn btn-primary tt-toast-list__close-btn" data-act="toast-x">إغلاق</button>`;
  it.querySelector('.tt-toast-list__content>span:last-child').textContent=m;list.appendChild(it);while(list.children.length>3)list.firstChild.remove();setTimeout(()=>it.remove(),4200)}
 const tip=$('#tip');let tipFor=null,tipPin=false;
 function showTip(el){const t=el.getAttribute('data-bs-title'),dd=el.getAttribute('data-def-d');if(!t&&!dd)return;if(el.getAttribute('aria-expanded')==='true'&&el.dataset.act==='pop')return;plCancel();if(tipFor&&tipFor!==el)tipFor.removeAttribute('aria-describedby');tipFor=el;const inn=tip.querySelector('.tooltip-inner');
