@@ -204,6 +204,7 @@ const pages={
    const r=await post(`/${C.id}/api/connect`,{key:$('#key').value,secret:$('#secret').value});busy(b,false);
    if(!r.ok)return errs(f,r);['key','secret'].forEach(i=>$('#'+i).value='');location.href=r.next})},
  notfound(){authPage('','الصفحة غير موجودة','تأكد من الرابط الذي وصلك، أو تواصل مع مدير اللوحة.','')},
+ unavailable(){authPage('','الخدمة غير متاحة مؤقتاً','تعذّرت قراءة ملف الحسابات على الخادم. لم يُحذف شيء ولم يتغيّر. أبلغ مدير اللوحة ليراجع سجل الخادم.','')},
  disabled(){authPage(C.name,'الحساب موقوف','أوقف مدير اللوحة الوصول إلى هذه التقارير مؤقتاً. تواصل معه لإعادة تفعيله.','')},
 
  /* ---------- admin ---------- */
@@ -222,7 +223,7 @@ const pages={
 
 let LIST=[];
 async function load(){let r;try{r=await fetch('/admin/clients',{credentials:'same-origin',cache:'no-store'});r=await r.json()}catch(e){r={}}
- if(!r.ok){$('#list').innerHTML=`<div class="alert alert-danger mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>تعذّر تحميل العملاء. <a href="/admin">أعد تسجيل الدخول</a>.</div></div>`;return}
+ if(!r.ok){$('#list').innerHTML=`<div class="alert alert-danger mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>${r.error?esc(r.error):'تعذّر تحميل العملاء. <a href="/admin">أعد تسجيل الدخول</a>.'}</div></div>`;return}
  LIST=r.clients;render()}
 const cnt=c=>{const n=(c.counts&&c.counts.funding_applications)||0,p=(c.counts&&c.counts.projects)||0,b=(c.counts&&c.counts.beneficiaries)||0;return `<span class="num">${b}</span> مستفيد · <span class="num">${n}</span> طلب · <span class="num">${p}</span> مشروع`};
 function badge(c){

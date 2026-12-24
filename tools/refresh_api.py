@@ -18,6 +18,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -93,24 +94,63 @@ def age(meta):
         return 1e9
 
 
+PROCS = {}  # أدوات المزامنة التي شغّلتها هذه العملية
+
+
+def stop(tid):
+    """يوقف مزامنة الجهة إن كانت من هذه العملية."""
+    p = PROCS.get(tid)
+    if p:
+        p.terminate()
+
+
+def drop_data(tid):
+    """يحذف بيانات جهة ويُخرجها من الفهرس (بيانات بيئة التطوير في الجذر لا تُحذف)."""
+    if tid != "dev":
+        shutil.rmtree(OUT / "tenants" / tid, ignore_errors=True)
+    p = OUT / "tenants.json"
+    try:
+        idx = json.loads(p.read_text(encoding="utf-8"))
+        if any(t.get("id") == tid for t in idx):
+            p.write_text(json.dumps([t for t in idx if t.get("id") != tid], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    except (OSError, ValueError):
+        pass
+
+
 def sync(tid):
-    """يشغّل المزامنة لجهة واحدة. يرجع (meta, None) أو (None, سبب الخطأ)."""
+    """مزامنة جهة واحدة، ومن يستدعيها يمسك قفلها. يرجع (meta, None) أو (None, سبب الخطأ)."""
+    res = run_tool(tid)
+    try:
+        (KEYS / f"{tid}.env").stat()
+    except FileNotFoundError:  # حُذف العميل أثناء المزامنة: لا يبقى ما كتبته
+        drop_data(tid)
+        return None, "removed"
+    except OSError:  # تعذّر الوصول إلى المجلد ليس حذفاً، فتبقى البيانات
+        pass
+    return res
+
+
+def run_tool(tid):
     cmd = [sys.executable, "-I", str(TOOLS / "sync_dev.py"), "--env", str(KEYS / f"{tid}.env"), "--id", tid, "--out", str(OUT),
            "--progress", str(progress_path(tid))]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=SYNC_TIMEOUT)
+        p = PROCS[tid] = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        out, err = p.communicate(timeout=SYNC_TIMEOUT)
     except subprocess.TimeoutExpired:
+        p.kill()
+        p.communicate()
         return None, "timeout"
     finally:
+        PROCS.pop(tid, None)
         try:
             progress_path(tid).unlink()
         except OSError:
             pass
-    if r.returncode != 0:
-        log("sync failed", tid, (r.stderr or r.stdout)[-600:])
+    if p.returncode != 0:
+        log("sync failed", tid, (err or out)[-600:])
         return None, "failed"
     try:
-        return json.loads(r.stdout.strip().splitlines()[-1]), None
+        return json.loads(out.strip().splitlines()[-1]), None
     except (ValueError, IndexError):
         return meta_of(tid), None
 
@@ -170,7 +210,7 @@ def run_all():
                 continue
             meta, err = sync(tid)
         log("daily", tid, err or json.dumps(meta.get("counts")))
-        bad += bool(err)
+        bad += bool(err) and err != "removed"
     return 1 if bad else 0
 
 

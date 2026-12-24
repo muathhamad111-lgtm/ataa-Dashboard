@@ -45,6 +45,9 @@ SECURE = os.environ.get("ATAA_SECURE") == "1"  # كوكي Secure (على HTTPS)
 _spec = importlib.util.spec_from_file_location("refresh_api", TOOLS / "refresh_api.py")
 R = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R)
+_spec = importlib.util.spec_from_file_location("sync_dev", TOOLS / "sync_dev.py")
+S = importlib.util.module_from_spec(_spec)  # قواعد إرسال المفتاح: host_ok وopen_with_keys
+_spec.loader.exec_module(S)
 KEYS, OUT = R.KEYS, R.OUT
 K = R.K  # تشفير ملفات المفاتيح (keystore.py)
 
@@ -68,11 +71,20 @@ def now_iso():
 
 
 # ---------- state ----------
-def _read(name, default):
+class StateError(Exception):
+    """ملف حالة موجود لا يُقرأ. لا يُعامل كأنه فارغ أبداً، وإلا مُحي ما فيه عند أول حفظ."""
+
+
+def _read(name, default, valid):
     try:
-        return json.loads((STATE / name).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return default
+        d = json.loads((STATE / name).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return default  # أول تشغيل
+    except (OSError, ValueError) as e:
+        raise StateError(f"{STATE / name}: {type(e).__name__}") from e
+    if not valid(d):
+        raise StateError(f"{STATE / name}: unexpected content")
+    return d
 
 
 def _write(name, obj):
@@ -86,11 +98,11 @@ def _write(name, obj):
 
 
 def clients():
-    return _read("clients.json", {})
+    return _read("clients.json", {}, lambda d: isinstance(d, dict) and all(isinstance(c, dict) for c in d.values()))
 
 
 def admin():
-    return _read("admin.json", None)
+    return _read("admin.json", None, lambda d: isinstance(d, dict) and d.get("email") and d.get("pw"))
 
 
 def session_key():
@@ -99,8 +111,10 @@ def session_key():
         k = p.read_bytes()
         if len(k) >= 32:
             return k
-    except OSError:
+    except FileNotFoundError:
         pass
+    except OSError as e:
+        raise StateError(f"{p}: {type(e).__name__}") from e
     STATE.mkdir(parents=True, exist_ok=True)
     k = secrets.token_bytes(32)
     fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -192,15 +206,15 @@ def platform_ok(u):
 
 
 def declared_api(host):
-    """عنوان الواجهة المكتوب في الصفحة الرئيسية للمنصة (api_url = 'https://…/')، أو None."""
+    """عنوان الواجهة المكتوب في الصفحة الرئيسية للمنصة (api_url = 'https://…/') إن كان مسموحاً، أو None."""
     try:
         req = urllib.request.Request(f"https://{host}/", headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
         with urllib.request.urlopen(req, timeout=15, context=ssl_ctx()) as r:
             html = r.read(600_000).decode("utf-8", "replace")
     except (urllib.error.URLError, OSError, ValueError):
         return None
-    m = re.search(r"""api_url\s*=\s*['"](https://[a-z0-9.-]+)/?['"]""", html)
-    return m.group(1) if m else None
+    m = re.search(r"""api_url\s*=\s*['"]https://([a-z0-9.-]+)/?['"]""", html)
+    return "https://" + m.group(1) if m and S.host_ok(m.group(1), host) else None
 
 
 def candidates(platform):
@@ -209,7 +223,6 @@ def candidates(platform):
     if "/api/" in x.path + "/":
         return [(platform, None)]
     host = x.hostname
-    labels = host.split(".")
     out = []
     # المنصة تعلن عنوان واجهتها في صفحتها الرئيسية (api_url)، كما في grants.rf.org.sa ← api.grants.mytts.sa
     declared = declared_api(host)
@@ -219,8 +232,7 @@ def candidates(platform):
     if not host.startswith("api."):
         out.append((f"https://api.{host}/api/v1/open", None))
         # الخادم المشترك: subsc000.grants.mytts.sa ← api.grants.mytts.sa، و moath.app.dev.… ← api.dev.…
-        for k in range(1, len(labels) - 1):
-            out.append((f"https://api.{'.'.join(labels[k:])}/api/v1/open", host))
+        out += [(f"https://{h}/api/v1/open", host) for h in S.shared_hosts() if host.endswith("." + h.removeprefix("api."))]
     return out
 
 
@@ -232,7 +244,7 @@ def probe(platform, key, secret):
         if tenant:
             h["X-Tenant"] = tenant
         try:
-            with urllib.request.urlopen(urllib.request.Request(base + "/funding-periods?per_page=1", headers=h), timeout=20, context=ssl_ctx()) as r:
+            with S.open_with_keys(urllib.request.Request(base + "/funding-periods?per_page=1", headers=h), 20, ssl_ctx()) as r:
                 d = json.loads(r.read().decode("utf-8"))
                 if isinstance(d, dict) and isinstance(d.get("data"), list):
                     return base, tenant, None
@@ -265,20 +277,33 @@ def data_dir(cid):
 
 
 def drop_data(cid):
-    """يحذف بيانات عميل محذوف ويُخرجه من فهرس العملاء (بيانات بيئة التطوير في الجذر لا تُحذف)."""
-    import shutil
-    if cid != "dev":
-        shutil.rmtree(OUT / "tenants" / cid, ignore_errors=True)
-    p = OUT / "tenants.json"
-    try:
-        idx = json.loads(p.read_text(encoding="utf-8"))
-        p.write_text(json.dumps([t for t in idx if t.get("id") != cid], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    except (OSError, ValueError):
-        pass
+    """يحذف بيانات عميل محذوف بعد حذف مفتاحه. المزامنة الجارية تتوقف وتحذف ما كتبته (refresh_api.sync)."""
+    R.stop(cid)
+    R.drop_data(cid)
+    JOBS.pop(cid, None)
 
 
 JOBS = {}  # آخر نتيجة مزامنة لكل عميل في هذه العملية: {"error", "finished"}
 ACTIVE = set()  # مزامنات تعمل الآن من هذه العملية؛ إعادة التشغيل بعد النشر تنتظرها
+LINKING = []  # عملاء يُتحقق من مفاتيحهم الآن
+
+
+def vacant(cid):
+    """هل المعرّف خالٍ من أثر عميل سابق؟ لا يُعاد استخدامه قبل أن ينتهي ربطه ومزامنته، ثم تُحذف أي بيانات باقية."""
+    import fcntl
+    if cid in LINKING:
+        return False
+    OUT.mkdir(parents=True, exist_ok=True)
+    with open(R.lock_path(cid), "a") as lk:
+        for _ in range(30):  # المزامنة التي أوقفها الحذف تنتهي في لحظات
+            try:
+                fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                time.sleep(0.1)
+                continue
+            R.drop_data(cid)
+            return True
+    return False
 
 
 def start_sync(cid):
@@ -297,7 +322,8 @@ def start_sync(cid):
     def run():
         try:
             meta, err = R.sync(cid)
-            JOBS[cid] = {"error": err, "finished": time.time()}
+            if err != "removed":
+                JOBS[cid] = {"error": err, "finished": time.time()}
             log("sync", cid, err or json.dumps((meta or {}).get("counts")))
         finally:
             ACTIVE.discard(cid)
@@ -456,6 +482,22 @@ class Handler(BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
+        self.guarded(self.route_get)
+
+    def do_POST(self):
+        self.guarded(self.route_post)
+
+    def guarded(self, route):
+        try:
+            route()
+        except StateError as e:
+            log("ERROR state file unreadable, nothing written:", e)
+            path = urlsplit(self.path).path
+            if self.command == "POST" or "/data/" in path or path == "/admin/clients":
+                return self.json(503, {"ok": False, "error": "تعذّرت قراءة ملف الحسابات على الخادم، فلم يُنفَّذ الطلب ولم يُحفظ شيء. راجع سجل الخادم."})
+            self.send(503, portal("unavailable"))
+
+    def route_get(self):
         path = urlsplit(self.path).path
         parts = [p for p in path.split("/") if p]
         if not parts:
@@ -559,14 +601,20 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_POST(self):
+    def route_post(self):
         if not self.same_origin():
             return self.json(403, {"ok": False, "error": "origin"})
         parts = [p for p in urlsplit(self.path).path.split("/") if p]
         if parts[:2] == ["api", "admin"]:
             return self.admin_api(parts[2:])
         if len(parts) >= 3 and parts[1] == "api" and CID.fullmatch(parts[0]):
-            return self.client_api(parts[0], parts[2:])
+            if parts[2:] != ["connect"]:
+                return self.client_api(parts[0], parts[2:])
+            LINKING.append(parts[0])
+            try:
+                return self.client_api(parts[0], parts[2:])
+            finally:
+                LINKING.remove(parts[0])
         return self.json(404, {"ok": False})
 
     # ----- admin api -----
@@ -636,7 +684,10 @@ class Handler(BaseHTTPRequestHandler):
                 cs = clients()
                 if cid in cs:
                     return self.json(409, {"ok": False, "field": "id", "error": "هذا المعرّف مستخدم لعميل آخر."})
-                cs[cid] = {"name": name, "platform": plat, "email": email, "pw": hash_pw(pw), "must_change": True, "ver": 1, "created_at": now_iso()}
+                if not vacant(cid):
+                    return self.json(409, {"ok": False, "field": "id", "error": "ما زالت بيانات العميل السابق بهذا المعرّف تُحذف. حاول بعد قليل."})
+                cs[cid] = {"name": name, "platform": plat, "email": email, "pw": hash_pw(pw), "must_change": True,
+                           "ver": secrets.randbits(48), "created_at": now_iso()}  # رقم جلسات لا يتكرر بين عميل وآخر
                 _write("clients.json", cs)
             log("client added", cid, ip)
             return self.json(200, {"ok": True, "client": client_view(cid, cs[cid])})
@@ -771,6 +822,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(503, {"ok": False, "error": "تعذّر حفظ المفاتيح بأمان، فلم تُحفظ. تواصل مع المدير."})
             with LOCK:
                 cs = clients()
+                if cid not in cs:  # حُذف العميل أثناء التحقق من المفتاح
+                    (KEYS / f"{cid}.env").unlink(missing_ok=True)
+                    return self.json(404, {"ok": False, "error": "غير موجود"})
                 cs[cid]["keys_set_at"] = now_iso()
                 _write("clients.json", cs)
             log("client linked", cid, ip)
@@ -814,7 +868,11 @@ if __name__ == "__main__":
         sys.exit(R.run_all())
     if cmd == ["init-admin"]:
         a = sys.argv[2:]
-        init_admin(a[a.index("--email") + 1] if "--email" in a else "")
+        try:
+            clients()  # ملف عملاء تالف يوقف الإعداد قبل كتابة أي شيء
+            init_admin(a[a.index("--email") + 1] if "--email" in a else "")
+        except StateError as e:
+            sys.exit(f"state file unreadable, nothing written: {e}")
         sys.exit(0)
     session_key()
 
@@ -833,5 +891,9 @@ if __name__ == "__main__":
     threading.Thread(target=watch, daemon=True).start()
     K.report(KEYS, log)
     httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    log(f"ataa app on 127.0.0.1:{PORT}; clients: {', '.join(sorted(clients())) or '-'}")
+    try:
+        names = ", ".join(sorted(clients())) or "-"
+    except StateError as e:  # يبقى الخادم ليعرض الخطأ، ويرفض كل ما يحتاج الملف
+        names = f"ERROR state file unreadable: {e}"
+    log(f"ataa app on 127.0.0.1:{PORT}; clients: {names}")
     httpd.serve_forever()

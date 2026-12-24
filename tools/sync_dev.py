@@ -13,6 +13,7 @@
 import importlib.util
 import json
 import os
+import re
 import ssl
 import sys
 import time
@@ -20,6 +21,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("keystore", Path(__file__).resolve().parent / "keystore.py")
@@ -105,9 +107,37 @@ def ssl_context():
     return ssl.create_default_context()
 
 
+# ---------- إلى أين يُرسل المفتاح ----------
+def shared_hosts():
+    """خوادم عطاء المشتركة كما في site/ds/api-hosts.js. إن تعذّرت قراءته فلا خادم مشترك مقبول."""
+    try:
+        m = re.search(r"ATAA_API_HOSTS\s*=\s*(\[[^\]]*\])", (ROOT / "site" / "ds" / "api-hosts.js").read_text(encoding="utf-8"))
+        return [h for h in json.loads(m.group(1)) if isinstance(h, str)] if m else []
+    except (OSError, ValueError):
+        return []
+
+
+def host_ok(host, platform):
+    """المفتاح يُرسل إلى نطاق منصة العميل، أو خادم api الخاص بها، أو خادم مشترك معروف فقط."""
+    return bool(host) and (host in (platform, "api." + platform) or host in shared_hosts())
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None  # يصل التحويل خطأً برمزه، ولا يُرسل المفتاح إلى الوجهة الجديدة
+
+
+def open_with_keys(req, timeout, context):
+    """كل طلب يحمل المفتاح يمر من هنا."""
+    return urllib.request.build_opener(NoRedirect, urllib.request.HTTPSHandler(context=context)).open(req, timeout=timeout)
+
+
 class Client:
     def __init__(self, env):
         self.base = env["ATAA_API_BASE"].rstrip("/")
+        tenant = env.get("ATAA_TENANT")
+        if tenant and not host_ok(urlsplit(self.base).hostname, tenant):
+            raise SystemExit("ATAA_API_BASE is not an allowed host for this platform; link the platform again")
         self.headers = {
             "X-Api-Key": env["ATAA_API_KEY"],
             "Authorization": "Bearer " + env["ATAA_API_SECRET"],
@@ -123,7 +153,7 @@ class Client:
         req = urllib.request.Request(self.base + path, headers=self.headers)
         for attempt in range(6):
             try:
-                with urllib.request.urlopen(req, timeout=60, context=self.ctx) as r:
+                with open_with_keys(req, 60, self.ctx) as r:
                     self.calls += 1
                     remaining = int(r.headers.get("x-ratelimit-remaining", "10"))
                     data = json.load(r)
@@ -172,6 +202,22 @@ class Client:
 
 def pick(rec, keys):
     return {k: rec.get(k) for k in keys if k in rec}
+
+
+def whole_ids(o, where):
+    """كل معرّف (id و*_id) عدد صحيح أو فارغ، في السجل وما بداخله. غير ذلك يوقف المزامنة وتبقى البيانات السابقة، فلا يسقط سجل بصمت."""
+    if isinstance(o, list):
+        for x in o:
+            whole_ids(x, where)
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            if k == "id" or k.endswith("_id"):
+                if isinstance(v, str) and re.fullmatch(r"[0-9]{1,18}", v):
+                    o[k] = int(v)
+                elif v is not None and (isinstance(v, bool) or not isinstance(v, int)):
+                    raise SystemExit(f"unexpected {k} in {where}: {type(v).__name__} instead of a whole number")
+            else:
+                whole_ids(v, where)
 
 
 def ref(obj):
@@ -285,6 +331,8 @@ def main():
         "funding-applications": [clean_app(a, ben_types) for a in live(raw["funding-applications"])],
         "projects": [clean_app(p, ben_types) for p in live(raw["projects"])],
     }
+    for name, rows in data.items():
+        whole_ids(rows, name)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in data.items():
         tmp = out_dir / f"{name}.json.tmp"

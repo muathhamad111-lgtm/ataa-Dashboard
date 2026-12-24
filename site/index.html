@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="ds/tts.dashboard.css">
 <link rel="stylesheet" href="ds/tts.icons.css">
+<script src="ds/api-hosts.js"></script>
 <style>
 /* رمز الريال السعودي الرسمي (U+20C1) من البنك المركزي السعودي، مضمَّن كخط صغير يحمل الرمز وحده، ويتقدّم عائلات الخطوط */
 @font-face{font-family:"SaudiRiyal";font-style:normal;font-weight:100 900;src:url(data:font/woff;base64,d09GRk9UVE8AAALUAAkAAAAAAwQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABDRkYgAAACAAAAAMwAAADbDJwjbU9TLzIAAAFAAAAAMAAAAGBmOGT+Y21hcAAAAcgAAAAqAAAANAAMIRRoZWFkAAAA4AAAADYAAAA2MKPqpmhoZWEAAAEYAAAAIAAAACQGcAIvaG10eAAAAswAAAAIAAAACATeADxtYXhwAAABOAAAAAYAAAAGAAJQAG5hbWUAAAFwAAAAVwAAAGkwJjblcG9zdAAAAfQAAAAMAAAAIAADAAAAAQAAAAEAACjfpJlfDzz1AAMD6AAAAADnUdOFAAAAAOdR04UAPAAAAq4CvAAAAAMAAgAAAAAAAHicY2BkYGBu+c/GwMD0isGGwYZpHQNQBAUwAQBdtgOlAABQAAACAAB4nGNgZspnnMDAysDCQBxggjHsgYCBQeGgwkHmlv9sDAzMLQy/0NQqMDAAAAFIBvx4nC2IUQqAIBQERxOiPoKgK3SFDqIneKCI4Jfgh7fvGS3sMrOA48EwY9i/nbGsagvGbfpcnD9bDu4gPRZfhlSfcq/SCAidSMFrh1pVSmR9q1p7AdKnDmoAeJxjYGBgYmBgYAZiESDJCKZZGBSANAsQAvkKB///h5D3HcDyDABf1wc9AAB4nGNgZsALAAB9AAR4nGNkYGFkYGRk5A5OLE3JDMqsTMwBcYV/yDAd7/7p9DOA9Qx/9/d8ofOCDEyMjGwCRSAVSGoZGBjbQTIsk3508P2s+xF2W7ShqLmgI/97416JaUsmLetb/rshUuJ79ndeUQiX47dPSve17+brWKctBkv7pEh8X8yeX11UVlbE8buE3ama9ftz9jwgvxzI38n+2zKjoailsCNP8rvf5m6d3zGJrEA+yIrU7RJz+mdNnTJz42GJ/ol9kyZL3We/Mqv7txbQclY+AMvUXfMB9AAAAuoAPA==) format("woff");unicode-range:U+20C1;font-display:block}
@@ -1254,8 +1255,14 @@ const pubText=t=>String(t||'').split(/(?<=[.؛])\s+|؛\s*/).map(x=>x.trim()).fil
 let L={}, BENS=[], BEN={}, PERIODS=[], PER={}, APPS=[], PROJECTS=[], PAYS=[], META=null, MODE='loading', P99=Infinity, OUTLIERS=0;
 const pill=(k,v)=>`<span class="status status--${(TONE[k]&&TONE[k][v])||'gray'}">${esc((L[k]||{})[v]??v)}</span>`;
 
+/* every id reaches the page as a number. A value that is not a whole number gets a negative
+   stand-in, the same one each time it appears, so its record still shows and still groups; files saved by older syncs pass here too */
+function wholeIds(raw){const odd=new Map(),id=v=>v==null||(typeof v==='number'&&Number.isFinite(v))||(typeof v==='string'&&/^\d{1,18}$/.test(v))?v:(k=>{if(!odd.has(k))odd.set(k,-1-odd.size);return odd.get(k)})(JSON.stringify(v));
+ const walk=o=>{if(Array.isArray(o))o.forEach(walk);else if(o&&typeof o==='object')for(const k of Object.keys(o)){if(k==='id'||k.endsWith('_id'))o[k]=id(o[k]);else walk(o[k])}};
+ ['beneficiaries','periods','applications','projects'].forEach(k=>walk(raw[k]));return raw}
 /* ONE place where raw API records become the internal model */
 function normalize(raw){
+ wholeIds(raw);
  const rel=o=>o&&o.id!=null?String(o.id):'none';
  const lab={reg:{},cat:{},sv:{},city:{},sub:{}};
  const note=(k,o)=>{if(o&&o.id!=null)lab[k][String(o.id)]=o.name||'غير مسمى'};
@@ -5114,13 +5121,14 @@ function lsApp(a,bt){const o=lsPick(a,LS_APP);o.has_note_closing=!!String(a.note
 function lsBase(u){u=String(u||'').trim().replace(/\/+$/,'');let x;try{x=new URL(u)}catch(e){return null}
  if(x.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(x.hostname))return null;if(!/\/api\//.test(x.pathname+'/'))u+='/api/v1/open';return u}
 /* where the open data lives: a data URL as given, or from a platform address (https://<client>.grants.mytts.sa)
-   the shared server api.<domain> with the client named in X-Tenant, or the platform's own api host */
+   the platform's own api host, or a known shared server (ds/api-hosts.js) of the same domain with the client named in X-Tenant.
+   The key goes nowhere else, and redirects are refused (lsGet) */
 function lsCands(u){const b=lsBase(u);if(!b)return[];const x=new URL(String(u).trim());if(/\/api\//.test(x.pathname+'/'))return[{base:b,tenant:null}];
- const H=x.host,rest=H.split('.').slice(1).join('.'),L=[{base:b,tenant:null}];if(!/^api\./.test(H)){L.push({base:`https://api.${H}/api/v1/open`,tenant:null});if(rest.includes('.'))L.push({base:`https://api.${rest}/api/v1/open`,tenant:H})}return L}
+ const H=x.host,L=[{base:b,tenant:null}];if(!/^api\./.test(H)){L.push({base:`https://api.${H}/api/v1/open`,tenant:null});(window.ATAA_API_HOSTS||[]).forEach(h=>{if(H.endsWith('.'+h.replace(/^api\./,'')))L.push({base:`https://${h}/api/v1/open`,tenant:H})})}return L}
 const lsWait=ms=>new Promise(r=>setTimeout(r,ms));
 async function lsGet(c,path){
  for(let i=0;i<6;i++){let r;
-  try{r=await fetch(c.base+path,{headers:c.h,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}
+  try{r=await fetch(c.base+path,{headers:c.h,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})}
   catch(e){if(!c.calls||i===5){const x=new Error('net');x.kind='net';throw x}await lsWait(2000*(i+1));continue}
   c.calls++;
   if(r.status===429){c.onWait&&c.onWait();await lsWait((+r.headers.get('retry-after')||30)*1000);continue}
