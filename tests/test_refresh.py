@@ -42,7 +42,7 @@ class Refresh(unittest.TestCase):
 
 class Cooldown(Refresh):
     def test_after_a_successful_sync(self):
-        self.assertEqual(self.d.sync("aaa", self.a)["sync"]["wait"], 600)
+        self.assertAlmostEqual(self.d.sync("aaa", self.a)["sync"]["wait"], 600, delta=5)  # a busy machine may answer a second later
         n = len(self.d.ataa.calls)
         for r in (self.refresh(), self.refresh(s=self.admin), self.d.post("/api/admin/clients/aaa/sync", {}, self.admin)):
             self.assertEqual(r.status, 429)

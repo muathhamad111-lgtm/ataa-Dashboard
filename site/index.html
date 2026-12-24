@@ -88,9 +88,9 @@
 .fbar__row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fbar .dropdown-toggle,.fbar .btn{min-height:38px;display:inline-flex;align-items:center;gap:6px}
 .fbar__acts{display:flex;gap:6px;flex:none}
-@media (max-width:767.98px){#fbar .fbar__end{flex:1 1 100%;flex-wrap:wrap}#fbar .fbar__acts{flex:1 1 100%;flex-wrap:wrap;order:3}.fbar__acts .btn{flex:1 1 auto;justify-content:center}.hbrand__n{max-width:20ch;font-size:16px}.hsync{display:none}}
+@media (max-width:767.98px){#fbar .fbar__end{flex:1 1 100%;flex-wrap:wrap}#fbar .fbar__acts{flex:1 1 100%;flex-wrap:wrap;order:3}.fbar__acts .btn{flex:1 1 auto;justify-content:center}.header__content-wrapper,#brand-home{min-width:0;max-width:100%}#brand-home{flex:0 1 auto}.hbrand__n{max-width:20ch;font-size:16px}.hsync{display:none}}
 #brand-home{color:#fff;cursor:default}
-.hbrand__n{font-size:19px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch;min-width:0}
+.hbrand__n{font-family:var(--tt-en-text-font);font-size:19px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch;min-width:0}
 .hsync{color:#fff;font-size:13px;white-space:nowrap;margin-inline-start:auto;margin-inline-end:12px}
 .hsync:empty{display:none}
 .fbar__val{font-weight:var(--tt-fw-bold);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -424,10 +424,12 @@ button.hbar:hover{background:var(--tt-bg-hover)}
 @media(max-width:575.98px){
  .modal-dialog{margin:0;min-height:100%;display:flex;align-items:flex-end}
  .modal-dialog-scrollable{height:100%}
- .modal-content{border-radius:20px 20px 0 0;max-height:88vh}}
-.modal-header{gap:12px}
+ .modal-content{border-radius:20px 20px 0 0;max-height:88vh}.modal-footer{border-radius:0!important}}
+.modal-header{gap:12px;padding:20px 28px 12px}
+.modal-dialog:not(.modal-lg):not(.modal-xl){--bs-modal-width:480px}
 .modal-header .modal-close-btn{position:static;margin-inline-start:auto}
-.modal-body{display:grid;gap:18px;align-content:start}
+.modal-body{display:grid;gap:18px;align-content:start;padding:8px 28px 36px}
+.form-radio-group{align-items:stretch}.form-radio-group .form-check{align-items:center}
 .modal-footer{gap:8px;flex-wrap:wrap}
 .modal-footer .grow{flex:1}
 .dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
@@ -491,14 +493,13 @@ body:not([data-role="admin"]) [data-admin-only]{display:none!important}
 .acct__btn:hover,.acct__btn[aria-expanded="true"]{background:rgba(255,255,255,.22)}
 .acct__btn .ic{font-size:22px}
 .acct__label{font-size:14px;max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct__menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);min-width:280px;display:none;z-index:1060;background:var(--tt-bg-white);border:1px solid var(--tt-border-normal);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.12);padding:8px}
-.acct__menu.show{display:block}
-.acct__head{padding:10px 12px 12px;border-bottom:1px solid var(--tt-border-normal);margin-bottom:6px;display:grid;gap:4px}
-.acct__sec{padding:8px 12px 4px;font-size:12.5px;color:var(--tt-text-subdued)}
-.acct__item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--tt-text-loud);font:inherit;text-align:start;cursor:pointer;text-decoration:none}
-.acct__item:hover{background:var(--tt-bg-pressed)}
-.acct__item[aria-checked="true"]{background:var(--tt-bg-pressed)}
-.acct__item[aria-checked="true"]::after{content:'✓';margin-inline-start:auto;color:var(--tt-primary-100)}
+/* the account menu is the design system dropdown, like every other menu */
+.acct .acct__menu{inset:calc(100% + 8px) auto auto 0;z-index:1060}
+.acct__head{padding:14px 20px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px;display:grid;gap:4px;color:#fff}.acct__head span+span{color:#C5C0C9}
+.acct__sec{padding:8px 20px 4px;font-size:12.5px;color:#C5C0C9}
+.acct__menu .dropdown-item{align-items:center;min-height:44px;color:#fff;text-decoration:none}.acct__menu .dropdown-item>.ic{margin-top:0}
+.acct__menu .dropdown-item[aria-checked="true"]{background:rgba(255,255,255,.13)}
+.acct__menu .dropdown-item[aria-checked="true"]::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--tt-primary-100);margin-inline-start:auto}
 @media (max-width:575.98px){.acct__label{display:none}}
 .sidebar__menu-link.is-platform{opacity:.72}
 .mock-note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--tt-bg-pressed);display:grid;gap:4px}
@@ -652,7 +653,7 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
 .adv-ofc .offcanvas-footer{gap:8px;flex-wrap:wrap}
 .adv-ofc .offcanvas-footer .grow{flex:1 1 auto}
 .amsel{position:relative}
-.amsel__btn{display:flex;align-items:center;width:100%;min-height:44px;text-align:start;cursor:pointer;font:inherit}
+.amsel__btn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:start;cursor:pointer}
 .amsel__val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .amsel__menu{position:static!important;transform:none!important;width:100%;min-width:0;margin-top:6px;max-height:none}
 .amsel__menu .dropdown-checks{max-height:264px;overflow:auto}
@@ -684,10 +685,13 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
 .xsel{position:relative;display:block;width:100%;max-width:100%;min-width:0}
 .ctools .xsel,.persona .xsel,.ctool .xsel{display:inline-block;width:auto}
 .ctool .xsel{max-width:200px}
-.xsel__btn{display:flex;align-items:center;width:100%;min-height:44px;text-align:start;cursor:pointer;font:inherit;line-height:1.4}
+.form-select{--bs-form-select-bg-img:none;padding:10px 16px 10px 8px;border-radius:10px;border-color:var(--tt-border-normal);color:var(--tt-text-muted);font-size:14px;line-height:20px;font-weight:var(--tt-fw-medium)}
+.form-select:hover{border-color:var(--tt-border-hover)}.form-select:focus{border-color:var(--tt-primary-100);box-shadow:none}
+:is(.xsel__btn,.amsel__btn)::after{content:"\e85d";font-family:"ttsicons";font-size:24px;line-height:1;font-weight:400;flex:none;margin:-2px auto -2px 0;color:var(--tt-text-normal)}
+:is(.xsel__btn,.amsel__btn)[aria-expanded=true]::after{transform:rotate(180deg)}
+.xsel__btn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:start;cursor:pointer}
 .xsel__btn:disabled{cursor:not-allowed;opacity:.6}
 .xsel__val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.xsel--sm .xsel__btn{font-size:14px}
 .xsel__menu{max-height:min(60vh,420px);overflow:auto;top:calc(100% + 4px)}
 .xsel__menu .dropdown-item{min-height:44px;align-items:center}
 .xsel__menu .dropdown-item.is-cur::after{margin:0 auto 0 0}
@@ -1003,12 +1007,12 @@ a.acct__btn,a.acct__btn:hover{color:#fff;text-decoration:none}
    <a class="acct__btn fbh" id="btn-fb"><span class="tticon-chat ic" aria-hidden="true"></span><span class="acct__label">الملاحظات والطلبات</span><span class="acct__n num" id="fb-n" hidden></span></a>
    <div class="acct">
     <button type="button" class="acct__btn" id="acct-btn" data-act="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu"><span class="tticon-user-circle ic" aria-hidden="true"></span><span class="acct__label" id="acct-label">الحساب</span></button>
-    <div class="acct__menu" id="acct-menu" role="menu" aria-labelledby="acct-btn">
-     <div class="acct__head"><span class="text-label-md text-loud" id="acct-name"></span><span class="text-body-sm text-subdued" id="acct-desc"></span></div>
+    <div class="dropdown-menu vmenu acct__menu" id="acct-menu" role="menu" aria-labelledby="acct-btn">
+     <div class="acct__head"><span class="text-label-md" id="acct-name"></span><span class="text-body-sm" id="acct-desc"></span></div>
      <div id="acct-client"></div>
      <div class="acct__sec" data-roles>للمراجعة: معاينة الصفحة كـ</div>
-     <button type="button" class="acct__item" role="menuitemradio" data-act="role" data-v="entity" aria-checked="false"><span class="tticon-building-office ic" aria-hidden="true"></span>مستخدم منصة الجهة</button>
-     <button type="button" class="acct__item" role="menuitemradio" data-act="role" data-v="admin" aria-checked="false"><span class="tticon-shield-user-fill ic" aria-hidden="true"></span>فريق TTS</button>
+     <button type="button" class="dropdown-item" role="menuitemradio" data-act="role" data-v="entity" aria-checked="false"><span class="tticon-building-office ic" aria-hidden="true"></span>مستخدم منصة الجهة</button>
+     <button type="button" class="dropdown-item" role="menuitemradio" data-act="role" data-v="admin" aria-checked="false"><span class="tticon-shield-user-fill ic" aria-hidden="true"></span>فريق TTS</button>
     </div>
    </div>
    </div>
@@ -5058,7 +5062,7 @@ function applyRole(){
  if(CLIENT){const ad=CLIENT.viewer==='admin',nm=META&&META.entity_name||CLIENT.name;
   $('#acct-label').textContent='الحساب';$('#acct-name').textContent=nm;$('#acct-desc').textContent=ad?'معاينة المدير لتقارير العميل':'تقارير منصتك';$('#sb-desc').textContent=nm;
   const n=FBK&&FBK.unread||0,fl=$('#btn-fb');if(FBK){fl.href=`/${CLIENT.id}/feedback`;fl.onclick=fbLeave;$('#fb-n').hidden=!n;$('#fb-n').textContent=n;fl.setAttribute('aria-label','الملاحظات والطلبات'+(n?`، فيها رد جديد: ${n}`:''))}
-  const it=(href,ic,t,act)=>act?`<button type="button" class="acct__item" role="menuitem" data-act="${act}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</button>`:`<a class="acct__item" role="menuitem" href="${href}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</a>`;
+  const it=(href,ic,t,act)=>act?`<button type="button" class="dropdown-item" role="menuitem" data-act="${act}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</button>`:`<a class="dropdown-item" role="menuitem" href="${href}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</a>`;
   const box=$('#acct-client');if(box&&!box.dataset.done){box.dataset.done='1';const b='/'+CLIENT.id;
    box.innerHTML=ad?it('/admin','arrow-right','العودة لإدارة العملاء')+it('','arrow-left','تسجيل الخروج','client-logout'):it(b+'/connect','link-simple','ربط منصتك')+it(b+'/password','lock','تغيير كلمة المرور')+it('','arrow-left','تسجيل الخروج','client-logout')}}
 }
