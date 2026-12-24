@@ -28,6 +28,11 @@ def snapshot(d):
             for p in [d, *d.rglob("*")]}
 
 
+def kept(snap):
+    """ما يُتوقع بقاؤه في النسخة من مجلد الحالة."""
+    return {k: v for k, v in snap.items() if k not in ("session.key", "admin-initial-password")}
+
+
 def write(p, data, mode=0o600):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
@@ -43,6 +48,8 @@ class Base(unittest.TestCase):
         write(self.state / "clients.json", json.dumps({"alpha": {"name": "جهة تجريبية"}}, ensure_ascii=False))
         write(self.state / "admin.json", "{}", 0o640)
         write(self.state / "session.key", secrets.token_bytes(32))
+        write(self.state / "admin-initial-password", "first-" + secrets.token_hex(8))
+        write(self.state / "feedback" / "alpha.json", json.dumps({"seq": 1, "act": 1, "items": []}))
         write(self.state / "sub" / "note.txt", "x", 0o644)
         (self.state / "empty").mkdir(mode=0o750)
         self.state.chmod(0o700)
@@ -99,8 +106,26 @@ class Create(Base):
         write(self.keys / ".alpha.env.tmp", "ATAA_API_KEY=half")
         with mock.patch.dict(os.environ, ATAA_OUT=str(inner)):
             names = B.load(self.create())[1]
-        self.assertEqual(set(names), {"state/clients.json", "state/admin.json", "state/session.key", "state/sub/note.txt",
+        self.assertEqual(set(names), {"state/clients.json", "state/admin.json", "state/feedback/alpha.json", "state/sub/note.txt",
                                       "keys/alpha.env", "keys/beta.env"})
+
+    def test_server_only_files_stay_on_the_server(self):
+        names, blob = B.load(self.create())[1], b""
+        for body, _ in names.values():
+            blob += body
+        for f in ("session.key", "admin-initial-password"):
+            self.assertNotIn(f"state/{f}", names)
+            self.assertNotIn((self.state / f).read_bytes(), blob)
+            self.assertTrue((self.state / f).exists())
+
+    def test_same_names_elsewhere_are_kept(self):
+        write(self.state / "sub" / "session.key", "other")
+        self.assertIn("state/sub/session.key", B.load(self.create())[1])
+
+    def test_feedback_is_kept(self):
+        t = self.t / "r"
+        self.assertEqual(self.run_cli("restore", self.create(), "--target", t)[0], 0)
+        self.assertEqual((t / "state/feedback/alpha.json").read_bytes(), (self.state / "feedback/alpha.json").read_bytes())
 
     def test_keeps_configured_number(self):
         for i in range(1, 6):
@@ -220,7 +245,7 @@ class Plaintext(Base):
 class Restore(Base):
     def test_round_trip(self):
         """إنشاء، ثم إتلاف وحذف، ثم استعادة، ومطابقة المحتوى والصلاحيات."""
-        before = {"state": snapshot(self.state), "keys": snapshot(self.keys)}
+        before = {"state": kept(snapshot(self.state)), "keys": snapshot(self.keys)}
         p = self.create()
         (self.state / "clients.json").write_text("damaged")
         (self.state / "admin.json").chmod(0o666)
@@ -231,9 +256,25 @@ class Restore(Base):
         self.assertEqual({"state": snapshot(target / "state"), "keys": snapshot(target / "keys")}, before)
         self.assertNotEqual(snapshot(self.state), before["state"])
 
+    def test_older_copy_restores_without_server_only_files(self):
+        """نسخة أُنشئت قبل هذا الاستثناء تُفحص وتُستعاد، ولا يُكتب منها الملفان ولا يُستبدل القائم منهما."""
+        with mock.patch.object(B, "LOCAL_ONLY", set()):
+            p = self.create()
+        self.assertIn("state/session.key", B.load(p)[1])
+        self.assertEqual(self.run_cli("verify", p)[0], 0)
+        new, live = self.t / "new", self.t / "live"
+        write(live / "state" / "session.key", "in use")
+        for t, extra in ((new, ()), (live, ("--force",))):
+            rc, out = self.run_cli("restore", p, "--target", t, *extra)
+            self.assertEqual(rc, 0, out)
+            self.assertTrue((t / "state" / "clients.json").exists())
+            self.assertFalse((t / "state" / "admin-initial-password").exists())
+        self.assertFalse((new / "state" / "session.key").exists())
+        self.assertEqual((live / "state" / "session.key").read_text(), "in use")
+
     def test_round_trip_as_a_command(self):
         """الأمر نفسه كما تشغّله الوحدة: python3 -I ببيئة بلا ترميز محدد."""
-        before = snapshot(self.state)
+        before = kept(snapshot(self.state))
         env = {**self.env, "PATH": os.environ["PATH"], "LC_ALL": "C"}
         run = lambda *a: subprocess.run([sys.executable, "-I", str(TOOL), *map(str, a)], env=env, capture_output=True)
         r = run("create")

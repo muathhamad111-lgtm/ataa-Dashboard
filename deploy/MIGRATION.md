@@ -328,7 +328,7 @@ sudo systemctl start ataa-dashboard-backup.service; echo $?; sudo -u ataasync py
 B=/var/lib/ataa-dashboard-backups; F=$(sudo ls $B | grep 'tar.gz$' | tail -n 1); sudo -u ataasync python3 -I $T/backup.py restore $B/$F --target $B/restore-test && sudo ls $B/restore-test; sudo rm -r $B/restore-test
 ```
 
-**23. النسخ يخرج من الخادم.** انسخ ملفات `/var/lib/ataa-dashboard-backups` يومياً إلى مكان خارج الخادم، كل ملف `.tar.gz` مع ملف `.sha256`. المتوقع: تظهر نسخة اليوم في المكان الخارجي. لا يفعل المشروع هذا تلقائياً.
+**23. النسخ يخرج من الخادم.** انسخ ملفات `/var/lib/ataa-dashboard-backups` يومياً إلى مكان خارج الخادم، كل ملف `.tar.gz` مع ملف `.sha256`. المتوقع: تظهر نسخة اليوم في المكان الخارجي. لا يفعل المشروع هذا تلقائياً. لا تحوي النسخة سر الجلسات ولا كلمة مرور المدير الأولى، لكنها تحوي بريد العملاء وملاحظاتهم وملفات مفاتيحهم، فاحفظها في مكان محدود الوصول.
 
 **24. فحص السلامة.** المتوقع: `كل الفحوص سليمة`.
 
@@ -372,9 +372,11 @@ sudo -u ataasync python3 -I $T/healthcheck.py test-alert
   sudo -u ataasync python3 -I /var/www/ataa-dashboard/repo/tools/backup.py restore $B/<الملف> --target $B/restore-1
   sudo cp -a $B/restore-1/state/. /var/lib/ataa-dashboard/
   sudo cp -a $B/restore-1/keys/. /etc/ataa-dashboard/
+  sudo rm -f /var/lib/ataa-dashboard/session.key
   sudo systemctl start ataa-dashboard-app
   sudo rm -r $B/restore-1
   ```
+  يدخل الجميع من جديد بكلمات مرورهم، لأن سر الجلسات لا يُستعاد وينشئ الخادم غيره. وإن أُخذت النسخة قبل أن يغيّر المدير كلمة مروره الأولى، فاحذف `/var/lib/ataa-dashboard/admin.json` وأعد تشغيل سكربت التثبيت لينشئ حسابه من جديد.
   لا يحذف هذا الملفات الأحدث من النسخة، كعميل أُضيف بعدها. وتُفتح المفاتيح المستعادة بالمفتاح الرئيسي الذي كان مستعملاً وقت النسخ. بيانات التقارير ليست في النسخة، فشغّل `ataa-dashboard-sync.service` بعدها إن فُقدت.
 
 ## 9. إغلاق البيئة القديمة

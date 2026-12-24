@@ -4,6 +4,8 @@
 يؤرشف ATAA_STATE و ATAA_KEYS_DIR في ملف واحد بالصلاحيات 600، ومعه ملف بصمة ‎.sha256.
 لا يشمل البيانات المتزامنة (تُسحب من عطاء من جديد)، ولا المفتاح الرئيسي للتشفير أبداً:
 احفظ المفتاح الرئيسي في مكان آخر، فالمفاتيح المشفّرة لا تُقرأ من دونه.
+ولا يشمل سر الجلسات ولا كلمة مرور المدير الأولى، ولا يستعيدهما من نسخة قديمة تحويهما:
+ينشئ الخادم سراً جديداً، فيدخل الجميع من جديد بكلمات مرورهم.
 
 الاستخدام:
     python3 tools/backup.py create                       # نسخة جديدة، ثم حذف ما زاد على العدد المحدد
@@ -40,6 +42,8 @@ NAME = re.compile(r"ataa-backup-(\d{8}T\d{6}Z)\.tar\.gz")
 MANIFEST = "manifest.json"
 SECTIONS = ("state", "keys")
 ENCRYPTED = b"ATAA-ENC"  # بداية كل ملف مشفّر، كما في keystore.py
+# لا تُنسخ ولا تُستعاد: تخص الخادم الذي أنشأها وحده
+LOCAL_ONLY = {"state/session.key", "state/admin-initial-password"}
 SECRET_LINE = re.compile(rb"ATAA_API_(?:KEY|SECRET)\s*=")
 
 
@@ -126,8 +130,8 @@ def collect(cfg):
         dirs.append({"name": arc, "mode": stat.S_IMODE(os.stat(d).st_mode) & 0o777})
         for name in sorted(os.listdir(d)):
             p = d / name
-            if real(p) == skip or name.endswith((".tmp", ".partial")):
-                continue  # بيانات متزامنة، أو كتابة لم تكتمل
+            if real(p) == skip or name.endswith((".tmp", ".partial")) or f"{arc}/{name}" in LOCAL_ONLY:
+                continue  # بيانات متزامنة، أو كتابة لم تكتمل، أو ملف لا يغادر الخادم
             try:
                 st = os.lstat(p)
                 if stat.S_ISDIR(st.st_mode):
@@ -324,6 +328,7 @@ def load(p):
 
 def restore(p, target, force=False):
     man, data = load(p)
+    kept = [x for x in man["files"] if x["name"] not in LOCAL_ONLY]
     target = Path(target)
     if target.exists() and not target.is_dir():
         raise BackupError(f"الهدف ليس مجلداً: {target}")
@@ -333,7 +338,7 @@ def restore(p, target, force=False):
     base = real(target)
     dirs = sorted(man["dirs"], key=lambda x: x["name"].count("/"))
     # تُفحص كل المسارات قبل كتابة أي ملف: رابط قائم في الهدف قد يقود إلى خارجه
-    for x in dirs + man["files"]:
+    for x in dirs + kept:
         q = base / x["name"]
         is_dir = "sha256" not in x
         if real(q.parent) != q.parent or (is_dir and (q.is_symlink() or q.exists() and not q.is_dir())) \
@@ -343,7 +348,7 @@ def restore(p, target, force=False):
         q = base / x["name"]
         q.mkdir(mode=0o700, exist_ok=True)
         os.chmod(q, 0o700)
-    for x in man["files"]:
+    for x in kept:
         q = base / x["name"]
         body, mtime = data[x["name"]]
         write_private(q, body)
@@ -351,7 +356,8 @@ def restore(p, target, force=False):
         os.utime(q, (mtime, mtime))
     for x in reversed(dirs):  # صلاحيات المجلدات في الآخر، فقد تمنع الكتابة
         os.chmod(base / x["name"], x["mode"] & 0o777)
-    say(f"استُعيد {len(man['files'])} ملفاً من نسخة {man['created_at']} في {target} (state و keys).")
+    say(f"استُعيد {len(kept)} ملفاً من نسخة {man['created_at']} في {target} (state و keys).")
+    say("سر الجلسات لا يُستعاد: ينشئ الخادم سراً جديداً عند تشغيله، ويدخل الجميع من جديد.")
     if os.geteuid() == 0:
         warn("الملفات المستعادة مملوكة لـ root. اجعل مالكها مستخدم الخدمة قبل تشغيلها (chown).")
     return man

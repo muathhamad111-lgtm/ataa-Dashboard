@@ -1,10 +1,12 @@
 """Sign-in, sessions and temporary passwords. Run: python3 -m unittest discover tests"""
 import base64
 import json
-import threading
+import shutil
+import subprocess
+import sys
 import unittest
 
-from tests.helpers import ADMIN_EMAIL, ADMIN_PW, CLIENTS, DATA_FILES, Dashboard
+from tests.helpers import ADMIN_EMAIL, ADMIN_PW, CLIENTS, DATA_FILES, REPO, Dashboard
 
 A, B = CLIENTS["aaa"], CLIENTS["bbb"]
 
@@ -235,6 +237,21 @@ class RepeatedAttempts(Fresh):
     def test_same_answer_for_wrong_email_and_wrong_password(self):
         r = [self.d.post("/aaa/api/login", b) for b in ({"email": A["email"], "password": "wrong-password-1"}, {"email": "no@example.test", "password": A["pw"]})]
         self.assertEqual((r[0].status, r[0].text), (r[1].status, r[1].text))
+
+
+class RestoredFromACopy(Fresh):
+    def test_server_starts_and_everyone_signs_in_again(self):
+        cfg = {"ATAA_BACKUP_DIR": str(self.d.root / "copies")}
+        run = lambda *a: subprocess.run([sys.executable, "-I", str(REPO / "tools/backup.py"), *map(str, a)], env={**self.d.env, **cfg}, check=True, capture_output=True)
+        run("create")
+        copy = next((self.d.root / "copies").glob("*.tar.gz"))
+        run("restore", copy, "--target", self.d.root / "restored")
+        self.d.stop()
+        shutil.rmtree(self.d.state)
+        shutil.copytree(self.d.root / "restored/state", self.d.state)
+        self.d.start()
+        self.assertFalse(self.client_open(self.a) or self.admin_open(self.admin))
+        self.assertTrue(self.client_open(self.d.client_login("aaa")) and self.admin_open(self.d.admin_login()))
 
 
 class OtherSites(Fresh):
