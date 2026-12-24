@@ -495,6 +495,7 @@ def report_html(cid, c, viewer):
     html = (SITE / "index.html").read_text(encoding="utf-8")
     cfg = {"id": cid, "name": c.get("name") or cid, "viewer": viewer}
     if viewer == "client":
+        cfg["email"] = c.get("email") or ""  # يظهر في ترويسة العميل نفسه، ولا يصل لمعاينة المدير
         cfg["feedback"] = {"limits": FB.LIMITS}
         try:
             cfg["feedback"]["unread"] = FB.client_list(feedback(cid))["unread"]
@@ -685,6 +686,7 @@ class Handler(BaseHTTPRequestHandler):
         if rest == ["feedback"]:
             if not s:
                 return self.redirect(f"/admin/feedback?client={cid}")
+            info["client"]["email"] = c.get("email") or ""
             return self.send(200, portal("client-feedback", {**info, "linked": linked, "feedback": {
                 "types": FB.TYPES, "statuses": FB.STATUSES, "limits": FB.LIMITS}}))
         if rest == ["connect"]:

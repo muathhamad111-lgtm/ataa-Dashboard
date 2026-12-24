@@ -62,15 +62,35 @@ body{min-height:100vh;background:var(--tt-bg-normal)}
 .form-control.is-invalid,.form-select.is-invalid,.is-invalid:focus{border-color:var(--tt-red-100)!important;box-shadow:none;background-image:none}
 .form-control.is-invalid{padding-left:16px}
 /* names may be English: DM Sans first, Arabic letters fall to Hacen Maghreb */
-.num,.en,.dt,.cl b,.fbt .tt,.top b,.modal-title,.offcanvas-title,.pn dd,.split__brand-in>span:not(.split__logo){font-family:var(--tt-en-text-font)}
+.num,.en,.dt,.cl b,.fbt .tt,.modal-title,.offcanvas-title,.pn dd,.split__brand-in>span:not(.split__logo){font-family:var(--tt-en-text-font)}
 .en{direction:ltr;unicode-bidi:isolate}
 .pwrow{display:flex;gap:8px}.pwrow .form-control{flex:1}
-.top{background:var(--tt-header-primary-500);color:#fff;position:sticky;top:0;z-index:10}
-.top .btn-white{background:rgba(255,255,255,.13);border-color:transparent;color:#fff}.top .btn-white:hover{background:rgba(255,255,255,.22)}
-@media (max-width:600px){.top .lbl{display:none}.top b{font-size:15px}}
-.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
-.top b{font-size:17px}.top .sp{flex:1}
-.top .btn{min-height:38px}
+/* header: the design system's header. There is no side menu, so the brand takes the place of its logo */
+.header__brand{display:flex;align-items:center;gap:10px;min-width:0;margin-inline-end:auto;color:#fff;font-weight:var(--tt-fw-medium)}
+.header__brand img{width:34px;height:auto;flex:none}
+.hbrand__n{font-family:var(--tt-en-text-font);font-size:19px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch;min-width:0}
+.header .header__menu,.header .header__icon-buttons{margin-right:0}
+.header .header__menu-link{gap:6px}.header .header__icon-button-link,.header .header__menu-link{position:relative}
+.header__icon-button-number{width:auto;min-width:17px;padding:0 3px;border-radius:9px}
+.header__menu-link .header__icon-button-number{position:static;border:0}
+.header :is(.header__menu-link,.header__icon-button-link,.dropdown-item)::after{content:"";position:absolute;inset:-6px 0}
+.header .dropdown-toggle::after{display:none}
+.header__account-dropdown-menu{position:relative;flex:none;order:0}
+.header__account-dropdown-menu button.dropdown-toggle{min-height:44px;color:#fff}
+.header__account-dropdown-menu .header__avatar{flex:none}
+.header__account-dropdown-menu .account-desc:empty,.header .dropdown-email:empty{display:none}
+.header__account-dropdown-menu .account-info{text-align:start}
+.header__account-dropdown-menu .dropdown-menu,.header__account-dropdown-menu .dropdown-menu.show{inset:100% auto auto -24px!important;padding:0;list-style:none}
+.header__account-dropdown-menu .dropdown-menu .dropdown-item{position:relative;min-height:0;width:100%;margin:0;padding:4px 12px;gap:6px;color:#E3E1E5}
+.header__account-dropdown-menu .dropdown-menu .dropdown-item:is(:hover,:focus){color:#fff}
+.header__account-dropdown-menu .dropdown-menu .dropdown-btn{margin:4px 8px 8px}
+.header .dropdown-user{margin:0!important;padding:16px 20px 6px}.header .dropdown-email{overflow-wrap:anywhere}
+.header .container-fluid{max-width:1440px}
+@media (min-width:768px){.header__content{margin-inline:0}}
+@media (min-width:992px){.header{background-color:rgba(var(--tt-bg-normal-rgb),.6)}}
+@media (max-width:991.98px){.header__separator{display:none}.header__content-wrapper{gap:12px}}
+@media (max-width:767.98px){.header__content{margin-inline:4px}.header__content-wrapper{min-width:0;max-width:100%}.hbrand__n{font-size:16px}.header__account-dropdown-menu :is(.account-info,.account-menu-icon){display:none}.header__account-dropdown-menu .header__avatar{margin:0}}
+@media (max-width:575.98px){.header__account-dropdown-menu .dropdown-menu.show{position:fixed!important;inset:auto 0 0 0!important;width:100%;margin:0!important;border-radius:20px 20px 0 0;transform:none!important}}
 .wrap{max-width:1440px;margin:0 auto;padding:0 40px}
 @media (max-width:760px){.wrap{padding:0 16px}}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:28px 0 20px}
@@ -151,7 +171,6 @@ dialog.is-ask .modal-body{display:block;padding:36px;text-align:center}
 .xsel__menu .dropdown-item.is-cur::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--tt-primary-100);margin-inline-start:auto}
 @media (max-width:575.98px){.xsel__menu,.xsel__menu.is-up,.more .dropdown-menu{position:fixed!important;inset:auto 0 0 0!important;margin:0!important;max-height:75vh;border-radius:20px 20px 0 0;transform:none!important;z-index:3000}}
 /* feedback: the list, and one item in a side panel (a native dialog: focus stays inside, Escape closes) */
-.cntb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--tt-primary-100);color:#fff;font-size:12px;line-height:20px;text-align:center;display:inline-block;margin-inline-start:6px}
 .stf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .fbt col.c-t{width:31%}.fbt col.c-p{width:20%}.fbt col.c-y{width:12%}.fbt col.c-s{width:15%}.fbt col.c-d{width:13%}.fbt col.c-o{width:9%}
 .fbt tbody tr{cursor:pointer}
@@ -238,6 +257,26 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم ا
 const linkOf=id=>location.origin+'/'+id+'/report';
 const fmtDate=s=>{if(!s)return'—';try{return new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'}).format(new Date(s))}catch(e){return s}};
 
+/* ---------- header: links are [address, icon, label, current page, class] ---------- */
+const APPN='لوحة تقارير عطاء',ALINKS=cur=>[['/admin','building-office','العملاء',cur===0],['/admin/feedback','chat','الملاحظات والطلبات',cur===1,'js-fb']];
+function hdr(name,links){const ad=/^admin/.test(P.page),who=ad?'المدير':'الحساب',mail=esc((ad?P.email:C.email)||''),num='<span class="header__icon-button-number" hidden></span>',
+ items=(ad?[]:[[`/${esc(C.id)}/connect`,'link-simple','ربط منصتك']]).concat([[ad?'/admin/password':`/${esc(C.id)}/password`,'lock','تغيير كلمة المرور']]);
+ return `<header class="header"><div class="container-fluid"><div class="header__content"><div class="header__content-wrapper">
+  <div class="header__brand"><img src="/img/ataa-icon.svg" alt="" width="34" height="28"><span class="hbrand__n">${esc(name)}</span></div>
+  <ul class="header__menu">${links.map(([h,ic,t,on,k])=>`<li class="header__menu-item"><a class="header__menu-link${on?' header__menu-link--active':''} ${k||''}" href="${h}"${on?' aria-current="page"':''}><span class="tticon-${ic} header__menu-icon" aria-hidden="true"></span>${t}${num}</a></li>`).join('')}</ul>
+  <hr class="header__separator">
+  <ul class="header__icon-buttons d-lg-none">${links.map(([h,ic,t,on,k])=>`<li class="header__icon-button-item"><a class="header__icon-button-link${on?' header__icon-button-link--active':''} ${k||''}" href="${h}" aria-label="${t}"${on?' aria-current="page"':''}><span class="tticon-${ic} header__icon-button-icon" aria-hidden="true"></span>${num}</a></li>`).join('')}</ul>
+  <div class="dropdown header__account-dropdown-menu"><button type="button" class="dropdown-toggle" id="acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu" aria-label="الحساب"><span class="header__avatar" aria-hidden="true"></span><span class="account-info"><span class="account-title">${who}</span><span class="account-desc">${mail}</span></span><span class="tticon-chevron-sm-down account-menu-icon" aria-hidden="true"></span></button>
+   <ul class="dropdown-menu" id="acct-menu" role="menu" aria-labelledby="acct-btn"><li class="dropdown-user" role="none"><span class="dropdown-username">${who}</span><span class="dropdown-email">${mail}</span></li>
+    ${items.map(([h,ic,t])=>`<li role="none"><a class="dropdown-item" role="menuitem" href="${h}"><span class="tticon-${ic} dropdown-icon" aria-hidden="true"></span>${t}</a></li>`).join('')}
+    <li role="none"><button type="button" class="dropdown-btn" role="menuitem" id="acct-out">تسجيل الخروج</button></li></ul></div>
+ </div></div></div></header>`}
+function acctOpen(on){const m=$('#acct-menu');if(!m)return;const b=$('#acct-btn');m.classList.toggle('show',on);b.classList.toggle('show',on);b.setAttribute('aria-expanded',String(on))}
+document.addEventListener('click',async e=>{if(e.target.closest('#acct-btn'))return acctOpen(!$('#acct-menu').classList.contains('show'));
+ if(e.target.closest('#acct-out')){const ad=/^admin/.test(P.page);await post(ad?'/api/admin/logout':`/${C.id}/api/logout`);location.href=ad?'/admin':`/${C.id}/login`;return}
+ if(!e.target.closest('#acct-menu'))acctOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#acct-menu.show')){acctOpen(false);$('#acct-btn').focus()}});
+
 /* ---------- dropdowns: the <select> stays as the value holder, hidden; people see the design system menu (as in index.html) ---------- */
 const xBtn=s=>{const w=s.closest('.xsel');return w&&w.querySelector('.xsel__btn')};
 function xselSync(s){const b=xBtn(s),o=s.options[s.selectedIndex],t=o?o.text:'';if(!b)return;b.firstElementChild.textContent=t;b.setAttribute('aria-label',`${s.dataset.label}: ${t}`)}
@@ -250,7 +289,7 @@ function xselOpen(b){const m=b.nextElementSibling,s=m.nextElementSibling;xselClo
  m.innerHTML=[...s.options].map(o=>`<button type="button" class="dropdown-item${o.selected?' is-cur':''}" role="option" aria-selected="${o.selected}" tabindex="-1" data-i="${o.index}">${esc(o.text)}</button>`).join('');
  m.classList.remove('is-up');m.classList.add('show');b.setAttribute('aria-expanded','true');
  const r=b.getBoundingClientRect(),low=innerHeight-r.bottom-16;m.style.maxHeight='';
- if(innerWidth>575&&m.offsetHeight>low){if(r.top-80>m.offsetHeight)m.classList.add('is-up');else m.style.maxHeight=Math.max(low,180)+'px'}
+ if(innerWidth>575&&m.offsetHeight>low){if(r.top-100>m.offsetHeight)m.classList.add('is-up');else m.style.maxHeight=Math.max(low,180)+'px'}
  const c=m.querySelector('.is-cur')||m.firstElementChild;if(c){c.focus({preventScroll:true});c.scrollIntoView({block:'nearest'})}}
 document.addEventListener('click',e=>{const b=e.target.closest('.xsel__btn'),o=e.target.closest('.xsel__menu [data-i]');
  if(o){const s=o.parentNode.nextElementSibling,i=+o.dataset.i,id=s.id;xselClose(true);if(s.selectedIndex===i)return;s.selectedIndex=i;xselSync(s);s.dispatchEvent(new Event('change',{bubbles:true}));const n=document.getElementById(id+'-b');n&&n.focus({preventScroll:true});return}
@@ -329,11 +368,7 @@ const pages={
  /* ---------- admin ---------- */
  admin(){
   document.title='إدارة العملاء — لوحة تقارير عطاء';
-  $('#app').innerHTML=`<header class="top"><div class="wrap"><img src="/img/ataa-icon.svg" alt="" width="36" height="30"><b>لوحة تقارير عطاء</b><span class="sp"></span>
-   <span class="en d-none d-md-inline" style="opacity:.8">${esc(P.email)}</span>
-   <a class="btn btn-sm btn-white" href="/admin/feedback" aria-label="الملاحظات والطلبات" id="fb-link"><span class="tticon-chat btn-icon" aria-hidden="true"></span><span class="lbl">الملاحظات والطلبات</span><span id="fb-new"></span></a>
-   <a class="btn btn-sm btn-white" href="/admin/password" aria-label="تغيير كلمة المرور"><span class="tticon-lock btn-icon" aria-hidden="true"></span><span class="lbl">كلمة المرور</span></a>
-   <button class="btn btn-sm btn-white" data-a="logout" aria-label="تسجيل الخروج"><span class="tticon-arrow-left btn-icon" aria-hidden="true"></span><span class="lbl">خروج</span></button></div></header>
+  $('#app').innerHTML=`${hdr(APPN,ALINKS(0))}
    <div class="wrap"><div class="head"><div><h1 class="text-heading-lg mb-0">العملاء</h1><p class="text-body-md">لكل عميل رابط تقارير خاص وكلمة مرور مؤقتة يغيّرها في أول دخول، ثم يربط منصته بمفتاح واحد.</p></div>
    <button class="btn btn-primary" data-a="add"><span class="tticon-plus btn-icon ic" aria-hidden="true"></span>إضافة عميل</button></div>
    <div id="list"><div class="table-wrapper tw"><div class="empty">جارٍ التحميل…</div></div></div></div>
@@ -344,14 +379,12 @@ const pages={
  'client-feedback'(){
   document.title='الملاحظات والطلبات — لوحة تقارير عطاء';
   const back=P.linked?`/${esc(C.id)}/report`:`/${esc(C.id)}/connect`;
-  fbShell(C.name,`<a class="btn btn-sm btn-white" href="${back}" aria-label="العودة للتقارير"><span class="tticon-home-charts btn-icon" aria-hidden="true"></span><span class="lbl">التقارير</span></a>
-   <button class="btn btn-sm btn-white" data-f="logout" aria-label="تسجيل الخروج"><span class="tticon-arrow-left btn-icon" aria-hidden="true"></span><span class="lbl">خروج</span></button>`,
+  fbShell(C.name,[[back,'home-charts','التقارير']],
    'ملاحظاتك وطلباتك، وحالة كل منها والردود عليها.','<button type="button" class="btn btn-primary" id="fb-add" data-f="add" aria-haspopup="dialog"><span class="tticon-plus btn-icon ic" aria-hidden="true"></span>إضافة ملاحظة أو طلب</button>');
   fbStart()},
  'admin-feedback'(){
   document.title='الملاحظات والطلبات — صفحة المدير';
-  fbShell('لوحة تقارير عطاء',`<a class="btn btn-sm btn-white" href="/admin" aria-label="العملاء"><span class="tticon-building-office btn-icon" aria-hidden="true"></span><span class="lbl">العملاء</span></a>
-   <button class="btn btn-sm btn-white" data-f="logout" aria-label="تسجيل الخروج"><span class="tticon-arrow-left btn-icon" aria-hidden="true"></span><span class="lbl">خروج</span></button>`,
+  fbShell(APPN,ALINKS(1),
    'ما أرسله العملاء من تقاريرهم، والأحدث نشاطاً أولاً.','<button class="btn btn-primary" data-f="csv"><span class="tticon-download btn-icon ic" aria-hidden="true"></span>تصدير القائمة (CSV)</button>');
   $('#list').innerHTML=`<div id="fb-alert"></div><div class="stf" id="fb-st" role="group" aria-label="الحالة"></div><div class="table-wrapper tw">
    <div class="fbh"><select class="form-select" id="ff-client" aria-label="العميل"></select><select class="form-select" id="ff-type" aria-label="النوع"></select><select class="form-select" id="ff-tab" aria-label="القسم"></select>
@@ -368,8 +401,8 @@ const fbPill=s=>`<span class="status status--${FTONE[s]||'gray'}">${esc(FBC.stat
 const fbPlace=p=>p.scope==='all'?'التقارير كلها':p.scope==='tab'?p.tab_title:`${p.tab_title} · ${p.card_title}`;
 const fbRef=i=>ADM?`${i.client}-${i.id}`:String(i.id);
 const fbOpenKey=i=>ADM?`${i.client}/${i.id}`:String(i.id);
-function fbShell(name,acts,desc,main){
- $('#app').innerHTML=`<header class="top"><div class="wrap"><img src="/img/ataa-icon.svg" alt="" width="36" height="30"><b>${esc(name)}</b><span class="sp"></span>${acts}</div></header>
+function fbShell(name,links,desc,main){
+ $('#app').innerHTML=`${hdr(name,links)}
   <div class="wrap"><div class="head"><div><h1 class="text-heading-lg mb-0">الملاحظات والطلبات</h1><p class="text-body-md">${desc}</p></div>${main}</div><div id="list"><div class="table-wrapper tw"><div class="empty">جارٍ التحميل…</div></div></div></div>
   <dialog id="pn" class="pn offcanvas offcanvas-end show" aria-labelledby="pn-t"><div class="offcanvas-header"><div class="pn__hd"><h2 class="offcanvas-title mb-0" id="pn-t"></h2><div class="pn__m" id="pn-m"></div></div><button type="button" class="btn btn-square offcanvas-close-btn" data-f="close" aria-label="إغلاق"><span class="tticon-x btn-icon" aria-hidden="true"></span></button></div><div class="offcanvas-body" id="pn-b"></div></dialog>`;
  $('#pn').addEventListener('close',()=>{const k=FBI&&fbOpenKey(FBI);FBI=null;history.replaceState(null,'',location.pathname+location.search);fbLoad().then(()=>{const b=k?document.querySelector(`button[data-f="open"][data-k="${CSS.escape(k)}"]`):$('#fb-add');b&&b.focus()})});
@@ -470,7 +503,6 @@ async function fbDo(act,data,btn){const f=$('#fb-act'),k=fbOpenKey(FBI);if(f)err
  if(!FBI||fbOpenKey(FBI)!==k)return false;
  if(!r.ok){if(f)errs(f,r.field&&r.field!=='text'?{error:r.error}:r);return false}FBI=r.item;return true}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-f]');if(!b)return;const a=b.dataset.f,k=b.dataset.k;
- if(a==='logout'){await post(ADM?'/api/admin/logout':`/${C.id}/api/logout`);location.href=ADM?'/admin':`/${C.id}/login`;return}
  if(a==='open'){if(b.tagName==='TR'&&String(getSelection()))return;return fbOpen(k)}/* text being selected in a row does not open it */
  if(a==='add')return fbNew();
  if(a==='noflt'){FBD.filters='';fbFlt();return $('#fb-send').focus()}
@@ -495,7 +527,7 @@ let LIST=[];
 async function load(){let r;try{r=await fetch('/admin/clients',{credentials:'same-origin',cache:'no-store'});r=await r.json()}catch(e){r={}}
  if(!r.ok){$('#list').innerHTML=`<div class="alert alert-danger mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>${r.error?esc(r.error):'تعذّر تحميل العملاء. <a href="/admin">أعد تسجيل الدخول</a>.'}</div></div>`;return}
  LIST=r.clients.map(got);render();
- const f=r.feedback||{},n=f.new||0,m=f.replies||0;$('#fb-new').innerHTML=(n?`<span class="cntb num">${n}</span>`:'');$('#fb-link').setAttribute('aria-label',`الملاحظات والطلبات${n?`، جديدة: ${n}`:''}${m?`، فيها رد جديد: ${m}`:''}`);$('#fb-link').title=[n?`جديدة: ${n}`:'',m?`فيها رد جديد: ${m}`:''].filter(Boolean).join(' · ')}
+ const f=r.feedback||{},n=f.new||0,m=f.replies||0;document.querySelectorAll('.js-fb').forEach(l=>{const b=l.querySelector('.header__icon-button-number');b.hidden=!n;b.textContent=n;l.setAttribute('aria-label',`الملاحظات والطلبات${n?`، جديدة: ${n}`:''}${m?`، فيها رد جديد: ${m}`:''}`);l.title=[n?`جديدة: ${n}`:'',m?`فيها رد جديد: ${m}`:''].filter(Boolean).join(' · ')})}
 const cnt=c=>{const n=(c.counts&&c.counts.funding_applications)||0,p=(c.counts&&c.counts.projects)||0,b=(c.counts&&c.counts.beneficiaries)||0;return `<span class="num">${b}</span> مستفيد · <span class="num">${n}</span> طلب · <span class="num">${p}</span> مشروع`};
 function badge(c){
  if(c.disabled)return'<span class="status status--gray">موقوف</span>';
@@ -565,7 +597,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(!b)return;
  if(b.dataset.a==='more'){const m=b.parentNode,on=m.classList.toggle('open');b.setAttribute('aria-expanded',String(on));const s=on&&m.querySelector('[data-a="sync"]');if(s)s.lastElementChild.textContent=syncText(LIST.find(x=>x.id===s.dataset.id));if(on)m.querySelector('.dropdown-item').focus();return}const a=b.dataset.a,id=b.dataset.id,c=LIST.find(x=>x.id===id);
  if(a==='close')return close();
- if(a==='logout'){await post('/api/admin/logout');location.href='/admin';return}
  if(a==='copy')return copy(linkOf(id));
  if(a==='copysend')return copy($('#dlg').dataset.send||'');
  if(a==='add'){dlg('إضافة عميل',`${fld('a-name','اسم العميل','text',{ph:'مثال: مؤسسة الخير'})}

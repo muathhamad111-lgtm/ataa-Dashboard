@@ -40,6 +40,12 @@ class Isolation(Base):
         return {"none": None, "client A": self.a, "client A as admin": {"ataa_admin": t},
                 "client A in both": {"ataa_admin": t, "ataa_client": t}}
 
+    def test_the_email_in_the_header_is_shown_to_its_owner_only(self):
+        for page in ("/aaa/report", "/aaa/feedback"):
+            self.assertIn(A["email"], self.d.get(page, self.a).text, page)
+        for page, s in (("/aaa/login", None), ("/aaa/report", None), ("/aaa/report", self.b), ("/aaa/feedback", self.b), ("/aaa/report", self.admin)):
+            self.assertNotIn(A["email"], self.d.get(page, s).raw, page)
+
     def test_each_client_gets_its_own_data(self):
         for cid, me, other, s in (("aaa", A, B, self.a), ("bbb", B, A, self.b)):
             self.assertEqual(self.d.get(f"/{cid}/report", s).status, 200)
