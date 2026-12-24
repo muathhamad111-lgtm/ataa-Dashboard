@@ -28,9 +28,12 @@ def snapshot(d):
             for p in [d, *d.rglob("*")]}
 
 
+ONLY_HERE = ("session.key", "admin-initial-password", "login-attempts.json")
+
+
 def kept(snap):
     """ما يُتوقع بقاؤه في النسخة من مجلد الحالة."""
-    return {k: v for k, v in snap.items() if k not in ("session.key", "admin-initial-password")}
+    return {k: v for k, v in snap.items() if k not in ONLY_HERE}
 
 
 def write(p, data, mode=0o600):
@@ -49,6 +52,7 @@ class Base(unittest.TestCase):
         write(self.state / "admin.json", "{}", 0o640)
         write(self.state / "session.key", secrets.token_bytes(32))
         write(self.state / "admin-initial-password", "first-" + secrets.token_hex(8))
+        write(self.state / "login-attempts.json", '{"addresses":{},"accounts":{},"known":{}}')
         write(self.state / "feedback" / "alpha.json", json.dumps({"seq": 1, "act": 1, "items": []}))
         write(self.state / "sub" / "note.txt", "x", 0o644)
         (self.state / "empty").mkdir(mode=0o750)
@@ -113,7 +117,7 @@ class Create(Base):
         names, blob = B.load(self.create())[1], b""
         for body, _ in names.values():
             blob += body
-        for f in ("session.key", "admin-initial-password"):
+        for f in ONLY_HERE:
             self.assertNotIn(f"state/{f}", names)
             self.assertNotIn((self.state / f).read_bytes(), blob)
             self.assertTrue((self.state / f).exists())

@@ -225,11 +225,9 @@ class RepeatedAttempts(Fresh):
         self.assertEqual(self.d.post("/aaa/api/login", good, X_Real_IP="192.0.2.7").status, 200, "another address is not affected")
 
     def test_admin_sign_in_is_blocked(self):
-        for body in ({"email": ADMIN_EMAIL, "password": "wrong-password-1"}, {"email": "other@example.test", "password": ADMIN_PW}):
-            self.d.stop()
-            self.d.start()
-            self.assertEqual(self.tries("/api/admin/login", body, 6), [401] * 5 + [429])
-            self.assertIsNone(self.d.admin_login())
+        for ip, body in (("192.0.2.1", {"email": ADMIN_EMAIL, "password": "wrong-password-1"}), ("192.0.2.2", {"email": "other@example.test", "password": ADMIN_PW})):
+            self.assertEqual(self.tries("/api/admin/login", body, 6, X_Real_IP=ip), [401] * 5 + [429])
+            self.assertIsNone(self.d.admin_login(X_Real_IP=ip))
 
     def test_link_attempts_are_blocked(self):
         self.assertEqual(self.tries("/aaa/api/connect", {"key": "k", "secret": "s"}, 6, self.a), [400] * 5 + [429])

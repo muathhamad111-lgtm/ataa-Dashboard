@@ -4,7 +4,7 @@
 يؤرشف ATAA_STATE و ATAA_KEYS_DIR في ملف واحد بالصلاحيات 600، ومعه ملف بصمة ‎.sha256.
 لا يشمل البيانات المتزامنة (تُسحب من عطاء من جديد)، ولا المفتاح الرئيسي للتشفير أبداً:
 احفظ المفتاح الرئيسي في مكان آخر، فالمفاتيح المشفّرة لا تُقرأ من دونه.
-ولا يشمل سر الجلسات ولا كلمة مرور المدير الأولى، ولا يستعيدهما من نسخة قديمة تحويهما:
+ولا يشمل سر الجلسات ولا كلمة مرور المدير الأولى ولا عدّاد محاولات الدخول، ولا يستعيدها من نسخة قديمة:
 ينشئ الخادم سراً جديداً، فيدخل الجميع من جديد بكلمات مرورهم.
 
 الاستخدام:
@@ -43,7 +43,7 @@ MANIFEST = "manifest.json"
 SECTIONS = ("state", "keys")
 ENCRYPTED = b"ATAA-ENC"  # بداية كل ملف مشفّر، كما في keystore.py
 # لا تُنسخ ولا تُستعاد: تخص الخادم الذي أنشأها وحده
-LOCAL_ONLY = {"state/session.key", "state/admin-initial-password"}
+LOCAL_ONLY = {"state/session.key", "state/admin-initial-password", "state/login-attempts.json"}
 SECRET_LINE = re.compile(rb"ATAA_API_(?:KEY|SECRET)\s*=")
 
 

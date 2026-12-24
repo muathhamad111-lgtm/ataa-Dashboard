@@ -52,6 +52,9 @@ _spec.loader.exec_module(S)
 _spec = importlib.util.spec_from_file_location("feedback", TOOLS / "feedback.py")
 FB = importlib.util.module_from_spec(_spec)  # قواعد ملاحظات العملاء
 _spec.loader.exec_module(FB)
+_spec = importlib.util.spec_from_file_location("attempts", TOOLS / "attempts.py")
+AT = importlib.util.module_from_spec(_spec)  # حد محاولات الدخول
+_spec.loader.exec_module(AT)
 KEYS, OUT = R.KEYS, R.OUT
 K = R.K  # تشفير ملفات المفاتيح (keystore.py)
 
@@ -62,7 +65,6 @@ ADMIN_TTL = 12 * 3600
 CLIENT_TTL = 7 * 24 * 3600
 MIN_PW = 10
 LOCK = threading.Lock()
-FAILS = {}  # (عنوان، نطاق) ← أوقات المحاولات الفاشلة
 USER_AGENT = "AtaaReportsSync/1.0"
 
 
@@ -226,15 +228,19 @@ def read_token(tok):
         return None
 
 
-def throttled(ip, scope):
-    t = time.time()
-    k = (ip, scope)
-    FAILS[k] = [x for x in FAILS.get(k, []) if t - x < 900]
-    return len(FAILS[k]) >= 5
+ATTEMPTS = AT.Attempts(STATE / "login-attempts.json", log)
+NO_PW = hash_pw(secrets.token_hex(16))  # يُفحص مكان كلمة حساب غير موجود، فلا يدل زمن الرد على وجوده
 
 
-def failed(ip, scope):
-    FAILS.setdefault((ip, scope), []).append(time.time())
+def same(a, b):
+    """مقارنة بزمن ثابت، لأي حروف."""
+    return hmac.compare_digest(str(a).encode("utf-8", "surrogatepass"), str(b).encode("utf-8", "surrogatepass"))
+
+
+def in_time(sec):
+    """المدة بالعربية، مقرّبة إلى أعلى: «دقيقتين»، «7 دقائق»."""
+    n, one, two, few, many = (sec, "ثانية", "ثانيتين", "ثوانٍ", "ثانية") if sec < 60 else (-(-sec // 60), "دقيقة", "دقيقتين", "دقائق", "دقيقة")
+    return one if n <= 1 else two if n == 2 else f"{n} {few}" if n <= 10 else f"{n} {many}"
 
 
 # ---------- linking a client's platform ----------
@@ -684,6 +690,9 @@ class Handler(BaseHTTPRequestHandler):
                 LINKING.remove(parts[0])
         return self.json(404, {"ok": False})
 
+    def slow_down(self, wait):
+        self.json(429, {"ok": False, "error": f"محاولات كثيرة. حاول بعد {in_time(wait)}.", "wait": wait}, [("Retry-After", str(wait))])
+
     # ----- admin api -----
     def admin_api(self, rest):
         d = self.body()
@@ -692,13 +701,15 @@ class Handler(BaseHTTPRequestHandler):
         ip = self.ip()
         if rest == ["login"]:
             a = admin()
-            if throttled(ip, "admin"):
-                return self.json(429, {"ok": False, "error": "محاولات كثيرة. حاول بعد 15 دقيقة."})
             email = str(d.get("email") or "").strip().lower()
-            if not a or email != a["email"] or not check_pw(str(d.get("password") or ""), a["pw"]):
-                failed(ip, "admin")
+            ticket, wait = ATTEMPTS.reserve(ip, "admin", email)
+            if not ticket:
+                return self.slow_down(wait)
+            pw_ok = check_pw(str(d.get("password") or ""), a["pw"] if a else NO_PW)  # يُحسب دائماً، كما في دخول العميل
+            if not a or not same(email, a["email"]) or not pw_ok:
                 log("admin login failed", ip)
                 return self.json(401, {"ok": False, "error": "البريد أو كلمة المرور غير صحيحة."})
+            ATTEMPTS.success(ticket)
             with LOCK:
                 a = admin()
                 a["last_login"] = now_iso()
@@ -822,14 +833,15 @@ class Handler(BaseHTTPRequestHandler):
         if not c or c.get("disabled"):
             return self.json(404, {"ok": False, "error": "غير موجود"})
         if rest == ["login"]:
-            if throttled(ip, cid):
-                return self.json(429, {"ok": False, "error": "محاولات كثيرة. حاول بعد 15 دقيقة."})
             email_in = str(d.get("email") or "").strip().lower()
-            pw_ok = bool(c.get("pw")) and check_pw(str(d.get("password") or ""), c["pw"])  # يُحسب دائماً فلا يكشف التوقيت أيّهما الخطأ
-            if not c.get("email") or not hmac.compare_digest(email_in, c["email"]) or not pw_ok:
-                failed(ip, cid)
+            ticket, wait = ATTEMPTS.reserve(ip, cid, email_in)
+            if not ticket:
+                return self.slow_down(wait)
+            pw_ok = check_pw(str(d.get("password") or ""), c.get("pw") or NO_PW) and bool(c.get("pw"))  # يُحسب دائماً فلا يكشف التوقيت أيّهما الخطأ
+            if not c.get("email") or not same(email_in, c["email"]) or not pw_ok:
                 log("client login failed", cid, ip)
                 return self.json(401, {"ok": False, "error": "البريد أو كلمة المرور غير صحيحة."})
+            ATTEMPTS.success(ticket)
             with LOCK:
                 cs = clients()
                 cs[cid]["last_login"] = now_iso()
@@ -879,14 +891,15 @@ class Handler(BaseHTTPRequestHandler):
             plat = s.get("platform")
             if not plat:
                 return self.json(400, {"ok": False, "error": "لم يحدد المدير رابط منصتك بعد. تواصل معه."})
-            if throttled(ip, "connect:" + cid):
-                return self.json(429, {"ok": False, "error": "محاولات كثيرة. حاول بعد 15 دقيقة."})
+            ticket, wait = ATTEMPTS.reserve(ip, "connect:" + cid)
+            if not ticket:
+                return self.slow_down(wait)
             base, tenant, err = probe(plat, key, secret)
             if err:
-                failed(ip, "connect:" + cid)
                 msg = {"401": "المفتاح أو السر غير صحيح، أو انتهت صلاحيته.", "403": "المفتاح صحيح لكنه لا يملك صلاحية قراءة.",
                        "net": "تعذّر الوصول إلى منصتك. تأكد من رابط المنصة مع المدير.", "shape": "ردّت المنصة ببيانات غير متوقعة."}.get(err, f"تعذّر الربط (رمز {err}).")
                 return self.json(400, {"ok": False, "error": msg})
+            ATTEMPTS.success(ticket)
             try:
                 write_env(cid, base, tenant, key, secret, s.get("name") or cid)
             except K.KeystoreError as e:
@@ -1013,7 +1026,7 @@ if __name__ == "__main__":
 
     def watch():
         """النشر من GitHub يحدّث الكود دون صلاحية إعادة تشغيل الخدمة، فيخرج الخادم عند تغيّر ملفاته ويعيده systemd."""
-        files = [TOOLS / "app.py", TOOLS / "refresh_api.py", TOOLS / "sync_dev.py", TOOLS / "keystore.py", TOOLS / "feedback.py"]
+        files = [TOOLS / "app.py", TOOLS / "refresh_api.py", TOOLS / "sync_dev.py", TOOLS / "keystore.py", TOOLS / "feedback.py", TOOLS / "attempts.py"]
         stamp = [f.stat().st_mtime if f.exists() else 0 for f in files]
         while True:
             time.sleep(20)
