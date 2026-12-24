@@ -4067,7 +4067,7 @@ function gotoCard(){const w=$(`#tabpanel .w[data-w="${CSS.escape(GOTO)}"]`);
  if(!gotoT)gotoT=setTimeout(()=>{if(GOTO){gotoEnd();toast('هذه البطاقة غير ظاهرة الآن في هذا القسم.','warning')}},4000)}
 
 /* ---------- export (PDF via html2canvas + jsPDF, CSV) ---------- */
-const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+const LIBS=['ds/vendor/html2canvas-1.4.1.min.js','ds/vendor/jspdf-4.2.1.umd.min.js'];/* see ds/vendor/README.md */
 let libP=null, dl=null, exporting=false;
 try{const p=window.claude&&window.claude.use&&window.claude.use('downloads');if(p&&p.then)p.then(n=>{dl=n||null}).catch(()=>{})}catch(e){}
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.appendChild(s)});

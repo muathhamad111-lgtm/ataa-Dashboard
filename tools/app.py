@@ -467,7 +467,7 @@ def report_html(cid, c, viewer):
 
 
 CTYPES = {".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json; charset=utf-8",
-          ".md": "text/plain; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".png": "image/png"}
+          ".md": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".png": "image/png"}
 
 
 class Handler(BaseHTTPRequestHandler):
