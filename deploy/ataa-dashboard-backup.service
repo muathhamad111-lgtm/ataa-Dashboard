@@ -1,0 +1,21 @@
+[Unit]
+Description=Ataa dashboard daily backup of state and client key files (not the synced data, never the master key)
+OnFailure=ataa-dashboard-alert@%n.service
+
+[Service]
+Type=oneshot
+User=ataasync
+Group=www-data
+UMask=0077
+Environment=ATAA_KEYS_DIR=/etc/ataa-dashboard ATAA_OUT=/var/www/ataa-dashboard/synced/data ATAA_STATE=/var/lib/ataa-dashboard ATAA_BACKUP_DIR=/var/lib/ataa-dashboard-backups
+# اختياريان: إعداد اللوحة (فيه ATAA_MASTER_KEY_FILE)، ثم إعدادات النسخ والفحص والتنبيه
+EnvironmentFile=-/etc/default/ataa-dashboard
+EnvironmentFile=-/etc/default/ataa-dashboard-ops
+ExecStart=/usr/bin/python3 -I /var/www/ataa-dashboard/repo/tools/backup.py create
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+# الكتابة في مجلد النسخ وحده؛ systemd ينشئه بملكية ataasync
+StateDirectory=ataa-dashboard-backups
+StateDirectoryMode=0700

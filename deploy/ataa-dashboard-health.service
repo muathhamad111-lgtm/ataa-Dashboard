@@ -1,0 +1,22 @@
+[Unit]
+Description=Ataa dashboard health check (app, client syncs, backup, disk) with alerts
+After=network-online.target ataa-dashboard-app.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ataasync
+Group=www-data
+UMask=0077
+Environment=ATAA_KEYS_DIR=/etc/ataa-dashboard ATAA_OUT=/var/www/ataa-dashboard/synced/data ATAA_STATE=/var/lib/ataa-dashboard ATAA_PORT=8795 ATAA_BACKUP_DIR=/var/lib/ataa-dashboard-backups
+EnvironmentFile=-/etc/default/ataa-dashboard
+EnvironmentFile=-/etc/default/ataa-dashboard-ops
+# يخرج بالرمز 1 عند وجود مشكلة، وهو من يرسل تنبيهها؛ لذلك لا OnFailure هنا
+ExecStart=/usr/bin/python3 -I /var/www/ataa-dashboard/repo/tools/healthcheck.py check
+TimeoutStartSec=3min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=ataa-dashboard-health
+StateDirectoryMode=0700

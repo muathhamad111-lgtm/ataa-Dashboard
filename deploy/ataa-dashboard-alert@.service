@@ -1,0 +1,21 @@
+[Unit]
+Description=Ataa dashboard alert: %i failed
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ataasync
+Group=www-data
+UMask=0077
+EnvironmentFile=-/etc/default/ataa-dashboard
+EnvironmentFile=-/etc/default/ataa-dashboard-ops
+ExecStart=/usr/bin/python3 -I /var/www/ataa-dashboard/repo/tools/healthcheck.py unit-failed %i
+TimeoutStartSec=1min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+# حالة التنبيهات مشتركة مع فحص السلامة، فلا يتكرر التنبيه وتُرسل رسالة الزوال
+StateDirectory=ataa-dashboard-health
+StateDirectoryMode=0700

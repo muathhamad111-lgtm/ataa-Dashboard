@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up Ataa dashboard state once a day (after the nightly sync, Riyadh time)
+
+[Timer]
+# المزامنة تبدأ 23:30 وأكبر عميل نحو 12 دقيقة؛ ثلاث ساعات تكفي عدة عملاء
+OnCalendar=*-*-* 02:30:00 Asia/Riyadh
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
