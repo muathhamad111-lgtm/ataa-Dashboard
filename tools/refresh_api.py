@@ -117,8 +117,15 @@ def stop(tid):
 
 
 def drop_data(tid):
-    """يحذف بيانات جهة ويُخرجها من الفهرس (بيانات بيئة التطوير في الجذر لا تُحذف)."""
-    if tid != "dev":
+    """يحذف بيانات جهة ويُخرجها من الفهرس. بيانات dev ملفات في الجذر، فتُحذف بأسمائها ولا يُمس مجلد بقية الجهات."""
+    if tid == "dev":
+        for name in ("meta.json", "beneficiaries.json", "funding-periods.json", "funding-applications.json", "projects.json", "bundle.js"):
+            for f in (OUT / name, OUT / (name + ".tmp")):
+                try:
+                    f.unlink(missing_ok=True)
+                except OSError as e:
+                    log("could not delete", f.name, type(e).__name__)
+    else:
         shutil.rmtree(OUT / "tenants" / tid, ignore_errors=True)
     p = OUT / "tenants.json"
     try:

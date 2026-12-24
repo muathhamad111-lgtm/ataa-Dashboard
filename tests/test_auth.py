@@ -1,6 +1,7 @@
 """Sign-in, sessions and temporary passwords. Run: python3 -m unittest discover tests"""
 import base64
 import json
+import time
 import shutil
 import subprocess
 import sys
@@ -211,6 +212,89 @@ class TemporaryPassword(unittest.TestCase):
         self.assertEqual(self.d.get("/aaa/data/meta.json", admin).status, 401)
         self.assertEqual(self.d.post("/aaa/api/refresh", {}, admin).status, 401)
         self.assertEqual(self.d.post("/api/admin/clients/aaa/delete", {}, admin).status, 403)
+
+
+class TemporaryPasswordExpires(unittest.TestCase):
+    HOUR = 3600
+
+    def setUp(self):
+        self.d = Dashboard()
+        self.addCleanup(self.d.close)
+        self.d.start()
+        self.admin = self.d.ready_admin()
+        self.d.add_client("aaa", self.admin)
+
+    def stored(self, **change):
+        """The client's record, after an optional change (None removes a field)."""
+        f = self.d.state / "clients.json"
+        cs = json.loads(f.read_text(encoding="utf-8"))
+        if change:
+            cs["aaa"].update(change)
+            cs["aaa"] = {k: v for k, v in cs["aaa"].items() if v is not None}
+            f.write_text(json.dumps(cs), encoding="utf-8")
+        return cs["aaa"]
+
+    def issued(self, hours_ago):
+        self.stored(pw_temp_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - hours_ago * self.HOUR)))
+
+    def sign_in(self, pw=A["temp"]):
+        return self.d.post("/aaa/api/login", {"email": A["email"], "password": pw})
+
+    def listed(self):
+        r = self.d.post("/api/admin/clients/aaa", {}, self.admin)
+        self.assertEqual(r.status, 200)
+        return r.json()["client"]
+
+    def test_works_for_three_days_only(self):
+        self.issued(71)
+        self.assertEqual(self.sign_in().status, 200)
+        self.assertFalse(self.listed()["pw_expired"])
+        self.issued(73)
+        r = self.sign_in()
+        self.assertEqual(r.status, 403)
+        self.assertIn("اطلب من المدير", r.json()["error"])
+        self.assertIsNone(r.cookie("ataa_client")[0])
+        self.assertTrue(self.listed()["pw_expired"])
+
+    def test_a_wrong_password_says_nothing_about_it(self):
+        self.issued(73)
+        r = self.sign_in("Not-the-password-9")
+        self.assertEqual(r.status, 401)
+        self.assertNotIn("المؤقتة", r.json()["error"])
+
+    def test_an_open_session_cannot_use_it_later(self):
+        s = {"ataa_client": self.sign_in().cookie("ataa_client")[0]}
+        self.issued(73)
+        self.assertEqual(self.d.get("/aaa/password", s).location, "/aaa/login")
+        self.assertEqual(self.d.post("/aaa/api/password", {"new": A["pw"]}, s).status, 401)
+
+    def test_a_new_one_starts_again(self):
+        self.issued(73)
+        r = self.d.post("/api/admin/clients/aaa/password", {"password": "Another-temporary-5"}, self.admin)
+        self.assertEqual(r.status, 200)
+        self.assertFalse(self.listed()["pw_expired"])
+        self.assertEqual(self.sign_in("Another-temporary-5").status, 200)
+
+    def test_the_clients_own_password_does_not_expire(self):
+        s = {"ataa_client": self.sign_in().cookie("ataa_client")[0]}
+        self.assertEqual(self.d.post("/aaa/api/password", {"new": A["pw"]}, s).status, 200)
+        self.assertNotIn("pw_temp_at", self.stored())
+        self.issued(500)
+        self.assertEqual(self.sign_in(A["pw"]).status, 200)
+        self.assertFalse(self.listed()["pw_expired"])
+
+    def test_earlier_accounts_count_from_the_first_start(self):
+        self.stored(pw_temp_at=None, created_at="2026-01-01T00:00:00Z")
+        self.d.stop()
+        self.d.start()
+        first = self.stored()["pw_temp_at"]
+        self.assertEqual(self.sign_in().status, 200)
+        time.sleep(1.1)
+        self.d.stop()
+        self.d.start()
+        self.assertEqual(self.stored()["pw_temp_at"], first, "a restart must not extend it")
+        self.issued(73)
+        self.assertEqual(self.sign_in().status, 403)
 
 
 class RepeatedAttempts(Fresh):

@@ -65,6 +65,8 @@ DATA_FILES = {"meta.json", "beneficiaries.json", "funding-periods.json", "fundin
 ADMIN_TTL = 12 * 3600
 CLIENT_TTL = 7 * 24 * 3600
 MIN_PW = 10
+TEMP_PW_TTL = 72 * 3600  # مدة كلمة المرور المؤقتة التي يرسلها المدير
+OWN_ROOT = {"dev"}  # معرّف بياناته في المجلد الرئيسي: يبقى لعميل قائم، ولا يُضاف به عميل جديد
 LOCK = threading.Lock()
 USER_AGENT = "AtaaReportsSync/1.0"
 
@@ -339,6 +341,42 @@ def saved(cid, base, tenant, key, secret):
     return all([same(e.get(k) or "", v) for k, v in pairs])
 
 
+def when(iso):
+    """الوقت بالثواني، أو None لنص غير صالح."""
+    try:
+        return datetime.fromisoformat(str(iso).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def meta_of(cid, c):
+    """وصف آخر مزامنة للعميل. بيانات dev في المجلد الرئيسي، وقد تكون أقدم من العميل نفسه، فلا تُعد له إلا ما سُحب بعد إضافته."""
+    m = R.meta_of(cid)
+    if m and cid == "dev":
+        born = [t for t in (when(c.get("created_at")), when(c.get("keys_set_at"))) if t]  # عميل نُقل من النظام السابق: وقت أول مزامنة له
+        if born and (when(m.get("synced_at")) or 0) < min(born):
+            return None
+    return m
+
+
+def temp_expired(c):
+    """كلمة مؤقتة لم تُستبدل خلال مدتها. بلا وقت إصدار تُعد سارية حتى يُسجَّل لها وقت (date_temporary)."""
+    t = when(c.get("pw_temp_at")) if c.get("must_change") and c.get("pw") else None
+    return t is not None and time.time() - t >= TEMP_PW_TTL
+
+
+def date_temporary():
+    """حسابات أُنشئت قبل تسجيل وقت الإصدار: تبدأ مدتها من أول تشغيل."""
+    with LOCK:
+        cs = clients()
+        old = [c for c in cs.values() if c.get("must_change") and c.get("pw") and when(c.get("pw_temp_at")) is None]
+        for c in old:
+            c["pw_temp_at"] = now_iso()
+        if old:
+            _write("clients.json", cs)
+            log("temporary passwords dated now:", len(old))
+
+
 def data_dir(cid):
     return OUT if cid == "dev" else OUT / "tenants" / cid
 
@@ -435,11 +473,11 @@ def email_ok(v):
 
 
 def client_view(cid, c):
-    m = R.meta_of(cid) or {}
+    m = meta_of(cid, c) or {}
     return {
         "id": cid, "name": c.get("name") or cid, "platform": c.get("platform") or "", "email": c.get("email") or "",
         "disabled": bool(c.get("disabled")), "has_password": bool(c.get("pw")),
-        "must_change": bool(c.get("must_change")), "linked": (KEYS / f"{cid}.env").is_file(),
+        "must_change": bool(c.get("must_change")), "pw_expired": temp_expired(c), "linked": (KEYS / f"{cid}.env").is_file(),
         "keys_set_at": c.get("keys_set_at"), "last_login": c.get("last_login"), "created_at": c.get("created_at"),
         "synced_at": m.get("synced_at"), "counts": m.get("counts") or {}, "sync": sync_state(cid),
     }
@@ -546,7 +584,7 @@ class Handler(BaseHTTPRequestHandler):
     def client_session(self, cid):
         c = clients().get(cid)
         t = read_token(self.cookies().get("ataa_client", ""))
-        if c and not c.get("disabled") and t and t.get("r") == "c" and t.get("id") == cid and t.get("v") == c.get("ver", 0):
+        if c and not c.get("disabled") and t and t.get("r") == "c" and t.get("id") == cid and t.get("v") == c.get("ver", 0) and not temp_expired(c):
             return c
         return None
 
@@ -662,10 +700,12 @@ class Handler(BaseHTTPRequestHandler):
         if rest[0] == "data" and len(rest) == 2:
             name = rest[1]
             if name == "tenants.json":
-                return self.json(200, [{"id": cid, "dir": "data", "meta": R.meta_of(cid) or {}}])
+                return self.json(200, [{"id": cid, "dir": "data", "meta": meta_of(cid, c) or {}}])
             if name == "report-catalog.json":
                 return self.static("data/report-catalog.json") if not (OUT / name).is_file() else self.file(OUT / name, "/_data/" + name)
             if name not in DATA_FILES:
+                return self.json(404, {"ok": False})
+            if cid in OWN_ROOT and not meta_of(cid, c):
                 return self.json(404, {"ok": False})
             d = data_dir(cid)
             rel = ("" if cid == "dev" else f"tenants/{cid}/") + name
@@ -778,6 +818,8 @@ class Handler(BaseHTTPRequestHandler):
             pw = d.get("password")
             if not CID.fullmatch(cid) or cid in RESERVED:
                 return self.json(400, {"ok": False, "field": "id", "error": "المعرّف حروف إنجليزية صغيرة وأرقام وشرطة (-) فقط، من 1 إلى 40 حرفاً."})
+            if cid in OWN_ROOT:
+                return self.json(400, {"ok": False, "field": "id", "error": "هذا المعرّف محجوز. اختر معرّفاً آخر."})
             if not name or len(name) > 120:
                 return self.json(400, {"ok": False, "field": "name", "error": "اكتب اسم العميل."})
             if not plat:
@@ -793,7 +835,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json(409, {"ok": False, "field": "id", "error": "هذا المعرّف مستخدم لعميل آخر."})
                 if not vacant(cid):
                     return self.json(409, {"ok": False, "field": "id", "error": "ما زالت بيانات العميل السابق بهذا المعرّف تُحذف. حاول بعد قليل."})
-                cs[cid] = {"name": name, "platform": plat, "email": email, "pw": hash_pw(pw), "must_change": True,
+                cs[cid] = {"name": name, "platform": plat, "email": email, "pw": hash_pw(pw), "must_change": True, "pw_temp_at": now_iso(),
                            "ver": secrets.randbits(48), "created_at": now_iso()}  # رقم جلسات لا يتكرر بين عميل وآخر
                 _write("clients.json", cs)
             log("client added", cid, ip)
@@ -830,7 +872,7 @@ class Handler(BaseHTTPRequestHandler):
                     bad = pw_problem(d.get("password"))
                     if bad:
                         return self.json(400, {"ok": False, "field": "password", "error": bad})
-                    c.update(pw=hash_pw(d["password"]), must_change=True, ver=c.get("ver", 0) + 1)
+                    c.update(pw=hash_pw(d["password"]), must_change=True, pw_temp_at=now_iso(), ver=c.get("ver", 0) + 1)
                 elif act == "delete":
                     cs.pop(cid)
                     _write("clients.json", cs)
@@ -870,6 +912,10 @@ class Handler(BaseHTTPRequestHandler):
             if not c.get("email") or not same(email_in, c["email"]) or not pw_ok:
                 log("client login failed", cid, ip)
                 return self.json(401, {"ok": False, "error": "البريد أو كلمة المرور غير صحيحة."})
+            if temp_expired(c):  # بعد التحقق منها، فلا تكشف الرسالة شيئاً لمن لا يعرفها
+                ATTEMPTS.success(ticket, known=False)
+                log("temporary password expired", cid, ip)
+                return self.json(403, {"ok": False, "error": "انتهت صلاحية كلمة المرور المؤقتة. اطلب من المدير كلمة جديدة."})
             ATTEMPTS.success(ticket)
             with LOCK:
                 cs = clients()
@@ -892,7 +938,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(429, too_soon(cid, wait))
             return self.json(202, {"ok": True, "started": started, "sync": sync_state(cid)})
         if rest == ["status"] and (s and not s.get("must_change") or a and not a.get("must_change")):
-            return self.json(200, {"ok": True, "sync": sync_state(cid), "synced_at": (R.meta_of(cid) or {}).get("synced_at")})
+            return self.json(200, {"ok": True, "sync": sync_state(cid), "synced_at": (meta_of(cid, c) or {}).get("synced_at")})
         if not s:
             return self.json(401, {"ok": False, "error": "انتهت الجلسة. سجّل الدخول من جديد."})
         if rest == ["password"]:
@@ -906,6 +952,7 @@ class Handler(BaseHTTPRequestHandler):
                 cs = clients()
                 cc = cs[cid]
                 cc.update(pw=hash_pw(new), must_change=False, ver=cc.get("ver", 0) + 1, pw_changed_at=now_iso())
+                cc.pop("pw_temp_at", None)
                 _write("clients.json", cs)
             log("client password changed", cid, ip)
             nxt = "report" if (KEYS / f"{cid}.env").is_file() else "connect"
@@ -1055,6 +1102,10 @@ if __name__ == "__main__":
             sys.exit(f"state file unreadable, nothing written: {e}")
         sys.exit(0)
     session_key()
+    try:
+        date_temporary()
+    except StateError as e:  # يبقى الخادم ليعرض الخطأ
+        log("ERROR state file unreadable:", e)
 
     def watch():
         """النشر من GitHub يحدّث الكود دون صلاحية إعادة تشغيل الخدمة، فيخرج الخادم عند تغيّر ملفاته ويعيده systemd."""

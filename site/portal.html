@@ -381,6 +381,7 @@ function badge(c){
  if(c.disabled)return'<span class="status status--gray">موقوف</span>';
  if(!c.email)return'<span class="status status--warning">بلا بريد</span>';
  if(!c.has_password)return'<span class="status status--warning">بلا كلمة مرور</span>';
+ if(c.pw_expired)return'<span class="status status--danger" title="انتهت كلمة المرور المؤقتة. أرسل له كلمة جديدة.">كلمته منتهية</span>';
  if(c.must_change)return'<span class="status status--warning">لم يدخل بعد</span>';
  if(!c.linked)return'<span class="status status--info">بانتظار ربط منصته</span>';
  return'<span class="status status--success">مربوط</span>'}
@@ -424,7 +425,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){UIQ=e.target.value;q
 
 function dlg(title,body){$('#dlg-b').innerHTML=`<div class="dlg-h"><h2>${title}</h2><button class="btn btn-sm btn-square btn-white" data-a="close" aria-label="إغلاق"><span class="tticon-x btn-icon"></span></button></div>${body}`;const d=$('#dlg');if(!d.open)d.showModal();const f=d.querySelector('input:not([readonly])');f&&f.focus()}
 const close=()=>$('#dlg').close();
-const sendText=(c,pw)=>`مرحباً،\nتقارير منصة عطاء الخاصة بـ ${c.name} متاحة على الرابط:\n${linkOf(c.id)}\nالبريد: ${c.email}\nكلمة المرور المؤقتة: ${pw}\nسيُطلب منك تغييرها عند أول دخول، ثم ربط منصتك بمفتاح واجهة البيانات المفتوحة.`;
+const sendText=(c,pw)=>`مرحباً،\nتقارير منصة عطاء الخاصة بـ ${c.name} متاحة على الرابط:\n${linkOf(c.id)}\nالبريد: ${c.email}\nكلمة المرور المؤقتة: ${pw} (صالحة 3 أيام)\nسيُطلب منك تغييرها عند أول دخول، ثم ربط منصتك بمفتاح واجهة البيانات المفتوحة.`;
 function showSend(c,pw,title){dlg(title,`<p class="text-body-md text-normal">أرسل للعميل الرابط والبريد وكلمة المرور. لن تظهر كلمة المرور مرة أخرى بعد إغلاق هذه النافذة.</p>
  <dl class="send"><dt>رابط التقارير</dt><dd class="en">${esc(linkOf(c.id))}</dd><dt>البريد</dt><dd class="en">${esc(c.email)}</dd><dt>كلمة المرور المؤقتة</dt><dd class="en">${esc(pw)}</dd></dl>
  <div class="dlg-acts"><button class="btn btn-primary" data-a="copysend"><span class="tticon-copy btn-icon ic" aria-hidden="true"></span>نسخ الرسالة كاملة</button><button class="btn btn-white" data-a="close">تم</button></div>`);

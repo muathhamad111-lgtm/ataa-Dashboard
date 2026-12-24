@@ -116,15 +116,15 @@ class Attempts:
             self.save()
         return (a, c, now, counted), 0
 
-    def success(self, ticket):
-        """محاولة صحيحة: يُلغى حجزها وحده، وتُعرف الشبكة. محاولات غيره على الحساب تبقى معدودة."""
+    def success(self, ticket, known=True):
+        """محاولة صحيحة: يُلغى حجزها وحده، وتُعرف الشبكة إن اكتمل الدخول. محاولات غيره على الحساب تبقى معدودة."""
         a, c, at, counted = ticket
         with self.lock:
             if at in self.addresses.get(a, []):
                 self.addresses[a].remove(at)
             if counted and c in self.accounts:
                 self.accounts[c][0] -= 1
-            if c:
+            if c and known:
                 nets = {**self.known.get(c, {}), a: at}
                 self.known[c] = dict(sorted(nets.items(), key=lambda x: x[1])[-KNOWN_NETS:])
             self.save()

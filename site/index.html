@@ -5210,7 +5210,7 @@ function renderTenants(){
 /*LIVE-SYNC-START*/
 /* ---------- live link (prototype review tool): pull the four open-data endpoints straight from the browser.
    Mirrors tools/sync_dev.py: same pages, same field allow-lists, same removal of personal fields. Keys live in memory only. ---------- */
-const LS_EPS=[['beneficiaries','','الجهات المستفيدة'],['funding-periods','','فترات المنح'],['funding-applications','&include=items,stages,evaluation,payments,reports,tasks','طلبات المنح'],['projects','&include=payments,reports,tasks','المشاريع']];
+const LS_EPS=[['beneficiaries','','الجهات المستفيدة'],['funding-periods','','فترات المنح'],['funding-applications','&include=items,stages,payments,tasks','طلبات المنح'],['projects','&include=payments,tasks','المشاريع']];
 const LS_SCOPE={'beneficiaries':'beneficiaries.read','funding-periods':'funding_periods.read','funding-applications':'funding_applications.read','projects':'projects.read'};
 const LS_BEN=['id','beneficiary_type','user_type','status','is_imported','license_expired_at','establishment_at','board_end_at','created_at','updated_at','deleted_at'];
 const LS_PER=['id','name','period_type','competition_type','allowed_count','announcement_start_at','start_at','end_at','is_published','is_opened','is_upcoming','can_register','requires_guarantee','is_contract_allowed','max_active_projects','user_types','receiving_workflow_id','reviewing_workflow_id','approving_workflow_id','strategic_plan_id','allow_funding_area','initiative_type_id','project_plan_workflow_id','evaluate_workflow_id','unified_workflow','created_at','updated_at','deleted_at'];
@@ -5220,8 +5220,8 @@ const lsPick=(r,ks)=>{const o={};ks.forEach(k=>{if(r&&Object.prototype.hasOwnPro
 const lsNz=o=>o&&typeof o==='object'&&Object.keys(o).length?o:null;
 const lsRef=o=>({id:o&&o.id!=null?o.id:null,name:o&&o.name!=null?o.name:null});
 const lsLive=a=>(a||[]).filter(x=>!(x&&x.deleted_at));
-/* individuals are never named */
-function lsEnt(o,bt){o=o||{};if(o.id==null)return{id:null,name:null};if(bt==='individual'||(!o.organization_name&&bt==null))return{id:o.id,name:'فرد #'+o.id};return{id:o.id,name:o.organization_name||o.full_name||null}}
+/* no person is ever named: without an organisation name the number is shown */
+function lsEnt(o,bt){o=o||{};if(o.id==null)return{id:null,name:null};if(bt==='individual'||(!o.organization_name&&bt==null))return{id:o.id,name:'فرد #'+o.id};return{id:o.id,name:o.organization_name||'جهة #'+o.id}}
 function lsBen(b){const o=lsPick(b,LS_BEN);o.name=lsEnt(b,b.beneficiary_type).name;['region','city','category','sub_category','supervising_entity','activity'].forEach(k=>o[k]=lsRef(b[k]));o.has_license_number=!!b.license_number;o.has_unified_number=!!b.unified_number;return o}
 function lsApp(a,bt){const o=lsPick(a,LS_APP);o.has_note_closing=!!String(a.note_closing||'').trim();o.period=lsRef(a.period);
  const who=lsNz(a.beneficiary)||lsNz(a.implementing_entity),key=Object.prototype.hasOwnProperty.call(a,'beneficiary')?'beneficiary':'implementing_entity';o[key]=lsEnt(who,bt[(who||{}).id]);
@@ -5259,7 +5259,9 @@ async function liveSync(cr,onProg){
   try{await lsGet(t,'/funding-periods?per_page=1');c=t;cr.resolved=k;break}catch(e){last=e;if(e.status===401||e.status===403)throw e}}
  if(!c)throw last;const base=c.base;
  const t0=Date.now(),raw={};
- for(const [ep,x,n] of LS_EPS)raw[ep]=await lsAll(c,ep,x,(pg,last)=>onProg&&onProg(n,pg,last));
+ /* some platforms may send the indicators only with the full list, as in tools/sync_dev.py */
+ const full={};{const r=await lsGet(c,'/funding-applications?per_page=1'+LS_EPS[2][1]).catch(()=>null),a=r&&Array.isArray(r.data)&&r.data[0];if(a&&!('indicators' in a))full['funding-applications']=',evaluation,reports'}
+ for(const [ep,x,n] of LS_EPS)raw[ep]=await lsAll(c,ep,x+(full[ep]||''),(pg,last)=>onProg&&onProg(n,pg,last));
  if(LS_EPS.every(([ep])=>raw[ep]==null)){const x=new Error('scope');x.status=403;throw x}
  const bt={};(raw.beneficiaries||[]).forEach(b=>{bt[b.id]=b.beneficiary_type});
  const ben=lsLive(raw.beneficiaries).map(lsBen),per=lsLive(raw['funding-periods']).map(p=>lsPick(p,LS_PER)),apps=lsLive(raw['funding-applications']).map(a=>lsApp(a,bt)),projs=lsLive(raw.projects).map(p=>lsApp(p,bt));

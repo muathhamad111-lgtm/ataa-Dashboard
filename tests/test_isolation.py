@@ -334,5 +334,76 @@ class RemovedClient(unittest.TestCase):
         self.assertEqual(self.d.get("/aaa/data/tenants.json", old).status, 401)
 
 
+class RootClient(unittest.TestCase):
+    """A client whose files are in the main data folder, as one added before that address was set aside."""
+    TOP = DATA_FILES + ("bundle.js",)
+
+    def setUp(self):
+        self.d = Dashboard()
+        self.addCleanup(self.d.close)
+        self.d.start()
+        self.admin = self.d.ready_admin()
+        self.other = self.d.ready_client("aaa", self.admin)
+        self.d.sync("aaa", self.other)
+
+    def existing(self, **change):
+        """Client B's account under that address, with its key."""
+        self.d.ready_client("bbb", self.admin)
+        f = self.d.state / "clients.json"
+        cs = json.loads(f.read_text(encoding="utf-8"))
+        cs["dev"] = {**cs.pop("bbb"), **change}
+        f.write_text(json.dumps(cs), encoding="utf-8")
+        (self.d.keys / "bbb.env").rename(self.d.keys / "dev.env")
+        r = self.d.post("/dev/api/login", {"email": B["email"], "password": B["pw"]})
+        return {"ataa_client": r.cookie("ataa_client")[0]}
+
+    def leave_files(self, at="2026-01-01T00:00:00Z"):
+        for n in self.TOP:
+            (self.d.out / n).write_text(json.dumps({"synced_at": at, "entity_name": "EARLIER"} if n == "meta.json" else ["EARLIER"]))
+
+    def test_no_new_client_gets_the_address(self):
+        new = {"id": "dev", "name": "New", "email": B["email"], "platform": PLATFORM, "password": B["temp"]}
+        self.leave_files()
+        r = self.d.post("/api/admin/clients", new, self.admin)
+        self.assertEqual((r.status, r.json()["field"]), (400, "id"))
+        self.assertTrue((self.d.out / "projects.json").exists())
+
+    def test_the_existing_client_keeps_working(self):
+        s = self.existing()
+        self.assertEqual(self.d.get("/dev/report", s).status, 200)
+        self.d.sync("dev", s)
+        for f in DATA_FILES[1:]:
+            r = self.d.get(f"/dev/data/{f}", s)
+            self.assertEqual(r.status, 200, f)
+            self.assertIn(B["marker"], r.text, f)
+        self.assertTrue(self.d.get("/dev/data/tenants.json", s).json()[0]["meta"]["synced_at"])
+
+    def test_files_older_than_the_client_are_not_its_own(self):
+        self.leave_files()
+        s = self.existing()
+        for f in DATA_FILES + ("tenants.json",):
+            self.assertNotIn("EARLIER", self.d.get(f"/dev/data/{f}", s).text, f)
+        self.assertIsNone(self.d.post("/dev/api/status", {}, s).json()["synced_at"])
+        self.d.sync("dev", s)
+        self.assertIn(B["marker"], self.d.get("/dev/data/projects.json", s).text)
+
+    def test_a_client_moved_from_the_earlier_setup_keeps_its_data(self):
+        self.leave_files()
+        s = self.existing(keys_set_at="2026-01-01T00:00:00Z")
+        self.assertIn("EARLIER", self.d.get("/dev/data/projects.json", s).text)
+
+    def test_removal_erases_its_files_and_no_others(self):
+        s = self.existing()
+        self.d.sync("dev", s)
+        (self.d.out / "projects.json.tmp").write_text("half")
+        (self.d.out / "report-catalog.json").write_text("{}")
+        self.assertEqual(self.d.post("/api/admin/clients/dev/delete", {}, self.admin).status, 200)
+        left = sorted(p.name for p in self.d.out.iterdir())
+        self.assertEqual(left, ["report-catalog.json", "tenants", "tenants.json"])
+        self.assertEqual([t["id"] for t in json.loads((self.d.out / "tenants.json").read_text())], ["aaa"])
+        self.assertIn(A["marker"], self.d.get("/aaa/data/projects.json", self.other).text)
+        self.assertEqual(self.d.get("/dev/report", s).status, 404)
+
+
 if __name__ == "__main__":
     unittest.main()
