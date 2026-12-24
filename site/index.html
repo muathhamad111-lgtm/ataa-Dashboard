@@ -5321,9 +5321,14 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.id==='c-form'){e.pr
 window.addEventListener('pagehide',()=>{LIVE=null});
 
 /* ---------- refresh: POST /api/refresh on the local server, then reload data ---------- */
-let refreshing=false;
+let refreshing=false,rfAt=0;/* rfAt: when the server allows the next refresh of this client */
+const rfLeft=()=>CLIENT&&!LIVE?Math.max(0,Math.ceil((rfAt-Date.now())/1000)):0;
+const inAr=s=>{const m=s>=60,n=m?Math.ceil(s/60):s,w=m?['دقيقة','دقيقتين','دقائق','دقيقة']:['ثانية','ثانيتين','ثوانٍ','ثانية'];return n<=1?w[0]:n===2?w[1]:`${fmt(n)} ${n<=10?w[2]:w[3]}`};
+const rfText=t=>{const l=rfLeft();return l?`${t} بعد ${inAr(l)}`:t};
+function rfPaint(){if(refreshing)return;const l=rfLeft();$$('[data-act="refresh"]').forEach(b=>{const s=b.querySelector('span:last-child');b.dataset.t=b.dataset.t||s.textContent;const t=rfText(b.dataset.t);if(s.textContent!==t)s.textContent=t;b.disabled=l>0})}
+function rfSet(sec){rfAt=Date.now()+(+sec||0)*1000;rfPaint()}
 async function refreshNow(btn){
- if(refreshing)return;refreshing=true;
+ if(refreshing)return;if(rfLeft())return rfPaint();refreshing=true;
  const lab=btn.querySelector('span:last-child'),old=lab.textContent;
  btn.disabled=true;btn.classList.add('is-busy');lab.textContent='جارٍ المزامنة… قد تستغرق 30 ثانية';
  try{
@@ -5331,6 +5336,7 @@ async function refreshNow(btn){
    applyRaw(raw);if(viewName()==='reports'){updateFilterUI();renderTab()}else route();toast('تم سحب البيانات من المنصة مباشرة','success');return}
   if(CLIENT){let r;try{r=await fetch('api/refresh',{method:'POST',credentials:'same-origin',cache:'no-store'})}catch(e){r=null}
    if(r&&r.status===404){toast('لم تُربط منصتك بعد. اربطها من «ربط منصتك» في قائمة الحساب.','warning');return}
+   if(r&&r.status===429){let j={};try{j=await r.json()}catch(e){}if(j.wait)rfAt=Date.now()+j.wait*1000;toast(j.error||'طلبات تحديث كثيرة، حاول بعد دقيقة.','warning');return}
    if(!r||!r.ok){toast('تعذّر بدء التحديث الآن، حاول بعد قليل.','warning');return}
    const j=await r.json();syncWas=true;syncShow(j.sync);clearTimeout(syncTimer);syncTimer=setTimeout(syncPoll,2500);
    $('#syncp').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -5344,7 +5350,7 @@ async function refreshNow(btn){
   const raw=await loadReal(()=>{});adopt(normalize(raw),'real');loadSaved();buildFbar();updHeader();if(viewName()==='reports'){updateFilterUI();renderTab()}else route();
   toast(`تم تحديث البيانات من المنصة — ${riyadhFmt(syncedAt()||new Date(),{timeStyle:'medium'})}`,'success');
  }catch(e){toast('تعذّر إعادة تحميل البيانات بعد المزامنة.','danger')}
- finally{refreshing=false;btn.disabled=false;btn.classList.remove('is-busy');lab.textContent=old}}
+ finally{refreshing=false;btn.disabled=false;btn.classList.remove('is-busy');lab.textContent=old;rfPaint()}}
 
 /* ---------- sync progress (client links): the server syncs in the background and reports progress ---------- */
 let syncTimer=null,syncWas=false;
@@ -5352,7 +5358,7 @@ const minsAr=s=>s<60?'أقل من دقيقة':s<3600?`${fmt(Math.round(s/60))} �
 function syncShow(st){const box=$('#syncp');if(!box)return;if(!st||!st.running){box.hidden=true;return}
  box.hidden=false;const p=st.progress||{},pct=Math.max(0,Math.min(100,+p.percent||0)),steps=p.steps||[];
  $('#syncp-p').textContent=fmt(Math.round(pct))+'%';$('#syncp-bar').style.width=pct+'%';$('#syncp-pb').setAttribute('aria-valuenow',String(Math.round(pct)));
- $('#syncp-s').textContent=!p.phase||p.phase==='counting'?'جارٍ حساب عدد السجلات في منصتك…':p.phase==='writing'?'اكتمل السحب. جارٍ حفظ البيانات وتجهيز التقارير…'
+ $('#syncp-s').textContent=p.phase==='waiting'?'بانتظار اكتمال مزامنات أخرى على الخادم. يبدأ السحب تلقائياً، ولا حاجة للضغط مرة أخرى.':!p.phase||p.phase==='counting'?'جارٍ حساب عدد السجلات في منصتك…':p.phase==='writing'?'اكتمل السحب. جارٍ حفظ البيانات وتجهيز التقارير…'
   :`اكتمل ${fmt(p.pages||0)} من ${p.total_pages?fmt(p.total_pages):'…'} دفعة${p.eta!=null?` · المتبقي تقريباً ${minsAr(p.eta)}`:''} · مضى ${minsAr(p.elapsed||0)}. يمكنك متابعة التصفح، وستتحدث الأرقام عند الانتهاء.`;
  const now=steps.findIndex(x=>x.total_pages==null||x.pages<x.total_pages);
  $('#syncp-steps').innerHTML=steps.map((x,i)=>{const done=x.total_pages!=null&&x.pages>=x.total_pages,cur=i===now&&p.phase==='fetching';
@@ -5363,7 +5369,7 @@ async function syncReload(){const had=!!syncedAt();if(!had){location.reload();re
 async function syncPoll(){if(!CLIENT)return;clearTimeout(syncTimer);let r=null;
  try{const x=await fetch('api/status',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}'});r=x.ok?await x.json():null}catch(e){}
  if(!r||!r.ok){syncTimer=setTimeout(syncPoll,8000);return}
- const st=r.sync||{};syncShow(st);
+ const st=r.sync||{};syncShow(st);rfSet(st.wait);
  if(st.running){syncWas=true;syncTimer=setTimeout(syncPoll,document.hidden?10000:3000);return}
  if(syncWas){syncWas=false;if(st.error)toast(st.error==='timeout'?'توقفت المزامنة لأنها تجاوزت ساعتين. البيانات المعروضة من آخر مزامنة ناجحة.':'تعذّر سحب البيانات من منصتك. البيانات المعروضة من آخر مزامنة ناجحة.','danger');else syncReload()}}
 
@@ -5568,7 +5574,7 @@ loadLayout();
 window.addEventListener('hashchange',route);
 route();
 $('#tabpanel').innerHTML=loadingHTML(0,FILES.length,'');
-if(CLIENT)syncPoll();
+if(CLIENT){syncPoll();setInterval(rfPaint,1000)}
 (async()=>{
  let raw,mode='real';
  try{raw=await loadReal((d,t,n)=>{const p=$('#tabpanel');if(MODE==='loading'&&p)p.innerHTML=loadingHTML(d,t,n)})}

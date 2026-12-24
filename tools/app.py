@@ -20,6 +20,7 @@ import hashlib
 import hmac
 import importlib.util
 import json
+import math
 import os
 import re
 import secrets
@@ -328,6 +329,16 @@ def write_env(cid, base, tenant, key, secret, name):
     K.write(KEYS, cid, "\n".join(lines) + "\n")
 
 
+def saved(cid, base, tenant, key, secret):
+    """هل هذه مفاتيح العميل المحفوظة نفسها؟"""
+    try:
+        e = K.read(KEYS / f"{cid}.env", cid)
+    except (K.KeystoreError, OSError):
+        return False
+    pairs = (("ATAA_API_BASE", base), ("ATAA_TENANT", tenant or ""), ("ATAA_API_KEY", key), ("ATAA_API_SECRET", secret))
+    return all([same(e.get(k) or "", v) for k, v in pairs])
+
+
 def data_dir(cid):
     return OUT if cid == "dev" else OUT / "tenants" / cid
 
@@ -363,8 +374,15 @@ def vacant(cid):
     return False
 
 
-def start_sync(cid):
-    """يبدأ المزامنة في الخلفية ويعود فوراً. False إن كانت مزامنة العميل جارية."""
+def cooldown(cid):
+    """الثواني الباقية قبل أن يُسمح بتحديث يدوي: بعد مزامنة ناجحة، ومهلة أقصر بعد محاولة فاشلة."""
+    j = JOBS.get(cid)
+    left = R.FAIL_COOLDOWN - (time.time() - j["finished"]) if j and j.get("error") else 0
+    return max(R.cooldown(cid), math.ceil(left) if 0 < left <= R.FAIL_COOLDOWN else 0)
+
+
+def start_sync(cid, first=False):
+    """يبدأ المزامنة في الخلفية ويعود فوراً بـ (هل بدأت؟، ثواني الانتظار إن رُفضت). `first`: بعد ربط مفتاح جديد، بلا مهلة."""
     import fcntl
     OUT.mkdir(parents=True, exist_ok=True)
     lk = open(R.lock_path(cid), "a")
@@ -372,7 +390,11 @@ def start_sync(cid):
         fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         lk.close()
-        return False
+        return False, 0
+    wait = 0 if first else cooldown(cid)
+    if wait:
+        lk.close()
+        return False, wait
     JOBS.pop(cid, None)
     ACTIVE.add(cid)
 
@@ -387,12 +409,17 @@ def start_sync(cid):
             lk.close()
 
     threading.Thread(target=run, daemon=True).start()
-    return True
+    return True, 0
+
+
+def too_soon(cid, wait):
+    why = "حُدّثت البيانات قبل قليل" if R.cooldown(cid) else "تعذّرت آخر محاولة"
+    return {"ok": False, "error": f"{why}. يمكنك التحديث بعد {in_time(wait)}.", "wait": wait}
 
 
 def sync_state(cid):
     running = R.is_running(cid)
-    st = {"running": running, "progress": R.progress_of(cid) if running else None}
+    st = {"running": running, "progress": R.progress_of(cid) if running else None, "wait": 0 if running else cooldown(cid)}
     j = JOBS.get(cid)
     if not running and j and j.get("error") and time.time() - j["finished"] < 3600:
         st["error"] = j["error"]
@@ -818,7 +845,9 @@ class Handler(BaseHTTPRequestHandler):
             if act == "sync":
                 if not (KEYS / f"{cid}.env").is_file():
                     return self.json(400, {"ok": False, "error": "لم يُدخل العميل مفاتيح منصته بعد."})
-                start_sync(cid)  # إن كانت جارية فالعرض يتابعها
+                _, wait = start_sync(cid)  # إن كانت جارية فالعرض يتابعها
+                if wait:
+                    return self.json(429, too_soon(cid, wait))
             log("client updated", cid, act or "edit", ip)
             return self.json(200, {"ok": True, "client": client_view(cid, clients()[cid])})
         return self.json(404, {"ok": False})
@@ -857,8 +886,10 @@ class Handler(BaseHTTPRequestHandler):
         if rest == ["refresh"] and (s and not s.get("must_change") or a and not a.get("must_change")):
             if not (KEYS / f"{cid}.env").is_file():
                 return self.json(404, {"ok": False, "error": "لم تُربط المنصة بعد"})
-            started = start_sync(cid)
-            log("refresh", cid, "started" if started else "already running")
+            started, wait = start_sync(cid)
+            log("refresh", cid, "started" if started else "too soon" if wait else "already running")
+            if wait:
+                return self.json(429, too_soon(cid, wait))
             return self.json(202, {"ok": True, "started": started, "sync": sync_state(cid)})
         if rest == ["status"] and (s and not s.get("must_change") or a and not a.get("must_change")):
             return self.json(200, {"ok": True, "sync": sync_state(cid), "synced_at": (R.meta_of(cid) or {}).get("synced_at")})
@@ -900,6 +931,7 @@ class Handler(BaseHTTPRequestHandler):
                        "net": "تعذّر الوصول إلى منصتك. تأكد من رابط المنصة مع المدير.", "shape": "ردّت المنصة ببيانات غير متوقعة."}.get(err, f"تعذّر الربط (رمز {err}).")
                 return self.json(400, {"ok": False, "error": msg})
             ATTEMPTS.success(ticket)
+            new = not saved(cid, base, tenant, key, secret)
             try:
                 write_env(cid, base, tenant, key, secret, s.get("name") or cid)
             except K.KeystoreError as e:
@@ -913,7 +945,7 @@ class Handler(BaseHTTPRequestHandler):
                 cs[cid]["keys_set_at"] = now_iso()
                 _write("clients.json", cs)
             log("client linked", cid, ip)
-            start_sync(cid)
+            start_sync(cid, first=new)
             return self.json(200, {"ok": True, "next": f"/{cid}/report"})
         return self.json(404, {"ok": False})
 

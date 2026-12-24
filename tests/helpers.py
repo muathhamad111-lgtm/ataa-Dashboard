@@ -139,7 +139,8 @@ class Dashboard:
             d.mkdir(parents=True)
         shutil.copytree(REPO / "site", self.site, ignore=lambda d, names: [n for n in names if Path(d).name == "data" and n != "report-catalog.json"])
         self.env = {"PATH": os.environ.get("PATH", ""), "PYTHONDONTWRITEBYTECODE": "1", "ATAA_STATE": str(self.state),
-                    "ATAA_KEYS_DIR": str(self.keys), "ATAA_OUT": str(self.out), "ATAA_SITE": str(self.site), **env}
+                    "ATAA_KEYS_DIR": str(self.keys), "ATAA_OUT": str(self.out), "ATAA_SITE": str(self.site),
+                    "ATAA_COOLDOWN": "0", "ATAA_FAIL_COOLDOWN": "0", **env}  # no waiting between syncs unless a test asks for it
         self.logfile = self.root / "server.log"
         self.proc = None
         self.ataa = FakeAtaa()

@@ -20,6 +20,9 @@ ProtectHome=yes
 StateDirectory=ataa-dashboard
 StateDirectoryMode=0700
 ReadWritePaths=/var/www/ataa-dashboard/synced /etc/ataa-dashboard
+# مزامنة أكبر عميل تحتاج نحو جيجابايت، وتعمل مزامنتان معاً على الأكثر. عند تجاوز الحد تتوقف المزامنة وحدها ويبقى الخادم
+MemoryMax=2G
+OOMPolicy=continue
 
 [Install]
 WantedBy=multi-user.target

@@ -17,3 +17,6 @@ PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
 ReadWritePaths=/var/www/ataa-dashboard/synced
+# مزامنة واحدة في كل مرة. عند تجاوز الحد تفشل مزامنة العميل وحده وتستمر البقية
+MemoryMax=1500M
+OOMPolicy=continue

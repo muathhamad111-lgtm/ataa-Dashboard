@@ -11,11 +11,13 @@
 المفاتيح مشفّرة إن حُدّد ATAA_MASTER_KEY_FILE (انظر keystore.py)، وتُفك في الذاكرة داخل أداة المزامنة وحدها.
 
 المتغيرات: ATAA_KEYS_DIR (افتراضياً /etc/ataa-dashboard)، ATAA_OUT (افتراضياً
-/var/www/ataa-dashboard/synced/data)، ATAA_PORT (افتراضياً 8795).
+/var/www/ataa-dashboard/synced/data)، ATAA_PORT (افتراضياً 8795)، ATAA_COOLDOWN (600 ثانية بين مزامنة ناجحة
+وتحديث يدوي بعدها)، ATAA_FAIL_COOLDOWN (60 بعد محاولة فاشلة)، ATAA_MAX_SYNCS (2: أقصى مزامنات معاً).
 """
 import fcntl
 import importlib.util
 import json
+import math
 import os
 import re
 import shutil
@@ -67,7 +69,11 @@ def is_running(tid):
         return True
     except OSError:
         return False
-COOLDOWN = int(os.environ.get("ATAA_COOLDOWN", "0"))  # ثانية بين سحبين للجهة نفسها؛ 0 = كل ضغطة تسحب فوراً
+
+
+COOLDOWN = int(os.environ.get("ATAA_COOLDOWN", "600"))  # ثواني بعد آخر مزامنة ناجحة لا يبدأ فيها تحديث يدوي للجهة نفسها
+FAIL_COOLDOWN = int(os.environ.get("ATAA_FAIL_COOLDOWN", "60"))  # وبعد محاولة فاشلة
+SLOTS = max(1, int(os.environ.get("ATAA_MAX_SYNCS", "2")))  # أقصى مزامنات تعمل معاً على الخادم كله، ومنها اليومية
 TID = re.compile(r"[a-z0-9_-]{1,40}")
 
 
@@ -94,6 +100,12 @@ def age(meta):
         return 1e9
 
 
+def cooldown(tid):
+    """الثواني الباقية حتى يُسمح بتحديث يدوي بعد آخر مزامنة ناجحة. وقت في المستقبل لا يُعتمد عليه."""
+    a = age(meta_of(tid))
+    return math.ceil(COOLDOWN - a) if 0 <= a < COOLDOWN else 0
+
+
 PROCS = {}  # أدوات المزامنة التي شغّلتها هذه العملية
 
 
@@ -117,9 +129,46 @@ def drop_data(tid):
         pass
 
 
+def free_slot():
+    """ملف مقفل ما دام مفتوحاً، أو None إن كان العدد المسموح يعمل. القفل على مستوى الخادم، فيشمل المزامنة اليومية وهي عملية أخرى."""
+    for i in range(SLOTS):
+        f = open(OUT.parent / f".sync-slot-{i + 1}.lock", "a")
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return f
+        except BlockingIOError:
+            f.close()
+    return None
+
+
+def wait_slot(tid):
+    """ينتظر دور الجهة، ويعرض تقدمُها أنها تنتظر. None إن حُذف مفتاحها أو طال الانتظار."""
+    end = time.time() + SYNC_TIMEOUT
+    slot, told = free_slot(), False
+    while not slot and time.time() < end and os.path.exists(KEYS / f"{tid}.env"):
+        if not told:
+            told = True
+            log("sync", tid, "waiting: other syncs are running")
+            try:
+                PROG_DIR.mkdir(parents=True, exist_ok=True)
+                progress_path(tid).write_text('{"phase":"waiting"}', encoding="utf-8")
+            except OSError:
+                pass  # التقدم للعرض فقط
+        time.sleep(0.5)
+        slot = free_slot()
+    if told:
+        progress_path(tid).unlink(missing_ok=True)
+    return slot
+
+
 def sync(tid):
-    """مزامنة جهة واحدة، ومن يستدعيها يمسك قفلها. يرجع (meta, None) أو (None, سبب الخطأ)."""
-    res = run_tool(tid)
+    """مزامنة جهة واحدة بعد أن يأتي دورها، ومن يستدعيها يمسك قفلها. يرجع (meta, None) أو (None, سبب الخطأ)."""
+    slot = wait_slot(tid)
+    if slot:
+        with slot:
+            res = run_tool(tid)
+    else:
+        res = None, "timeout"
     try:
         (KEYS / f"{tid}.env").stat()
     except FileNotFoundError:  # حُذف العميل أثناء المزامنة: لا يبقى ما كتبته
@@ -181,9 +230,8 @@ class Handler(BaseHTTPRequestHandler):
         tid = (parse_qs(u.query).get("tenant") or ["dev"])[0]
         if not TID.fullmatch(tid) or not (KEYS / f"{tid}.env").is_file():
             return self._json(404, {"ok": False, "error": "جهة غير معروفة"})
-        m = meta_of(tid)
-        if COOLDOWN and m and age(m) < COOLDOWN:
-            return self._json(200, {"ok": True, "fresh": False, "meta": m})
+        if cooldown(tid):
+            return self._json(200, {"ok": True, "fresh": False, "meta": meta_of(tid)})
         with open(lock_path(tid), "a") as lk:
             try:
                 fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)

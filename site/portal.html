@@ -374,7 +374,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='fb-mode'){FBM
 let LIST=[];
 async function load(){let r;try{r=await fetch('/admin/clients',{credentials:'same-origin',cache:'no-store'});r=await r.json()}catch(e){r={}}
  if(!r.ok){$('#list').innerHTML=`<div class="alert alert-danger mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>${r.error?esc(r.error):'تعذّر تحميل العملاء. <a href="/admin">أعد تسجيل الدخول</a>.'}</div></div>`;return}
- LIST=r.clients;render();
+ LIST=r.clients.map(got);render();
  const f=r.feedback||{},n=f.new||0,m=f.replies||0;$('#fb-new').innerHTML=(n?`<span class="cntb num">${n}</span>`:'');$('#fb-link').setAttribute('aria-label',`الملاحظات والطلبات${n?`، جديدة: ${n}`:''}${m?`، فيها رد جديد: ${m}`:''}`);$('#fb-link').title=[n?`جديدة: ${n}`:'',m?`فيها رد جديد: ${m}`:''].filter(Boolean).join(' · ')}
 const cnt=c=>{const n=(c.counts&&c.counts.funding_applications)||0,p=(c.counts&&c.counts.projects)||0,b=(c.counts&&c.counts.beneficiaries)||0;return `<span class="num">${b}</span> مستفيد · <span class="num">${n}</span> طلب · <span class="num">${p}</span> مشروع`};
 function badge(c){
@@ -384,15 +384,18 @@ function badge(c){
  if(c.must_change)return'<span class="status status--warning">لم يدخل بعد</span>';
  if(!c.linked)return'<span class="status status--info">بانتظار ربط منصته</span>';
  return'<span class="status status--success">مربوط</span>'}
+const got=c=>(c.got=Date.now(),c),left=c=>{const s=c.sync||{};return s.running||!s.wait?0:Math.max(0,Math.ceil(s.wait-(Date.now()-c.got)/1000))};
+const syncText=c=>left(c)?`المزامنة بعد ${inAr(left(c))}`:'مزامنة الآن';
+const inAr=s=>{const m=s>=60,n=m?Math.ceil(s/60):s,w=m?['دقيقة','دقيقتين','دقائق','دقيقة']:['ثانية','ثانيتين','ثوانٍ','ثانية'];return n<=1?w[0]:n===2?w[1]:`${n} ${n<=10?w[2]:w[3]}`};
 function syncCell(c){const st=c.sync||{};
  if(st.running){const p=st.progress||{},pct=Math.round(+p.percent||0);
   return `<div class="msync"><div class="progress" role="progressbar" aria-label="تقدم مزامنة ${esc(c.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="progress-bar" style="width:${pct}%"></div></div>
-   <span class="sy">${p.phase==='counting'||!p.phase?'جارٍ حساب السجلات…':p.phase==='writing'?'جارٍ الحفظ…':`جارٍ السحب · <b class="num">${pct}%</b>${p.eta!=null?` · يتبقى <span class="num">${p.eta<60?'&lt;1':Math.round(p.eta/60)}</span> د`:''}`}</span></div>`}
+   <span class="sy">${p.phase==='waiting'?'بانتظار اكتمال مزامنات أخرى':p.phase==='counting'||!p.phase?'جارٍ حساب السجلات…':p.phase==='writing'?'جارٍ الحفظ…':`جارٍ السحب · <b class="num">${pct}%</b>${p.eta!=null?` · يتبقى <span class="num">${p.eta<60?'&lt;1':Math.round(p.eta/60)}</span> د`:''}`}</span></div>`}
  const last=c.synced_at?`<span class="dt">${esc(fmtDate(c.synced_at))}</span><span class="sy">${cnt(c)}</span>`:'—';
  return last+(st.error?`<span class="sy text-danger">${st.error==='timeout'?'توقفت آخر مزامنة (تجاوزت ساعتين)':'تعذّرت آخر مزامنة'}</span>`:'')}
 let pollT=null;
 function pollList(){clearTimeout(pollT);if(LIST.some(c=>c.sync&&c.sync.running))pollT=setTimeout(async()=>{let r;try{r=await (await fetch('/admin/clients',{credentials:'same-origin',cache:'no-store'})).json()}catch(e){r=null}
- if(r&&r.ok){LIST=r.clients;if(!document.querySelector('.more.open')&&!$('#dlg').open){qFocus=document.activeElement&&document.activeElement.id==='q';render();qFocus=false}}pollList()},4000)}
+ if(r&&r.ok){LIST=r.clients.map(got);if(!document.querySelector('.more.open')&&!$('#dlg').open){qFocus=document.activeElement&&document.activeElement.id==='q';render();qFocus=false}}pollList()},4000)}
 function render(){const L=$('#list');setTimeout(pollList,0);
  if(!LIST.length){L.innerHTML=`<div class="empty"><span class="tticon-building-office ic" aria-hidden="true"></span><p class="mt-2 mb-3">لا يوجد عملاء بعد.</p><button class="btn btn-primary" data-a="add">إضافة أول عميل</button></div>`;return}
  const q=(UIQ||'').trim().toLowerCase(),R=LIST.filter(c=>!q||(c.name+' '+c.id+' '+c.platform).toLowerCase().includes(q));
@@ -410,7 +413,7 @@ function render(){const L=$('#list');setTimeout(pollList,0);
    <div class="dropdown-menu" role="menu">
     <button class="dropdown-item" role="menuitem" data-a="copy" data-id="${esc(c.id)}"><span class="tticon-copy ic" aria-hidden="true"></span>نسخ الرابط</button>
     <button class="dropdown-item" role="menuitem" data-a="pw" data-id="${esc(c.id)}"><span class="tticon-lock ic" aria-hidden="true"></span>${c.has_password?'كلمة مرور جديدة':'تحديد كلمة مرور'}</button>
-    ${c.linked?`<button class="dropdown-item" role="menuitem" data-a="sync" data-id="${esc(c.id)}"><span class="tticon-refresh ic" aria-hidden="true"></span>مزامنة الآن</button>`:''}
+    ${c.linked?`<button class="dropdown-item" role="menuitem" data-a="sync" data-id="${esc(c.id)}"><span class="tticon-refresh ic" aria-hidden="true"></span><span>${syncText(c)}</span></button>`:''}
     <button class="dropdown-item" role="menuitem" data-a="edit" data-id="${esc(c.id)}"><span class="tticon-pen ic" aria-hidden="true"></span>تعديل البيانات</button>
     <button class="dropdown-item" role="menuitem" data-a="toggle" data-id="${esc(c.id)}"><span class="tticon-${c.disabled?'check-circle-fill':'x'} ic" aria-hidden="true"></span>${c.disabled?'إعادة تفعيل الوصول':'إيقاف الوصول'}</button>
     <button class="dropdown-item is-danger" role="menuitem" data-a="del" data-id="${esc(c.id)}"><span class="tticon-warning-triangle ic" aria-hidden="true"></span>حذف العميل</button>
@@ -431,7 +434,7 @@ function pwField(id){return fld(id,'كلمة المرور المؤقتة','text'
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');
  document.querySelectorAll('.more.open').forEach(m=>{if(!b||b.dataset.a!=='more'||m!==b.parentNode){m.classList.remove('open');m.firstElementChild.setAttribute('aria-expanded','false')}});
  if(!b)return;
- if(b.dataset.a==='more'){const m=b.parentNode,on=m.classList.toggle('open');b.setAttribute('aria-expanded',String(on));if(on)m.querySelector('.dropdown-item').focus();return}const a=b.dataset.a,id=b.dataset.id,c=LIST.find(x=>x.id===id);
+ if(b.dataset.a==='more'){const m=b.parentNode,on=m.classList.toggle('open');b.setAttribute('aria-expanded',String(on));const s=on&&m.querySelector('[data-a="sync"]');if(s)s.lastElementChild.textContent=syncText(LIST.find(x=>x.id===s.dataset.id));if(on)m.querySelector('.dropdown-item').focus();return}const a=b.dataset.a,id=b.dataset.id,c=LIST.find(x=>x.id===id);
  if(a==='close')return close();
  if(a==='logout'){await post('/api/admin/logout');location.href='/admin';return}
  if(a==='copy')return copy(linkOf(id));
@@ -465,7 +468,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='toggle'){busy(b,true);const r=await post(`/api/admin/clients/${c.id}`,{disabled:!c.disabled});busy(b,false);
   if(!r.ok)return toast(r.error||'تعذّر التنفيذ','danger');Object.assign(c,r.client);render();toast(c.disabled?'أُوقف وصول العميل':'أُعيد تفعيل العميل');return}
  if(a==='sync'){const r=await post(`/api/admin/clients/${c.id}/sync`);
-  if(!r.ok){render();return toast(r.error||'تعذّر بدء المزامنة','danger')}Object.assign(c,r.client);render();toast('بدأت مزامنة بيانات '+c.name+'، ويظهر تقدمها في الجدول.');return}
+  if(!r.ok){if(r.wait)got(Object.assign(c,{sync:{wait:r.wait}}));render();return toast(r.error||'تعذّر بدء المزامنة','danger')}got(Object.assign(c,r.client));render();toast('بدأت مزامنة بيانات '+c.name+'، ويظهر تقدمها في الجدول.');return}
  if(a==='del'){dlg('حذف العميل',`<p class="text-body-md text-normal">سيُحذف «${esc(c.name)}» ومفتاح منصته وكل ملاحظاته وطلباته من الخادم، ويتوقف رابط تقاريره فوراً. لا يمكن التراجع عن الحذف.</p>
    <div class="dlg-acts"><button class="btn btn-danger" data-a="delok" data-id="${esc(c.id)}">حذف نهائياً</button><button class="btn btn-white" data-a="close">إلغاء</button></div>`);return}
  if(a==='delok'){busy(b,true);const r=await post(`/api/admin/clients/${c.id}/delete`);busy(b,false);if(!r.ok)return toast(r.error||'تعذّر الحذف','danger');
