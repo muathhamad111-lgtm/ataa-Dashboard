@@ -5,6 +5,7 @@
 - /<العميل>/report       تقارير العميل وحده. يدخل بكلمة المرور التي حددها المدير، ويغيّرها إلزامياً
                          في أول دخول، ثم يُدخل مفتاحَي منصته في /<العميل>/connect.
 - /<العميل>/data/...     بيانات العميل، لا تُقدَّم إلا لجلسة العميل نفسه أو المدير.
+- /<العميل>/feedback     ملاحظات العميل وطلباته ومحادثته مع المدير، و /admin/feedback لكل العملاء (انظر feedback.py).
 
 الحالة (العملاء والمدير وسر الجلسات) في ATAA_STATE، ومفاتيح كل عميل في ATAA_KEYS_DIR/<العميل>.env
 ولا تصل إلى المتصفح أبداً، وتُحفظ مشفّرة إن حُدّد ATAA_MASTER_KEY_FILE (انظر keystore.py). البيانات في ATAA_OUT كما تكتبها أداة المزامنة.
@@ -48,6 +49,9 @@ _spec.loader.exec_module(R)
 _spec = importlib.util.spec_from_file_location("sync_dev", TOOLS / "sync_dev.py")
 S = importlib.util.module_from_spec(_spec)  # قواعد إرسال المفتاح: host_ok وopen_with_keys
 _spec.loader.exec_module(S)
+_spec = importlib.util.spec_from_file_location("feedback", TOOLS / "feedback.py")
+FB = importlib.util.module_from_spec(_spec)  # قواعد ملاحظات العملاء
+_spec.loader.exec_module(FB)
 KEYS, OUT = R.KEYS, R.OUT
 K = R.K  # تشفير ملفات المفاتيح (keystore.py)
 
@@ -73,6 +77,11 @@ def now_iso():
 # ---------- state ----------
 class StateError(Exception):
     """ملف حالة موجود لا يُقرأ. لا يُعامل كأنه فارغ أبداً، وإلا مُحي ما فيه عند أول حفظ."""
+    public = "تعذّرت قراءة ملف الحسابات على الخادم، فلم يُنفَّذ الطلب ولم يُحفظ شيء. راجع سجل الخادم."
+
+
+class FeedbackUnreadable(StateError):
+    public = "تعذّرت قراءة ملف الملاحظات على الخادم، فلم يُحفظ شيء ولم يُحذف شيء. أبلغ مدير اللوحة."
 
 
 def _read(name, default, valid):
@@ -90,6 +99,7 @@ def _read(name, default, valid):
 def _write(name, obj):
     STATE.mkdir(parents=True, exist_ok=True)
     p = STATE / name
+    p.parent.mkdir(mode=0o700, exist_ok=True)
     tmp = p.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -103,6 +113,46 @@ def clients():
 
 def admin():
     return _read("admin.json", None, lambda d: isinstance(d, dict) and d.get("email") and d.get("pw"))
+
+
+def feedback(cid):
+    """ملاحظات عميل. من يغيّرها يقرؤها ويحفظها داخل LOCK نفسه، فلا تضيع ملاحظتان أُرسلتا معاً."""
+    try:
+        return _read(f"feedback/{cid}.json", FB.blank(), FB.valid)
+    except StateError as e:
+        raise FeedbackUnreadable(*e.args) from e
+
+
+def save_feedback(cid, book):
+    _write(f"feedback/{cid}.json", book)
+
+
+def feedback_room(cid):
+    """يوقف ما يرسله العميل إن بلغ ملفه الحد، فلا يملأ قرص الخادم."""
+    try:
+        full = (STATE / "feedback" / f"{cid}.json").stat().st_size >= FB.MAX_BYTES
+    except FileNotFoundError:
+        full = False
+    if full:
+        raise FB.Refused(409, "بلغت الملاحظات المحفوظة حدّها الأعلى. تواصل مع مدير اللوحة.")
+
+
+def drop_feedback(cid):
+    for ext in ("json", "tmp"):
+        (STATE / "feedback" / f"{cid}.{ext}").unlink(missing_ok=True)
+
+
+def all_feedback():
+    """(صفوف كل العملاء، أسماء من تعذّرت قراءة ملفه). ملف تالف لعميل لا يحجب ملاحظات غيره."""
+    rows, broken = [], []
+    for cid, c in sorted(clients().items()):
+        name = c.get("name") or cid
+        try:
+            rows += [(cid, name, it) for it in feedback(cid)["items"]]
+        except FeedbackUnreadable as e:
+            log("ERROR feedback file unreadable:", e)
+            broken.append(name)
+    return rows, broken
 
 
 def session_key():
@@ -302,6 +352,7 @@ def vacant(cid):
                 time.sleep(0.1)
                 continue
             R.drop_data(cid)
+            drop_feedback(cid)
             return True
     return False
 
@@ -372,6 +423,12 @@ def portal(page, extra=None):
 def report_html(cid, c, viewer):
     html = (SITE / "index.html").read_text(encoding="utf-8")
     cfg = {"id": cid, "name": c.get("name") or cid, "viewer": viewer}
+    if viewer == "client":
+        cfg["feedback"] = {"types": FB.TYPES, "limits": FB.LIMITS}
+        try:
+            cfg["feedback"]["unread"] = FB.client_list(feedback(cid))["unread"]
+        except FeedbackUnreadable as e:  # التقارير نفسها لا تتوقف على ملف الملاحظات
+            log("ERROR feedback file unreadable:", e)
     js = "<script>window.ATAA_CLIENT=" + json.dumps(cfg, ensure_ascii=False).replace("<", "\\u003c") + ";</script>"
     return html.replace("<head>", "<head>\n" + js, 1)
 
@@ -494,7 +551,7 @@ class Handler(BaseHTTPRequestHandler):
             log("ERROR state file unreadable, nothing written:", e)
             path = urlsplit(self.path).path
             if self.command == "POST" or "/data/" in path or path == "/admin/clients":
-                return self.json(503, {"ok": False, "error": "تعذّرت قراءة ملف الحسابات على الخادم، فلم يُنفَّذ الطلب ولم يُحفظ شيء. راجع سجل الخادم."})
+                return self.json(503, {"ok": False, "error": e.public})
             self.send(503, portal("unavailable"))
 
     def route_get(self):
@@ -515,7 +572,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, portal("admin-password", {"email": s["email"], "voluntary": not s.get("must_change")}))
             if parts[1:] == ["clients"] and s and not s.get("must_change"):
                 cs = clients()
-                return self.json(200, {"ok": True, "clients": [client_view(k, v) for k, v in sorted(cs.items())]})
+                rows, broken = all_feedback()
+                return self.json(200, {"ok": True, "clients": [client_view(k, v) for k, v in sorted(cs.items())],
+                                       "feedback": {**FB.attention({"items": [r[2] for r in rows]}), "broken": len(broken)}})
+            if parts[1:] == ["feedback"] and s and not s.get("must_change"):
+                return self.send(200, portal("admin-feedback", {"email": s["email"], "feedback": {
+                    "types": FB.TYPES, "statuses": FB.STATUSES, "priorities": FB.PRIORITIES, "limits": FB.LIMITS}}))
             return self.redirect("/admin")
         cid = parts[0]
         c = clients().get(cid) if CID.fullmatch(cid) and cid not in RESERVED else None
@@ -549,6 +611,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.redirect(f"/{cid}/report")
             return self.send(200, portal("client-password", {**info, "forced": bool(s.get("must_change"))}))
         linked = (KEYS / f"{cid}.env").is_file()
+        if rest == ["feedback"]:
+            if not s:
+                return self.redirect(f"/admin/feedback?client={cid}")
+            return self.send(200, portal("client-feedback", {**info, "linked": linked, "feedback": {
+                "types": FB.TYPES, "statuses": FB.STATUSES, "limits": FB.LIMITS}}))
         if rest == ["connect"]:
             if not s:
                 return self.redirect(f"/{cid}/report")
@@ -663,6 +730,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(200, {"ok": True}, [self.cookie("ataa_admin", make_token("a", "", a["ver"], ADMIN_TTL), "/", ADMIN_TTL)])
         if s.get("must_change"):
             return self.json(403, {"ok": False, "error": "غيّر كلمة المرور المؤقتة أولاً."})
+        if rest[:1] == ["feedback"]:
+            return self.admin_feedback(rest[1:], d, s["email"])
         if rest == ["clients"]:
             cid = str(d.get("id") or "").strip().lower()
             name = str(d.get("name") or "").strip()
@@ -727,6 +796,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif act == "delete":
                     cs.pop(cid)
                     _write("clients.json", cs)
+                    drop_feedback(cid)
                     K.remove(KEYS, cid)
                     drop_data(cid)
                     log("client deleted", cid, ip)
@@ -800,6 +870,8 @@ class Handler(BaseHTTPRequestHandler):
                              [self.cookie("ataa_client", make_token("c", cid, cc["ver"], CLIENT_TTL), f"/{cid}/", CLIENT_TTL)])
         if s.get("must_change"):
             return self.json(403, {"ok": False, "error": "غيّر كلمة المرور أولاً."})
+        if rest[:1] == ["feedback"]:
+            return self.client_feedback(cid, rest[1:], d)
         if rest == ["connect"]:
             key, secret = clean(d.get("key")), clean(d.get("secret"))
             if not key or not secret:
@@ -831,6 +903,69 @@ class Handler(BaseHTTPRequestHandler):
             start_sync(cid)
             return self.json(200, {"ok": True, "next": f"/{cid}/report"})
         return self.json(404, {"ok": False})
+
+    # ----- feedback -----
+    def client_feedback(self, cid, rest, d):
+        """العميل: list، أو ملاحظة جديدة (بلا شيء)، أو <الرقم>/open و <الرقم>/reply. لا يُفتح إلا ملف صاحب الجلسة."""
+        try:
+            with LOCK:
+                c = self.client_session(cid)  # قد يُحذف العميل أو يُوقف أثناء الطلب، فلا يُكتب ملفه بعد حذفه
+                if not c or c.get("must_change"):
+                    raise FB.Refused(401, "انتهت الجلسة. سجّل الدخول من جديد.")
+                book = feedback(cid)
+                if rest == ["list"]:
+                    out = FB.client_list(book)
+                else:
+                    act = "submit" if not rest else rest[1] if len(rest) == 2 else ""
+                    if act == "open":
+                        it = FB.find(book, rest[0])
+                    elif act in ("submit", "reply"):
+                        feedback_room(cid)
+                        it = FB.submit(book, d, now_iso()) if act == "submit" else FB.reply(book, rest[0], d, now_iso())
+                    else:
+                        raise FB.Refused(404, "غير موجود")
+                    if FB.mark_read(it, "client") or act != "open":
+                        save_feedback(cid, book)
+                    if act != "open":
+                        log("feedback", act, cid, it["id"], self.ip())
+                    out = {"item": FB.client_item(it, True), "unread": FB.client_list(book)["unread"]}
+        except FB.Refused as e:
+            return self.json(e.code, e.body())
+        return self.json(200, {"ok": True, **out})
+
+    def admin_feedback(self, rest, d, who):
+        """المدير: list و csv بالفلاتر نفسها، و <العميل>/<الرقم>/<الإجراء>."""
+        f = {k: d[k][:200] for k in ("client", "status", "type", "tab", "q") if isinstance(d.get(k), str)}
+        try:
+            if rest in (["list"], ["csv"]):
+                rows, broken = all_feedback()
+                if rest == ["csv"]:
+                    log("feedback exported", self.ip())
+                    return self.send(200, FB.to_csv(rows, f), "text/csv; charset=utf-8")
+                n = d.get("limit")
+                n = n if isinstance(n, int) and 0 < n <= 100_000 else 50
+                return self.json(200, {"ok": True, **FB.admin_list(rows, f, n), "broken": broken,
+                                       "clients": [[k, c.get("name") or k] for k, c in sorted(clients().items())]})
+            if len(rest) != 3:
+                raise FB.Refused(404, "غير موجود")
+            cid, n, act = rest
+            with LOCK:
+                c = clients().get(cid)
+                if not c:
+                    raise FB.Refused(404, "عميل غير موجود")
+                book = feedback(cid)
+                if act == "open":
+                    it = FB.find(book, n)
+                else:
+                    it = FB.admin_act(book, n, act, d, who, now_iso())
+                if FB.mark_read(it, "admin") or act != "open":
+                    save_feedback(cid, book)
+                out = FB.admin_item(it, cid, c.get("name") or cid, True)
+            if act != "open":
+                log("feedback", act, cid, out["id"], self.ip())
+        except FB.Refused as e:
+            return self.json(e.code, e.body())
+        return self.json(200, {"ok": True, "item": out})
 
 
 # ---------- commands ----------
@@ -878,7 +1013,7 @@ if __name__ == "__main__":
 
     def watch():
         """النشر من GitHub يحدّث الكود دون صلاحية إعادة تشغيل الخدمة، فيخرج الخادم عند تغيّر ملفاته ويعيده systemd."""
-        files = [TOOLS / "app.py", TOOLS / "refresh_api.py", TOOLS / "sync_dev.py", TOOLS / "keystore.py"]
+        files = [TOOLS / "app.py", TOOLS / "refresh_api.py", TOOLS / "sync_dev.py", TOOLS / "keystore.py", TOOLS / "feedback.py"]
         stamp = [f.stat().st_mtime if f.exists() else 0 for f in files]
         while True:
             time.sleep(20)

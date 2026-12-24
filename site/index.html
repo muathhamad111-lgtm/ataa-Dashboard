@@ -643,7 +643,7 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
 /* advanced filters side panel */
 .adv-ofc{z-index:10050;overflow:hidden}
 .adv-ofc[hidden]{display:none!important}
-#adv-bd{z-index:10040}
+#adv-bd,#fb-bd{z-index:10040}
 .adv-ofc .offcanvas-body{flex:1 1 auto;overflow:auto}
 .adv-ofc .offcanvas-footer{gap:8px;flex-wrap:wrap}
 .adv-ofc .offcanvas-footer .grow{flex:1 1 auto}
@@ -969,6 +969,27 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
 .stl__w{font-size:13px;color:var(--tt-text-normal);min-width:40px;text-align:end}
 .stl__i.is-focus{background:var(--tt-bg-hover);box-shadow:inset -3px 0 0 var(--tt-primary-100)}
 @media(max-width:575.98px){.stl__i{grid-template-columns:12px minmax(0,1fr) auto}.stl__i .status{grid-column:2/-1;justify-self:start}}
+/* client feedback: header button, one quiet button per card, the offcanvas form */
+.fbh{display:none;margin-inline-end:8px}
+html[data-client="client"] .fbh{display:inline-flex}
+.acct__n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--tt-primary-100);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.acct__item .acct__n{margin-inline-start:auto}
+.fbq{transition:opacity .15s}
+@media (hover:none){.fbq--abs{width:44px!important;height:44px!important}}
+.fbq--abs{position:absolute!important;top:10px;inset-inline-end:10px;z-index:2;width:36px;min-height:36px;height:36px;padding:0;justify-content:center}
+@media (hover:hover) and (pointer:fine){.fbq{opacity:0}.w:hover .fbq,.w:focus-within .fbq,.fbq:focus-visible{opacity:1}}
+@media (hover:none),(pointer:coarse){.fbq{border-color:transparent;background:none;color:var(--tt-text-subdued)}}
+@media print{.fbh,.fbq,#fb,#fb-bd{display:none!important}}
+.w.is-goto>*{outline:3px solid var(--tt-primary-100);outline-offset:3px;border-radius:16px}
+.fbf{display:grid;gap:16px}
+.fbf textarea{min-height:130px;resize:vertical}
+.fbf__f{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--tt-border-normal);border-radius:10px}
+.fbf__f p{flex:1;min-width:0;margin:0;overflow-wrap:anywhere;max-height:96px;overflow:auto}
+.fbf .err{color:var(--tt-red-200);font-size:13px;margin-top:6px}
+.fbf .form-radio-group .form-check{flex:1 1 auto;white-space:nowrap}
+/* the design system removes these radios from view with display:none, which also takes them away from the keyboard */
+.fbf .form-radio-group .form-check input.form-check-input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.fbf .form-radio-group .form-check:has(.form-check-input:focus-visible){outline:2px solid var(--tt-primary-100);outline-offset:2px;z-index:1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>{const lab=()=>{for(const c of document.querySelectorAll('.table-wrapper .table tbody td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan||1;const h=c.closest('table').tHead?.rows[0]?.cells[i];c.dataset.l=h?h.textContent.trim():''}};new MutationObserver(lab).observe(document,{childList:true,subtree:true})}</script>
@@ -988,8 +1009,9 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
     <li class="header__icon-button-item"><a class="header__icon-button-link hit" href="#connect" aria-label="بيانات الربط" data-bs-toggle="tooltip" data-bs-title="بيانات الربط"><span class="tticon-link header__icon-button-icon" aria-hidden="true"></span></a></li>
    </ul>
    <span class="hsync num" id="syncAgo"></span>
+   <button type="button" class="acct__btn fbh" id="btn-fb" data-act="fb" aria-haspopup="dialog" aria-label="إرسال ملاحظة"><span class="tticon-chat ic" aria-hidden="true"></span><span class="acct__label">إرسال ملاحظة</span></button>
    <div class="acct">
-    <button type="button" class="acct__btn" id="acct-btn" data-act="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu"><span class="tticon-user-circle ic" aria-hidden="true"></span><span class="acct__label" id="acct-label">الحساب</span></button>
+    <button type="button" class="acct__btn" id="acct-btn" data-act="acct" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu"><span class="tticon-user-circle ic" aria-hidden="true"></span><span class="acct__label" id="acct-label">الحساب</span><span class="acct__n num" id="acct-n" hidden></span></button>
     <div class="acct__menu" id="acct-menu" role="menu" aria-labelledby="acct-btn">
      <div class="acct__head"><span class="text-label-md text-loud" id="acct-name"></span><span class="text-body-sm text-subdued" id="acct-desc"></span></div>
      <div id="acct-client"></div>
@@ -1177,6 +1199,12 @@ button.vcol:hover{background:var(--tt-bg-pressed)}
  <div class="offcanvas-footer" id="adv-foot"></div>
 </div>
 <div class="offcanvas-backdrop fade show" id="adv-bd" hidden data-act="advclose"></div>
+<div class="offcanvas offcanvas-end filters-offcanvas adv-ofc" tabindex="-1" id="fb" role="dialog" aria-modal="true" aria-labelledby="fb-title" hidden>
+ <div class="offcanvas-header"><h2 class="offcanvas-title" id="fb-title">إرسال ملاحظة</h2><button type="button" class="btn btn-square offcanvas-close-btn hit" data-act="fbclose" aria-label="إغلاق"><span class="tticon-x btn-icon" aria-hidden="true"></span></button></div>
+ <div class="offcanvas-body" id="fb-body"></div>
+ <div class="offcanvas-footer" id="fb-foot"></div>
+</div>
+<div class="offcanvas-backdrop fade show" id="fb-bd" hidden data-act="fbclose"></div>
 <div class="tt-toast-list" id="toast" role="status" aria-live="polite"></div>
 <div class="tooltip bs-tooltip-top" id="tip" role="tooltip" hidden><div class="tooltip-arrow"></div><div class="tooltip-inner"></div></div>
 
@@ -1569,6 +1597,7 @@ function renderTab(){
  widgetize(p.firstElementChild,UI.tab);
  armCharts(p);
  renderFooter();
+ if(GOTO)gotoCard();
 }
 /* a connected client with no records yet (new platform): not a filter problem */
 const noDataYet=()=>!(APPS&&APPS.length)&&!(PROJECTS&&PROJECTS.length);
@@ -3965,6 +3994,78 @@ function openAdv(){
  updateFilterUI()}
 function advClose(){const o=$('#adv');if(!o||o.hidden)return;closePops();o.classList.remove('show');o.hidden=true;$('#adv-bd').hidden=true;if(!dlgOpen())document.body.classList.remove('modal-open');const b=advOpener&&document.body.contains(advOpener)?advOpener:$('#btn-adv');b&&b.focus();advOpener=null}
 
+/* ---------- client feedback: the form (the list and the replies are on /<client>/feedback) ---------- */
+const FBK=CLIENT&&CLIENT.viewer!=='admin'&&CLIENT.feedback||null;
+let FBD=null,fbOpener=null,fbSender='';/* FBD: the unsent draft, kept if the panel is closed */
+const fbIsOpen=()=>!$('#fb').hidden;
+const tabName=t=>(TABS.find(x=>x[0]===t)||['',t])[1];
+function addFb(w,id){if(w.dataset.fixed)return;const box=w.querySelector('.card__header>.ctools'),b=document.createElement('button');
+ b.type='button';b.className='btn btn-sm btn-white btn-square fbq'+(box?'':' fbq--abs');b.dataset.act='fb-card';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',`إرسال ملاحظة على «${w.dataset.t}»`);b.dataset.bsToggle='tooltip';b.dataset.bsTitle='إرسال ملاحظة';b.innerHTML=ic('chat','btn-icon');
+ box?box.prepend(b):w.appendChild(b)}
+/* the cards of a section as they are now: read from the page, or drawn off-screen for a section that is not open */
+const cardRow=w=>({id:w.dataset.w.replace(/^copy:/,''),t:w.dataset.t});
+function cardsOf(tab){if(MODE!=='real'||!TABS.some(t=>t[0]===tab))return [];let W=[];
+ const real=w=>!w.hidden&&!w.dataset.fixed;
+ if(tab===UI.tab)W=$$('#tabpanel .wgrid>.w').filter(w=>real(w)&&(w.dataset.from||tab)===tab);
+ else{const A=filtered(),was=UI.pdf;UI.pdf=true;
+  try{if(!(noDataYet()&&tab!=='mine')&&(A.length||['finance','portfolio','mine'].includes(tab))){const x=document.createElement('div');x.innerHTML=RENDER[tab](A);const st=x.firstElementChild;execInto(st,tab,A);appendCat(st,tab);withGeo(st,tab,A);widgetize(st,tab,true);W=[...x.querySelectorAll('.wgrid>.w')].filter(w=>real(w)&&!w.dataset.from)}}
+  catch(e){W=[]}finally{UI.pdf=was}}
+ return W.map(cardRow)}
+function fbFilters(){if(!anyFilter())return '';const o=filterSummary();if(OUTLIERS)o.pop();const s=o.join(' · '),n=FBK.limits.filters;return s.length>n?s.slice(0,n-1)+'…':s}
+function openFb(w){if(!FBK)return;fbOpener=document.activeElement;hideTip();closePops();closeDlg();advClose();acctToggle(false);
+ const D=FBD||(FBD={type:'improve',title:'',details:'',scope:'tab',tab:UI.tab,card:null});
+ if(w){D.scope='card';D.tab=w.dataset.from||UI.tab;D.card=cardRow(w)}else if(!D.title&&!D.details){D.scope=viewName()==='reports'?'tab':'all';D.tab=UI.tab;D.card=null}
+ D.filters=fbFilters();
+ const L=FBK.limits;
+ $('#fb-body').innerHTML=`<form class="fbf" id="fb-form" novalidate>
+ <div><label class="form-label" for="fb-type">النوع</label><select class="form-select" id="fb-type">${Object.entries(FBK.types).map(([k,l])=>`<option value="${k}" ${D.type===k?'selected':''}>${esc(l)}</option>`).join('')}</select><div class="err" id="fb-e-type" hidden></div></div>
+ <div><div class="form-label" id="fb-scope-l">المكان</div><div class="form-radio-group" role="radiogroup" aria-labelledby="fb-scope-l">${[['all','التقارير كلها'],['tab','قسم'],['card','بطاقة']].map(([k,l])=>`<div class="form-check"><input class="form-check-input" type="radio" name="fb-scope" id="fb-s-${k}" value="${k}" ${D.scope===k?'checked':''}><label class="form-check-label" for="fb-s-${k}">${l}</label></div>`).join('')}</div></div>
+ <div id="fb-place" class="d-grid gap-3"></div>
+ <div><label class="form-label" for="fb-title-i">العنوان</label><input class="form-control" id="fb-title-i" maxlength="${L.title}" value="${esc(D.title)}" autocomplete="off" required aria-describedby="fb-e-title"><div class="err" id="fb-e-title" hidden></div></div>
+ <div><label class="form-label" for="fb-details">التفاصيل</label><textarea class="form-control" id="fb-details" maxlength="${L.details}" required aria-describedby="fb-e-details">${esc(D.details)}</textarea><div class="err" id="fb-e-details" hidden></div></div>
+ <div><label class="form-label" for="fb-sender">اسمك (اختياري)</label><input class="form-control" id="fb-sender" maxlength="${L.sender}" value="${esc(fbSender)}" autocomplete="name"></div>
+ <div id="fb-flt"></div><div id="fb-err" role="alert"></div></form>`;
+ $('#fb-foot').innerHTML=`<button type="submit" form="fb-form" class="btn btn-primary" id="fb-send">${ic('send','btn-icon')}إرسال</button><button type="button" class="btn btn-white" data-act="fbclose">إلغاء</button>`;
+ fbPlace();fbFlt();xselAll($('#fb-form'));
+ $('#fb').hidden=false;$('#fb-bd').hidden=false;document.body.classList.add('modal-open');$('#fb').classList.add('show');
+ setTimeout(()=>(D.scope==='card'?$('#fb-title-i'):$('#fb .offcanvas-close-btn')).focus(),0)}
+function fbClose(){const o=$('#fb');if(!o||o.hidden)return;closePops();o.classList.remove('show');o.hidden=true;$('#fb-bd').hidden=true;document.body.classList.remove('modal-open');
+ const c=fbOpener&&fbOpener.closest&&fbOpener.closest('.w'),b=fbOpener&&document.body.contains(fbOpener)?fbOpener:c&&$(`.w[data-w="${CSS.escape(c.dataset.w)}"] .fbq`)||$('#btn-fb');b&&b.focus();fbOpener=null}
+function fbPlace(){const D=FBD,box=$('#fb-place');if(D.scope==='all'){box.innerHTML='';return}
+ const T=visTabs();if(!T.some(t=>t[0]===D.tab))T.push([D.tab,tabName(D.tab)]);
+ let h=`<div><label class="form-label" for="fb-tab">القسم</label><select class="form-select" id="fb-tab">${T.map(t=>`<option value="${t[0]}" ${t[0]===D.tab?'selected':''}>${esc(t[1])}</option>`).join('')}</select></div>`;
+ if(D.scope==='card'){const C=cardsOf(D.tab);if(D.card&&!C.some(c=>c.id===D.card.id))C.unshift(D.card);D.cards=C;
+  h+=C.length?`<div><label class="form-label" for="fb-cardsel">البطاقة</label><select class="form-select" id="fb-cardsel"><option value="" ${D.card?'':'selected'}>اختر البطاقة</option>${C.map(c=>`<option value="${esc(c.id)}" ${D.card&&c.id===D.card.id?'selected':''}>${esc(c.t)}</option>`).join('')}</select><div class="err" id="fb-e-card" hidden></div></div>`:'<p class="text-body-sm text-subdued mb-0">لا بطاقات في هذا القسم الآن.</p><div class="err" id="fb-e-card" hidden></div>'}
+ box.innerHTML=h;xselAll(box)}
+function fbFlt(){$('#fb-flt').innerHTML=FBD.filters?`<div class="form-label" id="fb-flt-l">الفلاتر المرفقة</div><div class="fbf__f" aria-labelledby="fb-flt-l"><p class="text-body-sm">${esc(FBD.filters)}</p><button type="button" class="btn btn-sm btn-square btn-white hit" data-act="fb-noflt" aria-label="عدم إرفاق الفلاتر">${ic('x','btn-icon')}</button></div>`:''}
+function fbErr(field,msg){$$('#fb .err').forEach(e=>{e.hidden=true;e.textContent=''});$('#fb-err').innerHTML='';if(!msg)return;const e=field&&$('#fb-e-'+field);
+ if(e){e.textContent=msg;e.hidden=false;const i={title:'#fb-title-i',details:'#fb-details',card:'#fb-place .xsel:has(#fb-cardsel) .xsel__btn',type:'#fb-type'}[field],f=i&&$(i);f&&f.focus()}
+ else $('#fb-err').innerHTML=`<div class="alert alert-danger mb-0">${ic('warning-triangle')}<div>${esc(msg)}</div></div>`}
+async function fbSend(){const D=FBD,b=$('#fb-send');if(!D||b.disabled)return;
+ if(!D.title.trim())return fbErr('title','اكتب العنوان.');if(!D.details.trim())return fbErr('details','اكتب التفاصيل.');if(D.scope==='card'&&!D.card)return fbErr('card','اختر البطاقة.');
+ fbErr();b.disabled=true;b.classList.add('is-busy');
+ const place={scope:D.scope};if(D.scope!=='all')Object.assign(place,{tab:D.tab,tab_title:tabName(D.tab)});if(D.scope==='card')Object.assign(place,{card:D.card.id,card_title:D.card.t});
+ let r=null,j={};try{r=await fetch('/'+CLIENT.id+'/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:D.type,place,title:D.title,details:D.details,sender:fbSender,filters:D.filters})});j=await r.json()}catch(e){}
+ if($('#fb-send')===b){b.disabled=false;b.classList.remove('is-busy')}
+ if(!r)return fbErr(null,'تعذّر الاتصال بالخادم. لم تُرسل الملاحظة، ونصها باقٍ هنا.');
+ if(!r.ok||!j.ok)return fbErr(j.field,j.error||(r.status===429?'طلبات كثيرة. حاول بعد دقيقة.':'تعذّر الإرسال. حاول بعد قليل.'));
+ FBD=null;if(!fbIsOpen()){toast('وصلت ملاحظتك.','success');return}
+ $('#fb-body').innerHTML=`<div class="alert alert-success mb-0" role="status">${ic('check-circle')}<div><strong class="d-block">وصلت ملاحظتك برقم <span class="num">${+j.item.id}</span></strong><p class="text-body-sm mb-0">تجد حالتها والردود عليها في «الملاحظات والطلبات» من قائمة الحساب.</p></div></div>`;
+ $('#fb-foot').innerHTML=`<a class="btn btn-primary" id="fb-follow" href="/${CLIENT.id}/feedback#${+j.item.id}">متابعة الملاحظة</a><button type="button" class="btn btn-white" data-act="fb">ملاحظة أخرى</button>`;$('#fb-follow').focus()}
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fb-form'){e.preventDefault();fbSend()}});
+document.addEventListener('input',e=>{const i=e.target;if(!FBD||!i)return;if(i.id==='fb-title-i')FBD.title=i.value;else if(i.id==='fb-details')FBD.details=i.value;else if(i.id==='fb-sender')fbSender=i.value;const x=i.closest('#fb')&&i.parentElement.querySelector('.err');if(x&&!x.hidden){x.hidden=true;x.textContent=''}});
+document.addEventListener('change',e=>{const i=e.target;if(!FBD||!i)return;
+ if(i.id==='fb-type')FBD.type=i.value;
+ else if(i.name==='fb-scope'){FBD.scope=i.value;fbPlace()}
+ else if(i.id==='fb-tab'){FBD.tab=i.value;FBD.card=null;fbPlace();const b=$('#fb-place .xsel__btn');b&&b.focus()}
+ else if(i.id==='fb-cardsel')FBD.card=(FBD.cards||[]).find(c=>c.id===i.value)||null});
+/* opened from a feedback item: report?card=<id>#reports-<section> brings that card into view */
+let GOTO=new URLSearchParams(location.search).get('card'),gotoT=null;
+function gotoEnd(){GOTO=null;clearTimeout(gotoT);history.replaceState(null,'',location.pathname+location.hash)}
+function gotoCard(){const w=$(`#tabpanel .w[data-w="${CSS.escape(GOTO)}"]`);
+ if(w&&!w.hidden){const id=GOTO;gotoEnd();setTimeout(()=>{const x=$(`#tabpanel .w[data-w="${CSS.escape(id)}"]`);if(!x)return;x.scrollIntoView({block:'center'});x.classList.add('is-goto');setTimeout(()=>x.classList.remove('is-goto'),4000)},350);return}
+ if(!gotoT)gotoT=setTimeout(()=>{if(GOTO){gotoEnd();toast('هذه البطاقة غير ظاهرة الآن في هذا القسم.','warning')}},4000)}
+
 /* ---------- export (PDF via html2canvas + jsPDF, CSV) ---------- */
 const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 let libP=null, dl=null, exporting=false;
@@ -4632,6 +4733,7 @@ function widgetize(stack,tab,pdf){
    if(hd){hd.classList.add('vsub-h');hd.insertAdjacentHTML('beforeend',vizMenu(el,sid,nm))}else el.insertAdjacentHTML('beforebegin',`<div class="vsub-h vsub-h--solo">${vizMenu(el,sid,nm)}</div>`)});
   if(!UI.cust&&!pdf)addSize(w,id);
   tidyHead(w);
+  if(FBK&&!UI.cust&&!pdf)addFb(w,id);
   if(off){nh++;if(UI.cust&&!pdf)w.classList.add('w--off');else w.hidden=true}
   if(UI.cust&&!pdf){w.classList.add('w--edit');w.prepend(wbar(w,v,off))}});
  [...grid.querySelectorAll('[data-sec-head]')].forEach(hd=>{const k=hd.dataset.secHead,d=[...grid.children].find(w=>w.contains(hd)),f=d&&[...grid.children].find(w=>w!==d&&!w.hidden&&!w.dataset.fixed&&(w.matches(`[data-sec="${k}"]`)||w.querySelector(`[data-sec="${k}"]`)));if(!d)return;if(f)grid.insertBefore(d,f);else d.hidden=true});
@@ -5005,9 +5107,10 @@ function applyRole(){
  const c=$('#ctx-ent');if(c)c.textContent=ent;
  if(CLIENT){const ad=CLIENT.viewer==='admin',nm=META&&META.entity_name||CLIENT.name;
   $('#acct-label').textContent='الحساب';$('#acct-name').textContent=nm;$('#acct-desc').textContent=ad?'معاينة المدير لتقارير العميل':'تقارير منصتك';$('#sb-desc').textContent=nm;
+  const n=FBK&&FBK.unread||0,ab=$('#acct-n');ab.hidden=!n;ab.textContent=n;if(n)$('#acct-btn').setAttribute('aria-label',`الحساب، ردود جديدة على ملاحظاتك: ${n}`);
   const it=(href,ic,t,act)=>act?`<button type="button" class="acct__item" role="menuitem" data-act="${act}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</button>`:`<a class="acct__item" role="menuitem" href="${href}"><span class="tticon-${ic} ic" aria-hidden="true"></span>${t}</a>`;
   const box=$('#acct-client');if(box&&!box.dataset.done){box.dataset.done='1';const b='/'+CLIENT.id;
-   box.innerHTML=ad?it('/admin','arrow-right','العودة لإدارة العملاء')+it('','arrow-left','تسجيل الخروج','client-logout'):it(b+'/connect','link-simple','ربط منصتك')+it(b+'/password','lock','تغيير كلمة المرور')+it('','arrow-left','تسجيل الخروج','client-logout')}}
+   box.innerHTML=ad?it('/admin','arrow-right','العودة لإدارة العملاء')+it('','arrow-left','تسجيل الخروج','client-logout'):it(b+'/feedback','chat','الملاحظات والطلبات'+(n?`<span class="acct__n num" aria-label="${n} فيها رد جديد">${n}</span>`:''))+it(b+'/connect','link-simple','ربط منصتك')+it(b+'/password','lock','تغيير كلمة المرور')+it('','arrow-left','تسجيل الخروج','client-logout')}}
 }
 function acctToggle(open){const m=$('#acct-menu'),b=$('#acct-btn');if(!m)return;const on=open==null?!m.classList.contains('show'):open;m.classList.toggle('show',on);b.setAttribute('aria-expanded',String(on));if(on){const f=m.querySelector('[aria-checked="true"]');f&&f.focus()}}
 const viewName=()=>{const v=(location.hash||'#reports').slice(1).split('-')[0];return VIEWS.includes(v)?v:'reports'};
@@ -5017,7 +5120,7 @@ function route(){
  if(!ALLOW[ROLE].includes(v)){toast('هذه الصفحة لفريق TTS فقط.','warning');history.replaceState(null,'',ROLE_HOME[ROLE]);v=viewName()}
  applyRole();acctToggle(false);
  const h=(location.hash||'#reports').slice(1).split('-');
- closeDlg();advClose();closePops();sbClose();hideTip();plHide(true);
+ closeDlg();advClose();fbClose();closePops();sbClose();hideTip();plHide(true);
  VIEWS.forEach(x=>{$('#view-'+x).hidden=x!==v});
  const nav=v==='sync'?'connect':v==='plist'?'reports':v;
  $$('.sidebar__menu-item[data-nav]').forEach(li=>{const on=li.dataset.nav===nav;li.classList.toggle('sidebar__menu-item--active',on);const a=li.querySelector('a');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -5290,6 +5393,10 @@ document.addEventListener('click',e=>{
   case 'undo':{const ks=KEYS.filter(x=>F[x].length);if(F.amin!==''||F.amax!==''){F.amin='';F.amax=''}else if(F.from||F.to){F.from='';F.to=''}else if(ks.length){F[ks[ks.length-1]].pop()}onFilter();break}
   case 'adv':openAdv();break;
   case 'advclose':advClose();break;
+  case 'fb':openFb();break;
+  case 'fb-card':openFb(t.closest('.w'));break;
+  case 'fbclose':fbClose();break;
+  case 'fb-noflt':FBD.filters='';fbFlt();$('#fb-send').focus();break;
   case 'dp':dpOpen(t.dataset.for);break;
   case 'dpnav':if(DP&&!t.disabled){DP.m+=+t.dataset.d;if(DP.m<0){DP.m=11;DP.y--}if(DP.m>11){DP.m=0;DP.y++}dpRender()}break;
   case 'dppick':if(t.getAttribute('aria-disabled')!=='true')dpPick(t.dataset.v);break;
@@ -5450,8 +5557,8 @@ document.addEventListener('change',e=>{
 
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if($('#acct-menu.show')){acctToggle(false);$('#acct-btn').focus();return}if(tipFor){hideTip()}if(DP&&!$('#dp-host').hidden){dpClose(true);return}const open=$('.fpop.show');if(open){closePops();const b=$(`[aria-controls="${open.id}"]`);b&&b.focus();return}if(dlgOpen()){closeDlg();return}if(advIsOpen()){advClose();return}sbClose(true)}
- if(e.key==='Tab'&&advIsOpen()){const f=$$('#adv button,#adv input,#adv select,#adv a[href]').filter(x=>!x.disabled&&x.offsetParent);if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
+ if(e.key==='Escape'){if($('#acct-menu.show')){acctToggle(false);$('#acct-btn').focus();return}if(tipFor){hideTip()}if(DP&&!$('#dp-host').hidden){dpClose(true);return}const open=$('.fpop.show');if(open){closePops();const b=$(`[aria-controls="${open.id}"]`);b&&b.focus();return}if(dlgOpen()){closeDlg();return}if(advIsOpen()){advClose();return}if(fbIsOpen()){fbClose();return}sbClose(true)}
+ if(e.key==='Tab'&&(advIsOpen()||fbIsOpen())){const p=fbIsOpen()?'#fb ':'#adv ',f=$$(['button','input','textarea','select','a[href]'].map(x=>p+x).join()).filter(x=>!x.disabled&&x.offsetParent);if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
  if(e.key==='Tab'&&dlgOpen()){const f=$$('#dlg button,#dlg input,#dlg select,#dlg a[href]').filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
 });
 window.addEventListener('scroll',()=>{if(tipFor)hideTip()},{passive:true});
@@ -5467,6 +5574,7 @@ if(CLIENT)syncPoll();
  try{raw=await loadReal((d,t,n)=>{const p=$('#tabpanel');if(MODE==='loading'&&p)p.innerHTML=loadingHTML(d,t,n)})}
  catch(e){const p=$('#tabpanel');if(p)p.innerHTML=loadFailHTML();MODE='failed';return}
  adopt(normalize(raw),mode);loadSaved();buildFbar();updHeader();route();
+ if(FBK&&new URLSearchParams(location.search).has('feedback')){history.replaceState(null,'',location.pathname+location.hash);openFb()}
 })();
 }
 </script>
