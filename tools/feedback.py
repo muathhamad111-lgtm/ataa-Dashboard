@@ -7,6 +7,7 @@
 """
 import csv
 import io
+import json
 import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
@@ -29,6 +30,8 @@ MAX_BYTES = 8_000_000  # حجم ملف العميل الواحد؛ يوقف ما
 PUBLIC_KINDS = ("question", "explain", "reply", "status", "close", "reopen")
 NOTIFY_KINDS = ("question", "explain", "close", "reopen")
 KINDS = PUBLIC_KINDS + ("note", "priority")
+STATE_KEY = re.compile(r"[a-z]{1,12}")
+MAX_STATE = 4000     # حجم الفلاتر المحفوظة مع الملاحظة الواحدة، بالبايت؛ يعرفه أيضاً نموذج الإضافة في portal.html
 TAB = re.compile(r"[a-z][a-z0-9_]{0,29}")
 
 
@@ -65,6 +68,7 @@ def valid(b):
         return (isinstance(i, dict) and num(i.get("id")) and num(i.get("act")) and num(i.get("client_read")) and num(i.get("admin_read"))
                 and txt(i, "title", "details", "sender", "filters", "created_at", "updated_at") and i.get("type") in TYPES
                 and i.get("status") in STATUSES and i.get("priority") in PRIORITIES and place(i.get("place"))
+                and ("filter_state" not in i or filter_state(i["filter_state"]) is not None)
                 and isinstance(i.get("thread"), list) and all(entry(e) for e in i["thread"]))
 
     try:
@@ -88,6 +92,18 @@ def text(v, name, field, limit, required=True, lines=False):
     if len(v) > limit:
         raise Refused(400, f"{name} أطول من {limit} حرف.", field)
     return v
+
+
+def filter_state(v):
+    """الفلاتر كما تستعملها صفحة التقارير، لتفتح بها معاينة المدير. ما لا يطابق الشكل يُترك كله، ويبقى نص الفلاتر."""
+    def ok(x):
+        return isinstance(x, bool) or isinstance(x, str) and len(x) <= 200
+
+    if not isinstance(v, dict) or not 0 < len(v) <= 30:
+        return None
+    if not all(STATE_KEY.fullmatch(k) and (ok(x) or isinstance(x, list) and all(isinstance(i, str) and ok(i) for i in x)) for k, x in v.items()):
+        return None
+    return v if len(json.dumps(v, ensure_ascii=False).encode("utf-8", "replace")) <= MAX_STATE else None
 
 
 def place_of(p):
@@ -141,6 +157,9 @@ def submit(book, d, at):
               details=text(d.get("details"), "التفاصيل", "details", LIMITS["details"], lines=True),
               sender=text(d.get("sender"), "الاسم", "sender", LIMITS["sender"], required=False),
               filters=text(d.get("filters"), "الفلاتر", "filters", LIMITS["filters"], required=False))
+    state = filter_state(d.get("filter_state")) if it["filters"] else None  # من حذف الفلاتر لا تُحفظ له
+    if state:
+        it["filter_state"] = state
     if len(book["items"]) >= MAX_ITEMS:
         raise Refused(409, "بلغت الملاحظات المحفوظة حدّها الأعلى. تواصل مع مدير اللوحة.")
     if sum(i["created_at"] > since for i in book["items"]) >= PER_HOUR:
@@ -247,7 +266,7 @@ def admin_item(it, cid, name, full=False):
     out = {k: it[k] for k in ("id", "type", "place", "title", "sender", "status", "priority", "created_at", "updated_at")}
     out.update(client=cid, client_name=name, unread=admin_unread(it), messages=sum(bool(e["text"]) for e in it["thread"]))
     if full:
-        out.update(details=it["details"], filters=it["filters"], thread=it["thread"])
+        out.update(details=it["details"], filters=it["filters"], filter_state=it.get("filter_state"), thread=it["thread"])
     return out
 
 

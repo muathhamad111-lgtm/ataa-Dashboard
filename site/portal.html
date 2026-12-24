@@ -116,9 +116,9 @@ dialog .modal-body{padding:24px;text-align:start}
 /* feedback: the list, and one item in a side panel (a native dialog: focus stays inside, Escape closes) */
 .cntb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--tt-primary-100);color:#fff;font-size:12px;line-height:20px;text-align:center;display:inline-block;margin-inline-start:6px}
 .stf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.fbt col.c-t{width:34%}.fbt col.c-p{width:22%}.fbt col.c-y{width:13%}.fbt col.c-s{width:17%}.fbt col.c-d{width:14%}
-.fbt .tt{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--tt-text-loud);text-align:start;cursor:pointer;display:block;max-width:100%;overflow-wrap:anywhere}
-.fbt .tt:hover{color:var(--tt-primary-100);text-decoration:underline}
+.fbt col.c-t{width:31%}.fbt col.c-p{width:20%}.fbt col.c-y{width:12%}.fbt col.c-s{width:15%}.fbt col.c-d{width:13%}.fbt col.c-o{width:9%}
+.fbt tbody tr{cursor:pointer}
+.fbt .tt{font-weight:700;color:var(--tt-text-loud);display:block;overflow-wrap:anywhere}
 .fbt tr.is-unread .tt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tt-primary-100);margin-inline-end:8px;vertical-align:middle}
 .fbt small{display:block;color:var(--tt-text-subdued);overflow-wrap:anywhere}
 .fbt td{overflow-wrap:anywhere}
@@ -128,26 +128,41 @@ dialog .modal-body{padding:24px;text-align:start}
 dialog.pn.offcanvas.offcanvas-end{position:fixed;inset:0 auto 0 0;margin:0;width:min(560px,100vw);max-width:none;height:100dvh;max-height:none;background:var(--tt-bg-white);transform:none;visibility:visible;overflow:hidden}
 dialog.pn.offcanvas[open]{display:flex;flex-direction:column}
 dialog.pn.offcanvas:not([open]){display:none}
-.pn .offcanvas-header{flex:none;justify-content:space-between;gap:12px}
-.pn .offcanvas-title{flex:1 1 auto;font-size:18px;line-height:28px;font-weight:700;overflow-wrap:anywhere;min-width:0}
-.pn .offcanvas-body{position:relative;flex:1 1 auto;overflow:auto;display:grid;gap:16px;align-content:start}
+.pn .offcanvas-header{flex:none;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--tt-border-normal)}
+.pn__hd{flex:1 1 auto;min-width:0;display:grid;gap:10px}
+.pn .offcanvas-title{font-size:18px;line-height:28px;font-weight:700;color:var(--tt-text-loud);overflow-wrap:anywhere}
+.pn .offcanvas-body{position:relative;flex:1 1 auto;overflow:auto;display:grid;align-content:start;padding:0 24px 24px}
 .pn .alert,#fb-alert .alert,#fb-rows .alert{display:flex;align-items:flex-start;gap:8px}
-@media (hover:none){.fbt .tt{padding-block:8px;margin-block:-4px}}
-.pn__m{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pn dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
+.pn .form-radio-group .form-check{flex:1 1 auto;white-space:nowrap}
+/* the design system removes these radios from view with display:none, which also takes them away from the keyboard */
+.pn .form-radio-group .form-check input.form-check-input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.pn .form-radio-group .form-check:has(.form-check-input:focus-visible){outline:2px solid var(--tt-primary-100);outline-offset:2px;z-index:1}
+.pn__f{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--tt-border-normal);border-radius:10px}
+.pn__f p{flex:1;min-width:0;margin:0;overflow-wrap:anywhere;max-height:96px;overflow:auto}
+.pn__m{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:14px;color:var(--tt-text-subdued)}
+.pn__m:empty{display:none}
+/* the panel is a column of sections with one heading style, divided by the same line */
+.pn__s{padding:20px 0;display:grid;gap:14px}
+.pn__s+.pn__s{border-top:1px solid var(--tt-border-normal)}
+.pn__s h3{margin:0;font-size:14px;line-height:20px;font-weight:700;color:var(--tt-text-loud)}
+.pn__s:last-child{padding-bottom:0}
+.pn dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px 12px;margin:0;padding:14px 16px;border-radius:12px;background:var(--tt-bg-normal);font-size:14px;line-height:22px}
 .pn dt{color:var(--tt-text-subdued);font-weight:400}.pn dd{margin:0;color:var(--tt-text-loud);overflow-wrap:anywhere}
-.th{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.th__b{border:1px solid var(--tt-border-normal);border-radius:12px;padding:12px 14px;max-width:92%}
-.th__b--admin{background:var(--tt-bg-pressed);justify-self:end}
-.th__b--note{background:var(--tt-yellow-0,#fff3e0);border:1px dashed var(--tt-yellow-200,#ff9900);max-width:none}
-.th__h{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--tt-text-subdued);margin-bottom:4px}
-.th__h b{color:var(--tt-text-loud)}
-.th__x{margin:0;color:var(--tt-text-loud);white-space:pre-wrap;overflow-wrap:anywhere}
-.th__s{font-size:13px;color:var(--tt-text-subdued);text-align:center}
-.pn__a{border-top:1px solid var(--tt-border-normal);padding-top:16px;display:grid;gap:12px}
-.pn__a textarea{min-height:96px;resize:vertical}
+.tl{list-style:none;margin:0;padding:0}
+.tl .timeline__item{gap:12px}
+.tl .timeline__dot-wrapper{flex:none}
+.tl .timeline__dot{flex:none}
+.tl .timeline__dot--info{background:var(--tt-aqua-200)}.tl .timeline__dot--warning{background:var(--tt-yellow-100)}.tl .timeline__dot--success{background:var(--tt-green-100)}.tl .timeline__dot--danger{background:var(--tt-red-100)}
+.tl .timeline__item-content{padding-bottom:20px}
+.tl .timeline__item:last-of-type .timeline__item-content{padding-bottom:0}
+.tl__h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;line-height:22px;color:var(--tt-text-normal)}
+.tl__h b{color:var(--tt-text-loud)}
+.tl__t{margin-inline-start:auto;font-size:13px;color:var(--tt-text-subdued);white-space:nowrap}
+.tl__x{margin:4px 0 0;color:var(--tt-text-loud);white-space:pre-wrap;overflow-wrap:anywhere}
+.tl__n .tl__x{background:var(--tt-yellow-0,#fff3e0);border-radius:8px;padding:8px 12px}
+.pn textarea.form-control{min-height:96px;resize:vertical}
 .pn__r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.pn__r>span:first-child{min-width:64px;color:var(--tt-text-subdued)}
+.pn__r>span:first-child{flex:none;width:72px;font-size:14px;color:var(--tt-text-subdued)}
 @media (min-width:761px) and (max-width:1100px){.tw .table tr{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px}.tw .table td.cl,.tw .table td:nth-child(2),.tw .table td:last-child{grid-column:1/-1}}
 </style>
 <script>/*PORTAL-CONFIG*/</script>
@@ -262,7 +277,7 @@ const pages={
   const back=P.linked?`/${esc(C.id)}/report`:`/${esc(C.id)}/connect`;
   fbShell(C.name,`<a class="btn btn-sm btn-white" href="${back}" aria-label="العودة للتقارير"><span class="tticon-home-charts btn-icon" aria-hidden="true"></span><span class="lbl">التقارير</span></a>
    <button class="btn btn-sm btn-white" data-f="logout" aria-label="تسجيل الخروج"><span class="tticon-arrow-left btn-icon" aria-hidden="true"></span><span class="lbl">خروج</span></button>`,
-   'ملاحظاتك وطلباتك، وحالة كل منها والردود عليها.',P.linked?`<a class="btn btn-primary" href="${back}?feedback=1"><span class="tticon-plus btn-icon ic" aria-hidden="true"></span>إرسال ملاحظة</a>`:'');
+   'ملاحظاتك وطلباتك، وحالة كل منها والردود عليها.','<button type="button" class="btn btn-primary" id="fb-add" data-f="add" aria-haspopup="dialog"><span class="tticon-plus btn-icon ic" aria-hidden="true"></span>إضافة ملاحظة أو طلب</button>');
   fbStart()},
  'admin-feedback'(){
   document.title='الملاحظات والطلبات — صفحة المدير';
@@ -287,8 +302,8 @@ const fbOpenKey=i=>ADM?`${i.client}/${i.id}`:String(i.id);
 function fbShell(name,acts,desc,main){
  $('#app').innerHTML=`<header class="top"><div class="wrap"><img src="/img/ataa-icon.svg" alt="" width="36" height="30"><b>${esc(name)}</b><span class="sp"></span>${acts}</div></header>
   <div class="wrap"><div class="head"><div><h1 class="text-heading-lg mb-0">الملاحظات والطلبات</h1><p class="text-body-md">${desc}</p></div>${main}</div><div id="list"><div class="table-wrapper tw"><div class="empty">جارٍ التحميل…</div></div></div></div>
-  <dialog id="pn" class="pn offcanvas offcanvas-end show" aria-labelledby="pn-t"><div class="offcanvas-header"><h2 class="offcanvas-title" id="pn-t"></h2><button type="button" class="btn btn-square offcanvas-close-btn" data-f="close" aria-label="إغلاق"><span class="tticon-x btn-icon" aria-hidden="true"></span></button></div><div class="offcanvas-body" id="pn-b"></div></dialog>`;
- $('#pn').addEventListener('close',()=>{const k=FBI&&fbOpenKey(FBI);FBI=null;history.replaceState(null,'',location.pathname+location.search);fbLoad().then(()=>{const b=k&&document.querySelector(`[data-f="open"][data-k="${CSS.escape(k)}"]`);b&&b.focus()})});
+  <dialog id="pn" class="pn offcanvas offcanvas-end show" aria-labelledby="pn-t"><div class="offcanvas-header"><div class="pn__hd"><h2 class="offcanvas-title mb-0" id="pn-t"></h2><div class="pn__m" id="pn-m"></div></div><button type="button" class="btn btn-square offcanvas-close-btn" data-f="close" aria-label="إغلاق"><span class="tticon-x btn-icon" aria-hidden="true"></span></button></div><div class="offcanvas-body" id="pn-b"></div></dialog>`;
+ $('#pn').addEventListener('close',()=>{const k=FBI&&fbOpenKey(FBI);FBI=null;history.replaceState(null,'',location.pathname+location.search);fbLoad().then(()=>{const b=k?document.querySelector(`button[data-f="open"][data-k="${CSS.escape(k)}"]`):$('#fb-add');b&&b.focus()})});
  $('#pn').addEventListener('click',e=>{if(e.target.id==='pn')$('#pn').close()})}
 function fbStart(){if(ADM)FF.client=new URLSearchParams(location.search).get('client')||'';
  const fromHash=()=>{const k=decodeURIComponent(location.hash.slice(1));if((ADM?/^[a-z0-9-]+\/\d+$/:/^\d+$/).test(k)&&!(FBI&&fbOpenKey(FBI)===k))fbOpen(k)};
@@ -298,15 +313,16 @@ const fbFail=(r,d)=>`<div class="alert alert-danger mb-3"><span class="tticon-wa
 async function fbLoad(){const n=++fbReq,r=await post(fbUrl('list'),ADM?{...FF,limit:fbN}:{});if(n!==fbReq)return;
  if(!r.ok){(ADM?$('#fb-rows'):$('#list')).innerHTML=fbFail(r,'تعذّر تحميل الملاحظات. أعد تحميل الصفحة.');return}
  FBL=r;ADM?fbAdminList():fbClientList()}
-const fbTable=(cols,rows)=>`<table class="table align-middle fbt"><colgroup><col class="c-t"><col class="c-p"><col class="c-y"><col class="c-s"><col class="c-d"></colgroup><thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
-const fbRow=i=>`<tr class="${i.unread?'is-unread':''}"><td class="cl"><button type="button" class="tt" data-f="open" data-k="${esc(fbOpenKey(i))}" aria-haspopup="dialog">${esc(i.title)}</button><small>${ADM?`${esc(i.client_name)} · <span class="en">${esc(fbRef(i))}</span>`:`رقم <span class="num">${esc(i.id)}</span>`}${i.sender?` · ${esc(i.sender)}`:''}${i.unread?' · <b class="d-inline">رد جديد</b>':''}</small></td>
+const fbTable=(cols,rows)=>`<table class="table align-middle fbt"><colgroup><col class="c-t"><col class="c-p"><col class="c-y"><col class="c-s"><col class="c-d"><col class="c-o"></colgroup><thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+const fbRow=i=>`<tr class="${i.unread?'is-unread':''}" data-f="open" data-k="${esc(fbOpenKey(i))}"><td class="cl"><span class="tt">${esc(i.title)}</span><small>${ADM?`${esc(i.client_name)} · <span class="en">${esc(fbRef(i))}</span>`:`رقم <span class="num">${esc(i.id)}</span>`}${i.sender?` · ${esc(i.sender)}`:''}${i.unread?' · <b class="d-inline">رد جديد</b>':''}</small></td>
   <td data-l="المكان">${esc(fbPlace(i.place))}</td><td data-l="النوع">${esc(FBC.types[i.type]||i.type)}</td>
   <td data-l="الحالة">${fbPill(i.status)}${ADM&&i.priority!=='none'?` <span class="status status--${PTONE[i.priority]} status--without-dot">أولوية ${esc(FBC.priorities[i.priority])}</span>`:''}</td>
-  <td class="text-body-sm" data-l="آخر نشاط"><span class="dt">${esc(fmtDate(i.updated_at))}</span></td></tr>`;
-const FCOLS=['الملاحظة','المكان','النوع','الحالة','آخر نشاط'];
+  <td class="text-body-sm" data-l="آخر نشاط"><span class="dt">${esc(fmtDate(i.updated_at))}</span></td>
+  <td><button type="button" class="btn btn-sm btn-white" data-f="open" data-k="${esc(fbOpenKey(i))}" aria-haspopup="dialog" aria-label="عرض «${esc(i.title)}»">عرض</button></td></tr>`;
+const FCOLS=['الملاحظة','المكان','النوع','الحالة','آخر نشاط','<span class="visually-hidden">عرض</span>'];
 function fbClientList(){const L=FBL.items;
  $('#list').innerHTML=`<div class="table-wrapper tw">${L.length?`<div class="table-header"><h2 class="table-title"><span class="tticon-chat table-title-icon" aria-hidden="true"></span>ما أرسلته <span class="number-badge num text-body-sm">${L.length}</span></h2>${FBL.unread?`<span class="status status--info">فيها رد جديد: <span class="num">${FBL.unread}</span></span>`:''}</div>${fbTable(FCOLS,L.map(fbRow).join(''))}`
-  :'<div class="empty"><span class="tticon-chat ic" aria-hidden="true"></span><p class="mt-2 mb-0">لم تُرسل ملاحظات بعد. أرسل أول ملاحظة من زر «إرسال ملاحظة» أعلى التقارير، أو من أي بطاقة فيها.</p></div>'}</div>`}
+  :'<div class="empty"><span class="tticon-chat ic" aria-hidden="true"></span><p class="mt-2 mb-0">لم تُرسل ملاحظات بعد. أرسل أولها من زر «إضافة ملاحظة أو طلب».</p></div>'}</div>`}
 function fbAdminList(){const c=FBL.counts,all=Object.values(c).reduce((a,b)=>a+b,0);
  $('#fb-alert').innerHTML=FBL.broken.length?`<div class="alert alert-warning mb-3"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>تعذّرت قراءة ملف ملاحظات: ${esc(FBL.broken.join('، '))}. لم يُحذف شيء. راجع سجل الخادم.</div></div>`:'';
  const st=[['','الكل',all],...Object.entries(FBC.statuses).map(([k,l])=>[k,l,c[k]])],foc=document.activeElement&&document.activeElement.dataset.f==='st'?document.activeElement.dataset.k:null;
@@ -319,34 +335,66 @@ function fbAdminList(){const c=FBL.counts,all=Object.values(c).reduce((a,b)=>a+b
   :`<div class="empty">${any?'لا ملاحظات تطابق الفلاتر. <button type="button" class="btn btn-link-primary btn-sm" data-f="clear">مسح الفلاتر</button>':'لم يرسل العملاء ملاحظات بعد.'}</div>`}
 
 /* the panel */
-function fbEntry(e){const adm=e.by==='admin',who=adm?(ADM&&e.who?`المدير (${esc(e.who)})`:'المدير'):(e.who?esc(e.who):(ADM?'العميل':'أنت')),t=`<span class="num">${esc(fmtDate(e.at))}</span>`;
- if(e.kind==='priority')return `<li class="th__s">الأولوية: ${esc(FBC.priorities[e.to]||e.to)} · داخلي · ${t}</li>`;
- const move=e.to?`<li class="th__s">${e.kind==='reopen'?'أُعيد فتحها':'الحالة'}: ${esc(FBC.statuses[e.to]||e.to)} · ${who} · ${t}</li>`:'';
- const k={question:'سؤال',explain:'توضيح',note:'ملاحظة داخلية لا يراها العميل',close:'رسالة الإغلاق',reopen:'رسالة'}[e.kind];
- return (e.text?`<li class="th__b ${e.kind==='note'?'th__b--note':adm?'th__b--admin':''}"><div class="th__h"><b>${who}</b>${k?`<span>${k}</span>`:''}${t}</div><p class="th__x">${esc(e.text)}</p></li>`:'')+move}
+/* one entry of the follow-up: who did what, the text if any, and the status it led to */
+function fbEntry(e){const adm=e.by==='admin',who=adm?'المدير':e.who?esc(e.who):ADM?'العميل':'أنت';
+ const did={question:'سؤال',explain:'توضيح',reply:'رد',note:'ملاحظة داخلية لا يراها العميل',close:'إغلاق',reopen:'إعادة فتح',status:'تغيير الحالة',priority:'أولوية داخلية'}[e.kind]||'';
+ const to=e.kind==='priority'?`<span class="status status--${PTONE[e.to]||'gray'} status--without-dot">${esc(FBC.priorities[e.to]||e.to)}</span>`:e.to?fbPill(e.to):'';
+ const tone=e.kind==='note'?'warning':e.kind!=='priority'&&FTONE[e.to]||'';
+ return `<li class="timeline__item${e.kind==='note'?' tl__n':''}"><div class="timeline__dot-wrapper" aria-hidden="true"><span class="timeline__dot${tone?` timeline__dot--${tone}`:''}"></span></div>
+  <div class="timeline__item-content"><div class="tl__h"><b${adm&&ADM&&e.who?` title="${esc(e.who)}"`:''}>${who}</b>${did?`<span>${did}</span>`:''}${to}<span class="tl__t num">${esc(fmtDate(e.at))}</span></div>${e.text?`<p class="tl__x">${esc(e.text)}</p>`:''}</div></li>`}
 const FACTS={question:['سؤال للعميل','إرسال السؤال','يراه العميل، وتصبح الحالة «بانتظار رد العميل».'],explain:['توضيح للعميل','إرسال التوضيح','يراه العميل، ولا تتغير الحالة.'],note:['ملاحظة داخلية','حفظ الملاحظة الداخلية','لا يراها العميل ولا تُصدَّر.'],
  done:['إغلاق: نُفّذت','إغلاق: نُفّذت','الرسالة اختيارية ويراها العميل.'],rejected:['إغلاق: مرفوضة','إغلاق: مرفوضة','السبب مطلوب ويراه العميل.'],reopen:['إعادة الفتح','إعادة الفتح','الرسالة اختيارية ويراها العميل، وتعود الحالة إلى «قيد المراجعة».']};
 function fbPanel(top){const i=FBI,shut=i.status==='done'||i.status==='rejected',p=i.place;
  const modes=shut?['reopen','note']:['question','explain','note','done','rejected'];if(!modes.includes(FBM.mode))FBM.mode=modes[0];
- const link=ADM&&`/${encodeURIComponent(i.client)}/report${p.scope==='card'?'?card='+encodeURIComponent(p.card):''}${p.scope==='all'?'':'#reports-'+encodeURIComponent(p.tab)}`;
+ const link=ADM&&`/${encodeURIComponent(i.client)}/report?fb=${+i.id}${p.scope==='all'?'':'#reports-'+encodeURIComponent(p.tab)}`;
  const row=(l,v)=>v?`<dt>${l}</dt><dd>${v}</dd>`:'',y=$('#pn-b').scrollTop;
  $('#pn-t').textContent=i.title;
- $('#pn-b').innerHTML=`<div class="pn__m">${fbPill(i.status)}<span class="status status--gray status--without-dot">${esc(FBC.types[i.type])}</span></div>
-  <dl class="text-body-md">${row('الرقم',`<span class="en">${esc(fbRef(i))}</span>`)}${ADM?row('العميل',esc(i.client_name)):''}${row('المكان',esc(fbPlace(p)))}${row('المرسل',esc(i.sender))}${row('التاريخ',esc(fmtDate(i.created_at)))}${row('الفلاتر',esc(i.filters))}</dl>
-  ${ADM?`<div><a class="btn btn-sm btn-white" href="${esc(link)}" target="_blank" rel="noopener"><span class="tticon-home-charts btn-icon" aria-hidden="true"></span>فتح ${p.scope==='card'?'البطاقة':p.scope==='tab'?'القسم':'التقارير'} عند العميل</a></div>`:''}
-  <ol class="th" aria-label="المحادثة"><li class="th__b"><div class="th__h"><b>${i.sender?esc(i.sender):ADM?'العميل':'أنت'}</b><span class="num">${esc(fmtDate(i.created_at))}</span></div><p class="th__x">${esc(i.details)}</p></li>${i.thread.map(fbEntry).join('')}</ol>
-  ${ADM?`<div class="pn__a">
+ $('#pn-m').innerHTML=`${fbPill(i.status)}<span>رقم <span class="num">${esc(fbRef(i))}</span></span><span>${esc(FBC.types[i.type])}</span>`;
+ $('#pn-b').innerHTML=`<section class="pn__s"><h3>تفاصيل الملاحظة</h3><p class="tl__x mt-0">${esc(i.details)}</p>
+   <dl>${ADM?row('العميل',esc(i.client_name)):''}${row('المكان',esc(fbPlace(p)))}${row('المرسل',esc(i.sender))}${row('التاريخ',`<span class="num">${esc(fmtDate(i.created_at))}</span>`)}${row('الفلاتر',esc(i.filters))}</dl>
+   ${ADM?`<div><a class="btn btn-sm btn-white" href="${esc(link)}" target="_blank" rel="noopener"><span class="tticon-home-charts btn-icon" aria-hidden="true"></span>معاينة ${p.scope==='card'?'البطاقة في تقارير':p.scope==='tab'?'القسم في تقارير':'تقارير'} العميل</a><div class="form-text">${i.filter_state?'تُفتح بفلاتر العميل المكتوبة أعلاه.':i.filters?'تُفتح بلا فلاتر، لأن فلاتر هذه الملاحظة محفوظة نصاً فقط.':'تُفتح بلا فلاتر.'}</div></div>`:''}</section>
+  <section class="pn__s"><h3>المتابعة</h3>${i.thread.length?`<ol class="tl">${i.thread.map(fbEntry).join('')}</ol>`:`<p class="text-body-md text-subdued mb-0">${ADM?'لا ردود ولا إجراءات بعد.':'لم يصل رد بعد. يظهر هنا رد المدير وأي تغيير في الحالة.'}</p>`}</section>
+  ${ADM?`<section class="pn__s"><h3>الإجراء</h3>
    ${shut?'':`<div class="pn__r" role="group" aria-label="الحالة"><span>الحالة</span>${['review','progress'].map(k=>`<button type="button" class="btn btn-sm ${i.status===k?'btn-light-primary':'btn-white'}" data-f="status" data-k="${k}" aria-pressed="${i.status===k}">${esc(FBC.statuses[k])}</button>`).join('')}</div>`}
    <div class="pn__r" role="group" aria-label="الأولوية"><span>الأولوية</span>${Object.entries(FBC.priorities).map(([k,l])=>`<button type="button" class="btn btn-sm ${i.priority===k?'btn-light-primary':'btn-white'}" data-f="priority" data-k="${k}" aria-pressed="${i.priority===k}">${esc(l)}</button>`).join('')}</div>
-   <form class="f" id="fb-act" novalidate><div><label class="form-label" for="fb-mode">الإجراء</label><select class="form-select" id="fb-mode">${modes.map(m=>`<option value="${m}" ${m===FBM.mode?'selected':''}>${FACTS[m][0]}</option>`).join('')}</select><div class="form-text" id="fb-hint"></div></div>
-   <div><label class="visually-hidden" for="text">النص</label><textarea class="form-control" id="text" maxlength="${FBC.limits.text}" aria-describedby="fb-hint text-err">${esc(FBM.text||'')}</textarea><div class="err" id="text-err" hidden></div></div><div class="ferr" role="alert"></div>
-   <div><button class="btn btn-primary" type="submit" id="fb-go"></button></div></form></div>`
-  :shut?'<div class="alert alert-info mb-0"><span class="tticon-info-circle-fill ic" aria-hidden="true"></span><div>هذه الملاحظة مغلقة. لموضوع آخر أرسل ملاحظة جديدة من التقارير.</div></div>'
-  :`<form class="f pn__a" id="fb-act" novalidate><div><label class="form-label" for="text">ردك</label><textarea class="form-control" id="text" maxlength="${FBC.limits.text}" aria-describedby="text-err">${esc(FBM.text||'')}</textarea><div class="err" id="text-err" hidden></div></div>
+   <form class="f" id="fb-act" novalidate><div><label class="form-label" for="fb-mode">نوع الإجراء</label><select class="form-select" id="fb-mode">${modes.map(m=>`<option value="${m}" ${m===FBM.mode?'selected':''}>${FACTS[m][0]}</option>`).join('')}</select><div class="form-text" id="fb-hint"></div></div>
+   <div><label class="form-label" for="text">النص</label><textarea class="form-control" id="text" maxlength="${FBC.limits.text}" aria-describedby="fb-hint text-err">${esc(FBM.text||'')}</textarea><div class="err" id="text-err" hidden></div></div><div class="ferr" role="alert"></div>
+   <div><button class="btn btn-primary" type="submit" id="fb-go"></button></div></form></section>`
+  :shut?'<section class="pn__s"><p class="text-body-md text-subdued mb-0">هذه الملاحظة مغلقة، فلا يمكن الرد عليها. لموضوع آخر أضف ملاحظة جديدة.</p></section>'
+  :`<section class="pn__s"><h3>ردك</h3><form class="f" id="fb-act" novalidate><div><label class="visually-hidden" for="text">ردك</label><textarea class="form-control" id="text" maxlength="${FBC.limits.text}" aria-describedby="text-err">${esc(FBM.text||'')}</textarea><div class="err" id="text-err" hidden></div></div>
    <div><label class="form-label" for="sender">اسمك (اختياري)</label><input class="form-control" id="sender" maxlength="${FBC.limits.sender}" value="${esc(FBM.sender||'')}" autocomplete="name"></div><div class="ferr" role="alert"></div>
-   <div><button class="btn btn-primary" type="submit" id="fb-go"><span class="tticon-send btn-icon ic" aria-hidden="true"></span>إرسال الرد</button></div></form>`}`;
+   <div><button class="btn btn-primary" type="submit" id="fb-go"><span class="tticon-send btn-icon ic" aria-hidden="true"></span>إرسال الرد</button></div></form></section>`}`;
  if(ADM)fbMode();$('#pn-b').scrollTop=top?0:y}
 function fbMode(){const m=FACTS[FBM.mode];$('#fb-hint').textContent=m[2];$('#fb-go').textContent=m[1];$('#fb-go').className='btn '+(FBM.mode==='rejected'?'btn-danger':'btn-primary')}
+/* a new item. The report page leaves here its sections with their cards, and the section and filters the client was using */
+let FBD=null;
+const fbStored=(s,d)=>{try{return JSON.parse(s.getItem('ataa_fb_'+C.id))||d}catch(e){return d}};
+function fbNew(){const T=fbStored(localStorage,[]),at=fbStored(sessionStorage,{});
+ if(!FBD)FBD={type:Object.keys(FBC.types)[0],scope:T.some(t=>t[0]===at.tab)?'tab':'all',tab:T.some(t=>t[0]===at.tab)?at.tab:(T[0]||[''])[0],card:'',title:'',details:'',filters:at.filters||'',state:new Blob([JSON.stringify(at.state||'')]).size<=4000?at.state:null};/* above that the server keeps the text only */
+ const D=FBD,L=FBC.limits;D.T=T;FBI=null;$('#pn-t').textContent='إضافة ملاحظة أو طلب';$('#pn-m').innerHTML='';
+ $('#pn-b').innerHTML=`<form class="f pn__s" id="fb-form" novalidate>
+  <div><label class="form-label" for="type">النوع</label><select class="form-select" id="type">${Object.entries(FBC.types).map(([k,l])=>`<option value="${k}" ${D.type===k?'selected':''}>${esc(l)}</option>`).join('')}</select><div class="err" id="type-err" hidden></div></div>
+  ${T.length?`<div><div class="form-label" id="scope-l">المكان</div><div class="form-radio-group" role="radiogroup" aria-labelledby="scope-l">${[['all','التقارير كلها'],['tab','قسم'],['card','بطاقة']].map(([k,l])=>`<div class="form-check"><input class="form-check-input" type="radio" name="scope" id="s-${k}" value="${k}" ${D.scope===k?'checked':''}><label class="form-check-label" for="s-${k}">${l}</label></div>`).join('')}</div></div><div id="fb-place" class="f"></div>`
+  :P.linked?`<div class="form-text mt-0">لتحديد قسم أو بطاقة، <a href="/${esc(C.id)}/report">افتح التقارير</a> أولاً ثم عد إلى هذه الصفحة.</div>`:''}
+  <div><label class="form-label" for="title">العنوان</label><input class="form-control" id="title" maxlength="${L.title}" value="${esc(D.title)}" autocomplete="off" required aria-describedby="title-err"><div class="err" id="title-err" hidden></div></div>
+  <div><label class="form-label" for="details">التفاصيل</label><textarea class="form-control" id="details" rows="5" maxlength="${L.details}" required aria-describedby="details-err">${esc(D.details)}</textarea><div class="err" id="details-err" hidden></div></div>
+  <div><label class="form-label" for="sender">اسمك (اختياري)</label><input class="form-control" id="sender" maxlength="${L.sender}" value="${esc(FBM.sender||'')}" autocomplete="name"></div>
+  <div id="fb-flt"></div><div class="ferr" role="alert"></div>
+  <div><button class="btn btn-primary" type="submit" id="fb-send"><span class="tticon-send btn-icon ic" aria-hidden="true"></span>إرسال</button></div></form>`;
+ fbPick();fbFlt();$('#pn-b').scrollTop=0;const d=$('#pn');if(!d.open)d.showModal();$('#title').focus()}
+function fbPick(){const D=FBD,b=$('#fb-place');if(!b)return;const c=(D.T.find(t=>t[0]===D.tab)||[0,0,[]])[2];b.hidden=D.scope==='all';
+ b.innerHTML=D.scope==='all'?'':`<div><label class="form-label" for="tab">القسم</label><select class="form-select" id="tab">${D.T.map(t=>`<option value="${esc(t[0])}" ${t[0]===D.tab?'selected':''}>${esc(t[1])}</option>`).join('')}</select><div class="err" id="tab-err" hidden></div></div>`
+  +(D.scope==='card'?`<div>${c.length?`<label class="form-label" for="card">البطاقة</label><select class="form-select" id="card"><option value="">اختر البطاقة</option>${c.map(x=>`<option value="${esc(x.id)}" ${x.id===D.card?'selected':''}>${esc(x.t)}</option>`).join('')}</select>`:'<p class="form-text mt-0 mb-0">لا بطاقات في هذا القسم الآن.</p>'}<div class="err" id="card-err" hidden></div></div>`:'')}
+/* an error goes as soon as its field is changed */
+const fbClr=t=>{const e=t.closest('#fb-form')&&$('#'+t.id+'-err');if(e){e.hidden=true;e.textContent=''}};
+function fbFlt(){$('#fb-flt').innerHTML=FBD.filters?`<div class="form-label">الفلاتر المستعملة في التقارير</div><div class="pn__f"><p class="text-body-sm">${esc(FBD.filters)}</p><button type="button" class="btn btn-sm btn-square btn-white" data-f="noflt" aria-label="عدم إرفاق الفلاتر"><span class="tticon-x btn-icon" aria-hidden="true"></span></button></div>`:''}
+async function fbSend(f){const D=FBD,t=D.T.find(x=>x[0]===D.tab),c=D.scope==='card'&&t&&t[2].find(x=>x.id===D.card);
+ const miss=!D.title.trim()?['title','اكتب العنوان.']:!D.details.trim()?['details','اكتب التفاصيل.']:D.scope==='card'&&!c?['card','اختر البطاقة.']:null;
+ if(miss)return errs(f,{field:miss[0],error:miss[1]});
+ const place={scope:D.scope};if(D.scope!=='all')Object.assign(place,{tab:t[0],tab_title:t[1]});if(c)Object.assign(place,{card:c.id,card_title:c.t});
+ errs(f);const b=$('#fb-send');busy(b,true);const r=await post(fbUrl(),{type:D.type,place,title:D.title,details:D.details,sender:FBM.sender||'',filters:D.filters,filter_state:D.filters?D.state:null});busy(b,false);
+ if(!r.ok)return errs(f,r);
+ FBD=null;toast(`وصلت ملاحظتك برقم ${r.item.id}`);if(f.isConnected){FBI=r.item;$('#pn').close()}else fbLoad()}
 async function fbOpen(k){const r=await post(fbUrl(k+'/open'));if(!r.ok)return toast(r.error||'تعذّر فتح الملاحظة.','danger');
  FBI=r.item;FBM={sender:FBM.sender};fbPanel(true);history.replaceState(null,'','#'+k);const d=$('#pn');if(!d.open)d.showModal();d.querySelector('[data-f="close"]').focus()}
 async function fbDo(act,data,btn){const f=$('#fb-act'),k=fbOpenKey(FBI);if(f)errs(f);busy(btn,true);const r=await post(fbUrl(k+'/'+act),data);busy(btn,false);
@@ -354,7 +402,9 @@ async function fbDo(act,data,btn){const f=$('#fb-act'),k=fbOpenKey(FBI);if(f)err
  if(!r.ok){if(f)errs(f,r.field&&r.field!=='text'?{error:r.error}:r);return false}FBI=r.item;return true}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-f]');if(!b)return;const a=b.dataset.f,k=b.dataset.k;
  if(a==='logout'){await post(ADM?'/api/admin/logout':`/${C.id}/api/logout`);location.href=ADM?'/admin':`/${C.id}/login`;return}
- if(a==='open')return fbOpen(k);
+ if(a==='open'){if(b.tagName==='TR'&&String(getSelection()))return;return fbOpen(k)}/* text being selected in a row does not open it */
+ if(a==='add')return fbNew();
+ if(a==='noflt'){FBD.filters='';fbFlt();return $('#fb-send').focus()}
  if(a==='close')return $('#pn').close();
  if(a==='st'){FF.status=k;fbN=50;return fbLoad()}
  if(a==='more'){fbN+=50;return fbLoad()}
@@ -363,13 +413,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-f]')
  if(a==='csv'){busy(b,true);let r=null;try{r=await fetch(fbUrl('csv'),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(FF)})}catch(x){}
   busy(b,false);if(!r||!r.ok)return toast('تعذّر التصدير. حاول بعد قليل.','danger');
   const u=URL.createObjectURL(await r.blob()),l=document.createElement('a');l.href=u;l.download=`ملاحظات-عطاء-${new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(new Date())}.csv`;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}});
-document.addEventListener('submit',async e=>{if(e.target.id!=='fb-act')return;e.preventDefault();const m=FBM.mode,x=$('#text').value;
+document.addEventListener('submit',async e=>{if(e.target.id==='fb-form'){e.preventDefault();return fbSend(e.target)}if(e.target.id!=='fb-act')return;e.preventDefault();const m=FBM.mode,x=$('#text').value;
  const need=!ADM||!['done','reopen'].includes(m);if(need&&!x.trim())return errs(e.target,{field:'text',error:m==='rejected'&&ADM?'اكتب سبب الرفض.':'اكتب النص أولاً.'});
  const act=!ADM?'reply':m==='done'||m==='rejected'?'close':m;
- if(await fbDo(act,ADM?{text:x,outcome:m}:{text:x,sender:FBM.sender||''},$('#fb-go'))){FBM.text='';fbPanel();const t=$('#pn .th').lastElementChild;t.tabIndex=-1;t.focus();t.scrollIntoView({block:'center'})}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='text')FBM.text=t.value;else if(t.id==='sender')FBM.sender=t.value;
+ if(await fbDo(act,ADM?{text:x,outcome:m}:{text:x,sender:FBM.sender||''},$('#fb-go'))){FBM.text='';fbPanel();const t=$('#pn .tl').lastElementChild;t.tabIndex=-1;t.focus();t.scrollIntoView({block:'center'})}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id)fbClr(t);if(t.id==='text')FBM.text=t.value;else if(t.id==='sender')FBM.sender=t.value;else if(FBD&&(t.id==='title'||t.id==='details'))FBD[t.id]=t.value;
  else if(t.id==='ff-q'){FF.q=t.value;clearTimeout(fbLoad.t);fbLoad.t=setTimeout(()=>{fbN=50;fbLoad()},450)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='fb-mode'){FBM.mode=t.value;fbMode()}else if(/^ff-(client|type|tab)$/.test(t.id)){FF[t.id.slice(3)]=t.value;fbN=50;fbLoad()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.closest('#fb-form')){if(t.name==='scope'){FBD.scope=t.value;fbPick()}else if(t.id==='tab'){FBD.tab=t.value;FBD.card='';fbPick();$('#tab').focus()}else if(t.id==='type'||t.id==='card'){FBD[t.id]=t.value;fbClr(t)}return}
+ if(t.id==='fb-mode'){FBM.mode=t.value;fbMode()}else if(/^ff-(client|type|tab)$/.test(t.id)){FF[t.id.slice(3)]=t.value;fbN=50;fbLoad()}});
 
 let LIST=[];
 async function load(){let r;try{r=await fetch('/admin/clients',{credentials:'same-origin',cache:'no-store'});r=await r.json()}catch(e){r={}}

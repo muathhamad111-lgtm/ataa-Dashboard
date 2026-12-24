@@ -290,6 +290,26 @@ class Input(Base):
         self.client("/1/reply", {"text": "x" * 2001}, code=400)
         self.adm("aaa/1/explain", {"text": "x" * 2001}, 400)
 
+    def test_filters_kept_for_the_preview(self):
+        state = {"reg": ["r1", "منطقة"], "from": "2026-01-01", "out": True}
+        self.assertNotIn("filter_state", self.send(filters="المنطقة: الرياض", filter_state=state), "the client has no use for it")
+        self.assertEqual(self.adm("aaa/1/open")["item"]["filter_state"], state)
+        self.assertNotIn("filter_state", self.adm("list")["items"][0])
+        self.send(filters="", filter_state=state)  # the client removed the filters
+        self.assertIsNone(self.adm("aaa/2/open")["item"]["filter_state"])
+        for n, bad in enumerate(([], "x", {}, {"A": "x"}, {"a": 5}, {"a": [1]}, {"a": [["x"]]}, {"a": {"b": "c"}}, {"a": "x" * 201},
+                                 {"a": ["x" * 200] * 25}, {"a" * i: "x" for i in range(1, 40)}), 3):
+            with self.subTest(bad=str(bad)[:40]):
+                self.assertEqual(self.send(filters="نص", filter_state=bad)["id"], n)
+                it = self.adm(f"aaa/{n}/open")["item"]
+                self.assertEqual((it["filters"], it["filter_state"]), ("نص", None))
+        self.assertEqual(self.client("/list")["items"][0]["id"], n, "the file is still valid")
+
+    def test_preview_page_is_the_administrators(self):
+        both = {**self.a, **self.admin}
+        viewer = lambda path, s: json.loads(self.d.get(path, s).text.split("window.ATAA_CLIENT=", 1)[1].split(";</script>", 1)[0])["viewer"]
+        self.assertEqual([viewer("/aaa/report", both), viewer("/aaa/report?fb=1", both), viewer("/aaa/report?fb=1", self.a)], ["client", "admin", "client"])
+
     def test_unstorable_characters(self):
         it = self.send(title="a\ud800b\x00c\u202ed\ne", details="1\r\n2\x07\udfff", place=CARD)
         self.assertEqual((it["title"], it["details"]), ("abcd e", "1\n2"))
