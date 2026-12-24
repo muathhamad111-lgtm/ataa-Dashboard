@@ -8,10 +8,13 @@
     python3 tools/refresh_api.py serve      # يستمع على 127.0.0.1:8795 (POST /api/refresh?tenant=<الجهة>)
     python3 tools/refresh_api.py all        # يزامن كل الجهات (للمؤقّت اليومي)
 
+المفاتيح مشفّرة إن حُدّد ATAA_MASTER_KEY_FILE (انظر keystore.py)، وتُفك في الذاكرة داخل أداة المزامنة وحدها.
+
 المتغيرات: ATAA_KEYS_DIR (افتراضياً /etc/ataa-dashboard)، ATAA_OUT (افتراضياً
 /var/www/ataa-dashboard/synced/data)، ATAA_PORT (افتراضياً 8795).
 """
 import fcntl
+import importlib.util
 import json
 import os
 import re
@@ -24,6 +27,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 TOOLS = Path(__file__).resolve().parent
+# بالمسار الصريح: python3 -I لا يضيف مجلد الأداة إلى مسار الاستيراد
+_spec = importlib.util.spec_from_file_location("keystore", TOOLS / "keystore.py")
+K = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(K)
 KEYS = Path(os.environ.get("ATAA_KEYS_DIR", "/etc/ataa-dashboard"))
 OUT = Path(os.environ.get("ATAA_OUT", "/var/www/ataa-dashboard/synced/data"))
 PORT = int(os.environ.get("ATAA_PORT", "8795"))
@@ -153,6 +160,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def run_all():
     bad = 0
+    K.report(KEYS, log)
     for tid in tenants():
         with open(lock_path(tid), "a") as lk:
             try:
@@ -170,6 +178,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     if sys.argv[1:2] == ["all"]:
         sys.exit(run_all())
+    K.report(KEYS, log)
     httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     log(f"ataa refresh api on 127.0.0.1:{PORT}, tenants: {', '.join(tenants())}")
     httpd.serve_forever()

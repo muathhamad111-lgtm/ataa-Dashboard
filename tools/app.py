@@ -7,7 +7,7 @@
 - /<العميل>/data/...     بيانات العميل، لا تُقدَّم إلا لجلسة العميل نفسه أو المدير.
 
 الحالة (العملاء والمدير وسر الجلسات) في ATAA_STATE، ومفاتيح كل عميل في ATAA_KEYS_DIR/<العميل>.env
-ولا تصل إلى المتصفح أبداً. البيانات في ATAA_OUT كما تكتبها أداة المزامنة.
+ولا تصل إلى المتصفح أبداً، وتُحفظ مشفّرة إن حُدّد ATAA_MASTER_KEY_FILE (انظر keystore.py). البيانات في ATAA_OUT كما تكتبها أداة المزامنة.
 
 الاستخدام:
     python3 tools/app.py serve                         # يستمع على 127.0.0.1:ATAA_PORT
@@ -46,6 +46,7 @@ _spec = importlib.util.spec_from_file_location("refresh_api", TOOLS / "refresh_a
 R = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R)
 KEYS, OUT = R.KEYS, R.OUT
+K = R.K  # تشفير ملفات المفاتيح (keystore.py)
 
 CID = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?")
 RESERVED = {"admin", "api", "ds", "img", "data", "static", "login", "logout", "report", "assets", "favicon.ico", "robots.txt", "_data"}
@@ -252,17 +253,11 @@ def clean(v):
 
 
 def write_env(cid, base, tenant, key, secret, name):
-    KEYS.mkdir(parents=True, exist_ok=True)
     lines = [f"ATAA_API_BASE={base}"]
     if tenant:
         lines.append(f"ATAA_TENANT={tenant}")
     lines += [f"ATAA_API_KEY={key}", f"ATAA_API_SECRET={secret}", "ATAA_ENTITY_NAME=" + re.sub(r"[\r\n=]", " ", name)]
-    p = KEYS / f"{cid}.env"
-    tmp = KEYS / f".{cid}.env.tmp"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    os.replace(tmp, p)
+    K.write(KEYS, cid, "\n".join(lines) + "\n")
 
 
 def data_dir(cid):
@@ -681,9 +676,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif act == "delete":
                     cs.pop(cid)
                     _write("clients.json", cs)
-                    env = KEYS / f"{cid}.env"
-                    if env.exists():
-                        env.unlink()
+                    K.remove(KEYS, cid)
                     drop_data(cid)
                     log("client deleted", cid, ip)
                     return self.json(200, {"ok": True})
@@ -771,7 +764,11 @@ class Handler(BaseHTTPRequestHandler):
                 msg = {"401": "المفتاح أو السر غير صحيح، أو انتهت صلاحيته.", "403": "المفتاح صحيح لكنه لا يملك صلاحية قراءة.",
                        "net": "تعذّر الوصول إلى منصتك. تأكد من رابط المنصة مع المدير.", "shape": "ردّت المنصة ببيانات غير متوقعة."}.get(err, f"تعذّر الربط (رمز {err}).")
                 return self.json(400, {"ok": False, "error": msg})
-            write_env(cid, base, tenant, key, secret, s.get("name") or cid)
+            try:
+                write_env(cid, base, tenant, key, secret, s.get("name") or cid)
+            except K.KeystoreError as e:
+                log("client keys not saved", cid, e)
+                return self.json(503, {"ok": False, "error": "تعذّر حفظ المفاتيح بأمان، فلم تُحفظ. تواصل مع المدير."})
             with LOCK:
                 cs = clients()
                 cs[cid]["keys_set_at"] = now_iso()
@@ -789,22 +786,20 @@ def init_admin(email):
         sys.exit("بريد غير صالح")
     if admin():
         sys.exit("حساب المدير موجود بالفعل")
+    # العملاء الذين لهم ملف مفاتيح قبل هذا النظام. تُقرأ ملفاتهم قبل أي كتابة، فلا يبقى الإعداد ناقصاً إن تعذّر فكّها
+    cs = clients()
+    try:
+        envs = {tid: K.read(KEYS / f"{tid}.env", tid) for tid in R.tenants() if tid not in cs}
+    except K.KeystoreError as e:
+        sys.exit(f"client keys: {e}")
     pw = secrets.token_urlsafe(12) + "7a"
     _write("admin.json", {"email": email, "pw": hash_pw(pw), "must_change": True, "ver": 1, "created_at": now_iso()})
     p = STATE / "admin-initial-password"
     fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         f.write(pw + "\n")
-    # العملاء الذين لهم ملف مفاتيح قبل هذا النظام يُضافون بلا كلمة مرور حتى يحددها المدير
-    cs = clients()
-    for tid in R.tenants():
-        if tid in cs:
-            continue
-        env = {}
-        for line in (KEYS / f"{tid}.env").read_text(encoding="utf-8").splitlines():
-            if "=" in line and not line.startswith("#"):
-                k, v = line.split("=", 1)
-                env[k.strip()] = v.strip()
+    # يُضافون بلا كلمة مرور حتى يحددها المدير
+    for tid, env in envs.items():
         plat = ("https://" + env["ATAA_TENANT"]) if env.get("ATAA_TENANT") else env.get("ATAA_API_BASE", "")
         m = R.meta_of(tid) or {}
         cs[tid] = {"name": env.get("ATAA_ENTITY_NAME") or m.get("entity_name") or tid, "platform": plat, "pw": None,
@@ -825,7 +820,7 @@ if __name__ == "__main__":
 
     def watch():
         """النشر من GitHub يحدّث الكود دون صلاحية إعادة تشغيل الخدمة، فيخرج الخادم عند تغيّر ملفاته ويعيده systemd."""
-        files = [TOOLS / "app.py", TOOLS / "refresh_api.py", TOOLS / "sync_dev.py"]
+        files = [TOOLS / "app.py", TOOLS / "refresh_api.py", TOOLS / "sync_dev.py", TOOLS / "keystore.py"]
         stamp = [f.stat().st_mtime if f.exists() else 0 for f in files]
         while True:
             time.sleep(20)
@@ -836,6 +831,7 @@ if __name__ == "__main__":
                 os._exit(3)
 
     threading.Thread(target=watch, daemon=True).start()
+    K.report(KEYS, log)
     httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     log(f"ataa app on 127.0.0.1:{PORT}; clients: {', '.join(sorted(clients())) or '-'}")
     httpd.serve_forever()

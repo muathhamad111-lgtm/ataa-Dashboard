@@ -9,6 +9,8 @@ User=ataasync
 Group=www-data
 UMask=0022
 Environment=ATAA_KEYS_DIR=/etc/ataa-dashboard ATAA_OUT=/var/www/ataa-dashboard/synced/data
+# اختياري: فيه ATAA_MASTER_KEY_FILE=<مسار المفتاح الرئيسي>. الشرطة قبل المسار تجعل الوحدة تعمل من دونه
+EnvironmentFile=-/etc/default/ataa-dashboard
 ExecStart=/usr/bin/python3 -I /var/www/ataa-dashboard/repo/tools/refresh_api.py all
 NoNewPrivileges=yes
 PrivateTmp=yes

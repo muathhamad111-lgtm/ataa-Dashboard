@@ -10,6 +10,7 @@
     --out <مجلد>  يكتب البيانات في مجلد آخر بدل site/data (يُستخدم على الخادم)
 كل مزامنة تحدّث فهرس العملاء site/data/tenants.json.
 """
+import importlib.util
 import json
 import os
 import ssl
@@ -21,6 +22,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("keystore", Path(__file__).resolve().parent / "keystore.py")
+K = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(K)
 OUT = ROOT / "site" / "data"
 SCOPE_OF = {"beneficiaries": "beneficiaries.read", "funding-periods": "funding_periods.read",
             "funding-applications": "funding_applications.read", "projects": "projects.read"}
@@ -82,11 +86,10 @@ def load_env():
     env = {}
     p = ROOT / arg("--env", ".env")
     if p.exists():
-        for line in p.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                k, v = line.split("=", 1)
-                env[k.strip()] = v.strip()
+        try:  # الملف المشفّر مربوط بمعرّف العميل الذي تُكتب بياناته (--id)
+            env = K.read(p, arg("--id", "dev"))
+        except K.KeystoreError as e:
+            sys.exit(f"client keys: {e}")
     if arg("--env") is None:
         env.update({k: v for k, v in os.environ.items() if k.startswith("ATAA_")})
     for k in ("ATAA_API_BASE", "ATAA_API_KEY", "ATAA_API_SECRET"):
