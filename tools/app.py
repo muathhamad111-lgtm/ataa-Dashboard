@@ -32,7 +32,7 @@ import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -625,7 +625,8 @@ class Handler(BaseHTTPRequestHandler):
         if rest == ["report"]:
             if s and not linked:
                 return self.redirect(f"/{cid}/connect")
-            return self.send(200, report_html(cid, c, "admin" if (a and not s) else "client"))
+            preview = "fb" in parse_qs(urlsplit(self.path).query)  # معاينة ملاحظة: للمدير ولو كان داخلاً بحساب العميل أيضاً
+            return self.send(200, report_html(cid, c, "admin" if a and (preview or not s) else "client"))
         if rest[0] == "data" and len(rest) == 2:
             name = rest[1]
             if name == "tenants.json":

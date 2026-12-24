@@ -975,6 +975,7 @@ html[data-client="client"] .fbh{display:inline-flex}
 .acct__n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--tt-primary-100);color:#fff;font-size:12px;line-height:20px;text-align:center}
 a.acct__btn,a.acct__btn:hover{color:#fff;text-decoration:none}
 @media print{.fbh{display:none!important}}
+.w.is-goto{scroll-margin-top:calc(var(--hdr-h,0px) + 120px)}
 .w.is-goto>*{outline:3px solid var(--tt-primary-100);outline-offset:3px;border-radius:16px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -1394,8 +1395,10 @@ const DEF={prd:'المنتج',yr:'السنة',p:'فترة المنح',st:'حال
 const blank=()=>{const o={from:'',to:'',amin:'',amax:'',out:false};KEYS.forEach(k=>o[k]=[]);return o};
 let F=blank();
 const LSKEY='ataa-reports-filters-v2';
-function loadSaved(){F=blank();try{const s=JSON.parse(localStorage.getItem(LSKEY)||'null');if(s&&typeof s==='object'){KEYS.forEach(k=>{if(Array.isArray(s[k]))F[k]=s[k].filter(v=>typeof v==='string'&&L[k]&&L[k][v]!=null)});['from','to'].forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(s[k]||''))F[k]=s[k]});['amin','amax'].forEach(k=>{if(s[k]!==''&&s[k]!=null&&isFinite(+s[k]))F[k]=String(+s[k])});F.out=s.out===true}}catch(e){}}
-const save=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(F))}catch(e){}};
+/* the administrator previewing a feedback item (report?fb=<number>): the client's filters, and nothing kept in this browser */
+let PREV=null;
+function loadSaved(){F=blank();try{const s=PREV?PREV.filter_state:JSON.parse(localStorage.getItem(LSKEY)||'null');if(s&&typeof s==='object'){KEYS.forEach(k=>{if(Array.isArray(s[k]))F[k]=s[k].filter(v=>typeof v==='string'&&L[k]&&L[k][v]!=null)});['from','to'].forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(s[k]||''))F[k]=s[k]});['amin','amax'].forEach(k=>{if(s[k]!==''&&s[k]!=null&&isFinite(+s[k]))F[k]=String(+s[k])});F.out=s.out===true}}catch(e){}}
+const save=()=>{if(PREV){PREV.filter_state=JSON.parse(JSON.stringify(F));return}try{localStorage.setItem(LSKEY,JSON.stringify(F))}catch(e){}};
 /* one matcher for applications, projects and payments */
 function val(x,k){
  if(x.kind==='pay'){if(k==='pay')return x.st;const par=x.app||x.proj;return par?val(par,k):null}
@@ -3994,13 +3997,16 @@ function fbCards(){if(!FBK||MODE!=='real')return;const T=visTabs(),out=[];
  const next=()=>{const t=T[out.length];if(!t)return fbKeep(localStorage,out);out.push(fbRow(t));setTimeout(next,150)};next()}
 function fbLeave(){const real=MODE==='real';let had=null;try{had=localStorage.getItem('ataa_fb_'+CLIENT.id)}catch(e){}
  if(real&&!had)fbKeep(localStorage,visTabs().map(fbRow));
- fbKeep(sessionStorage,{tab:viewName()==='reports'?UI.tab:'',filters:real?fbFilters():''})}
-function fbFilters(){if(!anyFilter())return '';const o=filterSummary();if(OUTLIERS)o.pop();const s=o.join(' · '),n=FBK.limits.filters;return s.length>n?s.slice(0,n-1)+'…':s}
-/* opened from a feedback item: report?card=<id>#reports-<section> brings that card into view */
-let GOTO=new URLSearchParams(location.search).get('card'),gotoT=null;
-function gotoEnd(){GOTO=null;clearTimeout(gotoT);history.replaceState(null,'',location.pathname+location.hash)}
+ fbKeep(sessionStorage,{tab:viewName()==='reports'?UI.tab:'',filters:real?fbFilters():'',state:real?Object.fromEntries(Object.entries(F).filter(([,v])=>v.length||v===true)):null})}
+function fbFilters(){if(!anyFilter()&&!F.out)return '';const o=filterSummary();if(OUTLIERS&&!F.out)o.pop();const s=o.join(' · '),n=FBK.limits.filters;return s.length>n?s.slice(0,n-1)+'…':s}
+/* opened from a feedback item: its filters are applied, and its card is brought into view */
+let GOTO=null,gotoT=null;
+async function loadPreview(){const n=new URLSearchParams(location.search).get('fb');if(!CLIENT||CLIENT.viewer!=='admin'||!/^\d+$/.test(n||''))return;PREV={};
+ try{const r=await fetch(`/api/admin/feedback/${CLIENT.id}/${n}/open`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}),j=await r.json();if(!j.ok)throw 0;PREV=j.item;GOTO=PREV.place.card||null}
+ catch(e){toast('تعذّر تحميل الملاحظة، ففُتحت التقارير بلا فلاتر.','warning')}}
+function gotoEnd(){GOTO=null;clearTimeout(gotoT)}
 function gotoCard(){const w=$(`#tabpanel .w[data-w="${CSS.escape(GOTO)}"]`);
- if(w&&!w.hidden){const id=GOTO;gotoEnd();setTimeout(()=>{const x=$(`#tabpanel .w[data-w="${CSS.escape(id)}"]`);if(!x)return;x.scrollIntoView({block:'center'});x.classList.add('is-goto');setTimeout(()=>x.classList.remove('is-goto'),4000)},350);return}
+ if(w&&!w.hidden){const id=GOTO;gotoEnd();setTimeout(()=>{const x=$(`#tabpanel .w[data-w="${CSS.escape(id)}"]`);if(!x)return;x.classList.add('is-goto');x.scrollIntoView({block:'start',behavior:'instant'});setTimeout(()=>x.scrollIntoView({block:'start',behavior:'instant'}),900);/* again once the charts above have taken their height */setTimeout(()=>x.classList.remove('is-goto'),4900)},350);return}
  if(!gotoT)gotoT=setTimeout(()=>{if(GOTO){gotoEnd();toast('هذه البطاقة غير ظاهرة الآن في هذا القسم.','warning')}},4000)}
 
 /* ---------- export (PDF via html2canvas + jsPDF, CSV) ---------- */
@@ -5505,6 +5511,7 @@ if(CLIENT)syncPoll();
  let raw,mode='real';
  try{raw=await loadReal((d,t,n)=>{const p=$('#tabpanel');if(MODE==='loading'&&p)p.innerHTML=loadingHTML(d,t,n)})}
  catch(e){const p=$('#tabpanel');if(p)p.innerHTML=loadFailHTML();MODE='failed';return}
+ await loadPreview();
  adopt(normalize(raw),mode);loadSaved();buildFbar();updHeader();route();
  if(FBK)setTimeout(fbCards,3000);
 })();
