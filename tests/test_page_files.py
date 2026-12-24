@@ -24,6 +24,15 @@ class PageFiles(unittest.TestCase):
         for src in self.libs():
             self.assertTrue((SITE / src).is_file(), src)
 
+    def test_every_dropdown_gets_the_design_system_menu(self):
+        """Both pages replace `select.form-select` only; any other <select> would open the browser's own list."""
+        for page in ("index.html", "portal.html"):
+            text = (SITE / page).read_text(encoding="utf-8")
+            tags = [t for t in re.findall(r"<select\b[^>]*>", text) if "=" in t]  # a bare <select> is only a word in a comment
+            self.assertTrue(tags, page)
+            for t in tags:
+                self.assertIn("form-select", t, page)
+
     def test_export_files_match_their_recorded_hash(self):
         table = dict(re.findall(r"\| `([^`]+\.js)` \|[^|]*\| `([0-9a-f]{64})` \|", (VENDOR / "README.md").read_text(encoding="utf-8")))
         self.assertEqual(set(table), {p.name for p in VENDOR.glob("*.js")})

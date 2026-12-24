@@ -113,6 +113,19 @@ dialog .modal-body{padding:24px;text-align:start}
 .more .dropdown-item .ic{font-size:18px;color:inherit;opacity:.75}
 .more .dropdown-item.is-danger{color:#ff8a8a}
 .table-responsive{overflow:visible}
+/* dropdowns: the design system menu over a hidden <select>, the same look as in the reports page */
+.dropdown-menu{background-color:#38353B;backdrop-filter:none}
+.xsel{position:relative;min-width:0}
+.xsel__btn{display:flex;align-items:center;width:100%;min-height:44px;text-align:start;cursor:pointer;font:inherit;line-height:1.4}
+.xsel__val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xsel__menu{inset-inline:0 auto;top:calc(100% + 4px);width:100%;min-width:220px;max-height:min(60vh,420px);overflow:auto;padding-bottom:6px}
+.xsel__menu.is-up{top:auto;bottom:calc(100% + 4px)}
+.xsel__menu .dropdown-item{display:flex;align-items:center;gap:12px;min-height:44px;margin:2px 6px;width:calc(100% - 12px);box-sizing:border-box;padding:8px 14px;white-space:normal;text-align:start;color:#fff;cursor:pointer}
+.xsel__menu .dropdown-item:hover,.xsel__menu .dropdown-item:focus{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.04)}
+.xsel__menu .dropdown-item.is-cur{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.08)}
+.xsel__menu .dropdown-item.is-cur::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--tt-primary-100);margin-inline-start:auto}
+.xsel__menu .dropdown-item:focus-visible{outline-offset:-2px}
+@media (max-width:575.98px){.xsel__menu,.xsel__menu.is-up{position:fixed!important;inset:auto 0 0 0!important;margin:0!important;max-height:75vh;border-radius:20px 20px 0 0;transform:none!important;z-index:3000}}
 /* feedback: the list, and one item in a side panel (a native dialog: focus stays inside, Escape closes) */
 .cntb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--tt-primary-100);color:#fff;font-size:12px;line-height:20px;text-align:center;display:inline-block;margin-inline-start:6px}
 .stf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -123,7 +136,7 @@ dialog .modal-body{padding:24px;text-align:start}
 .fbt small{display:block;color:var(--tt-text-subdued);overflow-wrap:anywhere}
 .fbt td{overflow-wrap:anywhere}
 .tw .fbh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:12px;padding:16px;border-bottom:1px solid var(--tt-border-normal)}
-.tw .fbh .input-group{position:relative}
+.tw .fbh .input-group{position:relative}.tw .fbh .form-control{min-height:44px;border-radius:var(--bs-border-radius)!important}
 @media (max-width:760px){.tw .fbh{grid-template-columns:1fr}}
 dialog.pn.offcanvas.offcanvas-end{position:fixed;inset:0 auto 0 0;margin:0;width:min(560px,100vw);max-width:none;height:100dvh;max-height:none;background:var(--tt-bg-white);transform:none;visibility:visible;overflow:hidden}
 dialog.pn.offcanvas[open]{display:flex;flex-direction:column}
@@ -183,7 +196,7 @@ const ffld=(id,label,type,o={})=>{const pw=type==='password';return `<div><div c
 function toast(msg,tone){const t=$('#toast');t.innerHTML=`<div class="alert alert-${tone||'success'} mb-0"><span class="tticon-${tone==='danger'?'warning-triangle':'check-circle-fill'} ic" aria-hidden="true"></span><div>${esc(msg)}</div></div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',4000)}
 function errs(form,res){form.querySelectorAll('.err').forEach(e=>{e.hidden=true;e.textContent=''});const box=form.querySelector('.ferr');if(box)box.innerHTML='';
  if(!res)return;const f=res.field&&form.querySelector(`#${form.dataset.p||''}${res.field}-err`);
- if(f){f.textContent=res.error;f.hidden=false;const inp=form.querySelector('#'+(form.dataset.p||'')+res.field);inp&&inp.focus()}
+ if(f){f.textContent=res.error;f.hidden=false;const inp=form.querySelector('#'+(form.dataset.p||'')+res.field);inp&&(xBtn(inp)||inp).focus()}
  else if(box)box.innerHTML=`<div class="alert alert-danger mb-0"><span class="tticon-warning-triangle ic" aria-hidden="true"></span><div>${esc(res.error||'تعذّر تنفيذ الطلب.')}</div></div>`}
 async function post(url,data){let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(data||{})})}catch(e){return{ok:false,error:'تعذّر الاتصال بالخادم.'}}
  let j={};try{j=await r.json()}catch(e){}if(r.status===401&&!/login$/.test(url)&&/^admin/.test(P.page)){location.href='/admin';}if(r.status===401&&P.page==='client-feedback')location.href=`/${C.id}/login`;return Object.assign({ok:r.ok},j)}
@@ -194,6 +207,32 @@ function genPw(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ',d='23
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(e){toast('تعذّر النسخ، انسخ النص يدوياً.','danger')}}
 const linkOf=id=>location.origin+'/'+id+'/report';
 const fmtDate=s=>{if(!s)return'—';try{return new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'}).format(new Date(s))}catch(e){return s}};
+
+/* ---------- dropdowns: the <select> stays as the value holder, hidden; people see the design system menu (as in index.html) ---------- */
+const xBtn=s=>{const w=s.closest('.xsel');return w&&w.querySelector('.xsel__btn')};
+function xselSync(s){const b=xBtn(s),o=s.options[s.selectedIndex],t=o?o.text:'';if(!b)return;b.firstElementChild.textContent=t;b.setAttribute('aria-label',`${s.dataset.label}: ${t}`)}
+function xselAll(){document.querySelectorAll('select.form-select:not([data-label])').forEach(s=>{const l=document.querySelector(`label[for="${s.id}"]`);s.dataset.label=s.getAttribute('aria-label')||(l?l.textContent.trim():'');
+ const w=document.createElement('div');w.className='dropdown xsel';
+ w.innerHTML=`<button type="button" class="form-select xsel__btn" id="${s.id}-b" aria-haspopup="listbox" aria-expanded="false" aria-controls="${s.id}-m"><span class="xsel__val"></span></button><div class="dropdown-menu xsel__menu" id="${s.id}-m" role="listbox" aria-label="${esc(s.dataset.label)}" data-bs-popper="static"></div>`;
+ s.before(w);w.append(s);s.hidden=true;if(l)l.htmlFor=s.id+'-b';xselSync(s)})}
+function xselClose(focus){const m=$('.xsel__menu.show');if(!m)return;m.classList.remove('show');const b=m.previousElementSibling;b.setAttribute('aria-expanded','false');if(focus)b.focus({preventScroll:true})}
+function xselOpen(b){const m=b.nextElementSibling,s=m.nextElementSibling;xselClose();
+ m.innerHTML=[...s.options].map(o=>`<button type="button" class="dropdown-item${o.selected?' is-cur':''}" role="option" aria-selected="${o.selected}" tabindex="-1" data-i="${o.index}">${esc(o.text)}</button>`).join('');
+ m.classList.remove('is-up');m.classList.add('show');b.setAttribute('aria-expanded','true');
+ const r=b.getBoundingClientRect(),low=innerHeight-r.bottom-16;m.style.maxHeight='';
+ if(innerWidth>575&&m.offsetHeight>low){if(r.top-80>m.offsetHeight)m.classList.add('is-up');else m.style.maxHeight=Math.max(low,180)+'px'}
+ const c=m.querySelector('.is-cur')||m.firstElementChild;if(c){c.focus({preventScroll:true});c.scrollIntoView({block:'nearest'})}}
+document.addEventListener('click',e=>{const b=e.target.closest('.xsel__btn'),o=e.target.closest('.xsel__menu [data-i]');
+ if(o){const s=o.parentNode.nextElementSibling,i=+o.dataset.i,id=s.id;xselClose(true);if(s.selectedIndex===i)return;s.selectedIndex=i;xselSync(s);s.dispatchEvent(new Event('change',{bubbles:true}));const n=document.getElementById(id+'-b');n&&n.focus({preventScroll:true});return}
+ if(b&&b.getAttribute('aria-expanded')!=='true')return xselOpen(b);
+ if(!e.target.closest('.xsel__menu'))xselClose()});
+/* arrows, Home and End move, a letter finds the next match, Escape closes the menu only and not the panel around it */
+document.addEventListener('keydown',e=>{const b=e.target.closest('.xsel__btn');if(b&&/^Arrow(Down|Up)$/.test(e.key)){e.preventDefault();return xselOpen(b)}
+ const m=$('.xsel__menu.show');if(!m)return;if(e.key==='Escape'){e.preventDefault();return xselClose(true)}if(e.key==='Tab')return xselClose(true);
+ const L=[...m.children],i=L.indexOf(document.activeElement),n=L.length;let j=-1;
+ if(e.key==='ArrowDown')j=(i+1)%n;else if(e.key==='ArrowUp')j=(i-1+n)%n;else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
+ else if(e.key.length===1&&e.key!==' '&&!e.ctrlKey&&!e.metaKey){for(let k=1;k<=n;k++)if(L[(i+k)%n].textContent.trim().toLowerCase().startsWith(e.key.toLowerCase())){j=(i+k)%n;break}}else return;
+ e.preventDefault();if(j>=0)L[j].focus()});
 
 /* ---------- auth pages ---------- */
 function authPage(sub,title,desc,body){document.title=title+' — لوحة تقارير عطاء';
@@ -287,7 +326,7 @@ const pages={
   $('#list').innerHTML=`<div id="fb-alert"></div><div class="stf" id="fb-st" role="group" aria-label="الحالة"></div><div class="table-wrapper tw">
    <div class="fbh"><select class="form-select" id="ff-client" aria-label="العميل"></select><select class="form-select" id="ff-type" aria-label="النوع"></select><select class="form-select" id="ff-tab" aria-label="القسم"></select>
    <span class="input-group"><span class="tticon-search input-group-text" aria-hidden="true"></span><input class="form-control" type="search" id="ff-q" maxlength="200" placeholder="بحث في النصوص والأرقام" aria-label="بحث في الملاحظات" autocomplete="off"></span></div><div id="fb-rows"><div class="empty">جارٍ التحميل…</div></div></div>`;
-  fbStart()}
+  xselAll();fbStart()}
 };
 
 /* ---------- feedback: one list and one panel for both sides. What the client may not see never arrives here: the server leaves it out ---------- */
@@ -328,7 +367,7 @@ function fbAdminList(){const c=FBL.counts,all=Object.values(c).reduce((a,b)=>a+b
  const st=[['','الكل',all],...Object.entries(FBC.statuses).map(([k,l])=>[k,l,c[k]])],foc=document.activeElement&&document.activeElement.dataset.f==='st'?document.activeElement.dataset.k:null;
  $('#fb-st').innerHTML=st.map(([k,l,n])=>`<button type="button" class="btn btn-sm ${FF.status===k?'btn-light-primary':'btn-white'}" data-f="st" data-k="${k}" aria-pressed="${FF.status===k}">${esc(l)} <b class="num">${n}</b></button>`).join('');
  if(foc!=null){const b=$(`#fb-st [data-k="${foc}"]`);b&&b.focus()}
- const opt=(id,first,L)=>{const s=$('#ff-'+id);if(FF[id]&&!L.some(x=>x[0]===FF[id]))L.push([FF[id],FF[id]]);const h=[['',first],...L].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}s.value=FF[id]};
+ const opt=(id,first,L)=>{const s=$('#ff-'+id);if(FF[id]&&!L.some(x=>x[0]===FF[id]))L.push([FF[id],FF[id]]);const h=[['',first],...L].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}s.value=FF[id];xselSync(s)};
  opt('client','كل العملاء',FBL.clients.slice());opt('type','كل الأنواع',Object.entries(FBC.types));opt('tab','كل الأقسام',[['all','التقارير كلها'],...FBL.tabs]);
  const any=Object.values(FF).some(Boolean);
  $('#fb-rows').innerHTML=FBL.items.length?fbTable(FCOLS,FBL.items.map(fbRow).join(''))+(FBL.total>FBL.items.length?`<div class="p-3 text-center"><button type="button" class="btn btn-white" data-f="more">عرض المزيد (<span class="num">${FBL.total-FBL.items.length}</span>)</button></div>`:'')
@@ -364,7 +403,7 @@ function fbPanel(top){const i=FBI,shut=i.status==='done'||i.status==='rejected',
   :`<section class="pn__s"><h3>ردك</h3><form class="f" id="fb-act" novalidate><div><label class="visually-hidden" for="text">ردك</label><textarea class="form-control" id="text" maxlength="${FBC.limits.text}" aria-describedby="text-err">${esc(FBM.text||'')}</textarea><div class="err" id="text-err" hidden></div></div>
    <div><label class="form-label" for="sender">اسمك (اختياري)</label><input class="form-control" id="sender" maxlength="${FBC.limits.sender}" value="${esc(FBM.sender||'')}" autocomplete="name"></div><div class="ferr" role="alert"></div>
    <div><button class="btn btn-primary" type="submit" id="fb-go"><span class="tticon-send btn-icon ic" aria-hidden="true"></span>إرسال الرد</button></div></form></section>`}`;
- if(ADM)fbMode();$('#pn-b').scrollTop=top?0:y}
+ xselAll();if(ADM)fbMode();$('#pn-b').scrollTop=top?0:y}
 function fbMode(){const m=FACTS[FBM.mode];$('#fb-hint').textContent=m[2];$('#fb-go').textContent=m[1];$('#fb-go').className='btn '+(FBM.mode==='rejected'?'btn-danger':'btn-primary')}
 /* a new item. The report page leaves here its sections with their cards, and the section and filters the client was using */
 let FBD=null;
@@ -381,10 +420,10 @@ function fbNew(){const T=fbStored(localStorage,[]),at=fbStored(sessionStorage,{}
   <div><label class="form-label" for="sender">اسمك (اختياري)</label><input class="form-control" id="sender" maxlength="${L.sender}" value="${esc(FBM.sender||'')}" autocomplete="name"></div>
   <div id="fb-flt"></div><div class="ferr" role="alert"></div>
   <div><button class="btn btn-primary" type="submit" id="fb-send"><span class="tticon-send btn-icon ic" aria-hidden="true"></span>إرسال</button></div></form>`;
- fbPick();fbFlt();$('#pn-b').scrollTop=0;const d=$('#pn');if(!d.open)d.showModal();$('#title').focus()}
+ xselAll();fbPick();fbFlt();$('#pn-b').scrollTop=0;const d=$('#pn');if(!d.open)d.showModal();$('#title').focus()}
 function fbPick(){const D=FBD,b=$('#fb-place');if(!b)return;const c=(D.T.find(t=>t[0]===D.tab)||[0,0,[]])[2];b.hidden=D.scope==='all';
  b.innerHTML=D.scope==='all'?'':`<div><label class="form-label" for="tab">القسم</label><select class="form-select" id="tab">${D.T.map(t=>`<option value="${esc(t[0])}" ${t[0]===D.tab?'selected':''}>${esc(t[1])}</option>`).join('')}</select><div class="err" id="tab-err" hidden></div></div>`
-  +(D.scope==='card'?`<div>${c.length?`<label class="form-label" for="card">البطاقة</label><select class="form-select" id="card"><option value="">اختر البطاقة</option>${c.map(x=>`<option value="${esc(x.id)}" ${x.id===D.card?'selected':''}>${esc(x.t)}</option>`).join('')}</select>`:'<p class="form-text mt-0 mb-0">لا بطاقات في هذا القسم الآن.</p>'}<div class="err" id="card-err" hidden></div></div>`:'')}
+  +(D.scope==='card'?`<div>${c.length?`<label class="form-label" for="card">البطاقة</label><select class="form-select" id="card"><option value="">اختر البطاقة</option>${c.map(x=>`<option value="${esc(x.id)}" ${x.id===D.card?'selected':''}>${esc(x.t)}</option>`).join('')}</select>`:'<p class="form-text mt-0 mb-0">لا بطاقات في هذا القسم الآن.</p>'}<div class="err" id="card-err" hidden></div></div>`:'');xselAll()}
 /* an error goes as soon as its field is changed */
 const fbClr=t=>{const e=t.closest('#fb-form')&&$('#'+t.id+'-err');if(e){e.hidden=true;e.textContent=''}};
 function fbFlt(){$('#fb-flt').innerHTML=FBD.filters?`<div class="form-label">الفلاتر المستعملة في التقارير</div><div class="pn__f"><p class="text-body-sm">${esc(FBD.filters)}</p><button type="button" class="btn btn-sm btn-square btn-white" data-f="noflt" aria-label="عدم إرفاق الفلاتر"><span class="tticon-x btn-icon" aria-hidden="true"></span></button></div>`:''}
@@ -419,7 +458,7 @@ document.addEventListener('submit',async e=>{if(e.target.id==='fb-form'){e.preve
  if(await fbDo(act,ADM?{text:x,outcome:m}:{text:x,sender:FBM.sender||''},$('#fb-go'))){FBM.text='';fbPanel();const t=$('#pn .tl').lastElementChild;t.tabIndex=-1;t.focus();t.scrollIntoView({block:'center'})}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id)fbClr(t);if(t.id==='text')FBM.text=t.value;else if(t.id==='sender')FBM.sender=t.value;else if(FBD&&(t.id==='title'||t.id==='details'))FBD[t.id]=t.value;
  else if(t.id==='ff-q'){FF.q=t.value;clearTimeout(fbLoad.t);fbLoad.t=setTimeout(()=>{fbN=50;fbLoad()},450)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.closest('#fb-form')){if(t.name==='scope'){FBD.scope=t.value;fbPick()}else if(t.id==='tab'){FBD.tab=t.value;FBD.card='';fbPick();$('#tab').focus()}else if(t.id==='type'||t.id==='card'){FBD[t.id]=t.value;fbClr(t)}return}
+document.addEventListener('change',e=>{const t=e.target;if(t.closest('#fb-form')){if(t.name==='scope'){FBD.scope=t.value;fbPick()}else if(t.id==='tab'){FBD.tab=t.value;FBD.card='';fbPick()}else if(t.id==='type'||t.id==='card'){FBD[t.id]=t.value;fbClr(t)}return}
  if(t.id==='fb-mode'){FBM.mode=t.value;fbMode()}else if(/^ff-(client|type|tab)$/.test(t.id)){FF[t.id.slice(3)]=t.value;fbN=50;fbLoad()}});
 
 let LIST=[];
